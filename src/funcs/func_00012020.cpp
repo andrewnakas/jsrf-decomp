@@ -1,5 +1,3 @@
-/* const: 0x40000001 */
-/* const: 0x40000000 */
 struct Node {
     virtual ~Node();
 
