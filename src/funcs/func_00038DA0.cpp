@@ -11,7 +11,7 @@ struct Object_000265A0 {
 int Object_000265A0::func_00038DA0(int value)
 {
     unknown_1880 = 0;
-    unknown_1878 = 0;
     unknown_187c = value;
+    unknown_1878 = 0;
     return 1;
 }

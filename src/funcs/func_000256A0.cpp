@@ -11,5 +11,6 @@ struct Object_000265A0 {
 // Starts action `index` of object 7.
 int func_000256A0(unsigned int index, int argument)
 {
-    return ((Object_000265A0 *)data_0022FCE0->func_000128C0(7))->func_00025390(index, argument);
+    Object_000265A0 *object = (Object_000265A0 *)data_0022FCE0->func_000128C0(7);
+    return object->func_00025390(index, argument);
 }

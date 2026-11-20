@@ -14,8 +14,8 @@ struct Object_000265A0 {
 int Object_000265A0::func_00031450(int)
 {
     unknown_026c = 0;
-    unknown_01f8 = 0;
     unknown_0270 = 1;
+    unknown_01f8 = 0;
     unknown_025c = 0xc;
     return 1;
 }

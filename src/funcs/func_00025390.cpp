@@ -18,21 +18,21 @@ extern int (Object_000265A0::*data_001EC068[0x21])(int argument);
 // Starts an action through the first handler table unless one is running; 0 only when one is running.
 int Object_000265A0::func_00025390(unsigned int index, int value)
 {
-    if (busy) {
-        return 0;
-    }
-    if (index < 0x21) {
-        if (data_001EC068[index]) {
-            if ((this->*data_001EC068[index])(value)) {
-                action = index;
-                argument = value;
-                unknown_180 = 0;
-                busy = 1;
+    if (!busy) {
+        if (index < 0x21) {
+            if (data_001EC068[index]) {
+                if ((this->*data_001EC068[index])(value)) {
+                    action = index;
+                    argument = value;
+                    unknown_180 = 0;
+                    busy = 1;
+                }
+                func_00145560(&unknown_190);
+            } else {
+                busy = 0;
             }
-            func_00145560(&unknown_190);
-            return 1;
         }
-        busy = 0;
+        return 1;
     }
-    return 1;
+    return 0;
 }
