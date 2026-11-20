@@ -20,6 +20,6 @@ void func_00117350(int first, int second);
 void Object_0004ABA0::func_0004B010()
 {
     unknown_1034 = data->unknown_24 == 10;
-    func_00117350(data->unknown_24, 0x0);
+    func_00117350(data->unknown_24, 0);
     state = 0x1b;
 }
