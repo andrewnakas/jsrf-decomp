@@ -1,4 +1,4 @@
-/* sym: ?func_00011C80@Object_00081860@@UAEXH@Z = 0x00082770 */
+/* sym: ?func_00011C80@Object_000A1C50@@UAEXH@Z = 0x00082770 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
     virtual ~Node();
@@ -39,8 +39,8 @@ struct Object_000121E0 : Node {
 };
 
 // The class whose table is at 0x1CCFF8: overrides slots 1 (80340), 2 (80BD0), 3 (82770), 5 (7EA00), 6 (82790), 12 (B3DE0), 15 (B3DE0).
-struct Object_00081860 : Object_000121E0 {
-    virtual ~Object_00081860();
+struct Object_000A1C50 : Object_000121E0 {
+    virtual ~Object_000A1C50();
     virtual void func_00011C90();
     virtual void func_00011C90_1();
     virtual void func_00011C80(int argument);
@@ -56,7 +56,7 @@ struct Object_00081860 : Object_000121E0 {
 };
 
 // Slot 3 of the table at 0x1CCFF8: passes its argument to func_00081860 unless the field at +0xe50 is 0x1b.
-void Object_00081860::func_00011C80(int argument)
+void Object_000A1C50::func_00011C80(int argument)
 {
     if (unknown_e50 != 0x1b) {
         func_00081860(argument);
