@@ -4,7 +4,8 @@ struct Game {
 
 extern Game *data_0022FCE0;
 
-struct Object_000265A0;
+struct Object_000265A0 {
+};
 
 extern int (Object_000265A0::*data_001EC178[0x21])(int argument);
 

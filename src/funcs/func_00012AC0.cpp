@@ -8,6 +8,6 @@ struct Game {
 
 void Game::func_00012AC0(int first, int second)
 {
-    unknown_0038 = first;
     unknown_003c = second;
+    unknown_0038 = first;
 }
