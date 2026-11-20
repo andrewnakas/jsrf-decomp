@@ -1,4 +1,3 @@
-/* const: 0x40000000 */
 struct Object_00074260 {
     char unknown_00[0xb4];
     unsigned int flags;
