@@ -22,7 +22,7 @@ struct Object_0007C250 {
     void func_0007D890();
 };
 
-// Handler (slots 3, 4 and 7 of the table at 0x20D3D8): calls slot 5 of the target of the holder at +0x7c with the
+// Handler (at 0x20D3E4, 0x20D3E8 and 0x20D3F4, next to func_0007D8E0 at 0x20D3FC): calls slot 5 of the target of the holder at +0x7c with the
 // word the pointer at +0x80 refers to and the word at +0x5c (func_0007D8E0 passes 0, 0).
 void Object_0007C250::func_0007D890()
 {
