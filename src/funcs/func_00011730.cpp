@@ -1,3 +1,9 @@
+// The node's depth is compared as a float (0x110fc) and its bits are turned into the sort key (0x1110c).
+union FloatBits {
+    float value;
+    int bits;
+};
+
 struct Node {
     virtual ~Node();
     virtual void slot1();
@@ -19,10 +25,7 @@ struct Node {
     unsigned int flags;
     int id;
     unsigned int mask;
-    union {
-        float value;
-        int bits;
-    } depth;
+    FloatBits depth;
     int sortKey;
     float offset[3];
     Node *parent;
