@@ -17,8 +17,8 @@ struct Object_00043860 {
     char unknown_00[0x98];
 };
 
-// Takes a free id from 0x15b4-0x19b4 (func_000128E0) and, when there is one, creates an Object_00043860 under `owner` with
-// it (flags 0). Returns the id, negative when none was free.
+// Takes a free id from 0x15b4-0x19b4 (func_000128E0) and, when there is one, creates an Object_00043860 under
+// `owner` with it (flags 0). Returns the id, negative when none was free.
 int func_00043B80(Node *owner, Info_00043710 *info)
 {
     int id = data_0022FCE0->func_000128E0(0x15b4, 0x19b4);
