@@ -8,11 +8,11 @@ struct Game {
 
 extern Game *data_0022FCE0;
 
-// Object 0x12b0 (0xd0 bytes; table 0x1CC660, destructor 0x6EC00): shows a text.
+// Object 0x12b0 (0xd0 bytes; table 0x1CC660, destructor 0x6EC00): shows a text (`sound` is its address).
 struct Object_0006EC00 {
     Object_0006EC00(Node *owner, int id, unsigned int flags, int sound, int first, int flags2, int value);
 
-    void func_0006F100(int sound, int first, int flags, int value);
+    void func_0006F100(const char *text, int first, int flags, int value);
 
     char unknown_00[0xd0];
 };
@@ -25,7 +25,7 @@ void func_0006F450(int sound, int first, int flags, int value)
     } else {
         Object_0006EC00 *object = (Object_0006EC00 *)data_0022FCE0->func_000128C0(0x12b0);
         if (object) {
-            object->func_0006F100(sound, first, flags, value);
+            object->func_0006F100((const char *)sound, first, flags, value);
         }
     }
 }
