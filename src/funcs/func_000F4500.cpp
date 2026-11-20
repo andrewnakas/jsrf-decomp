@@ -101,12 +101,12 @@ extern const Mesh_00017F60 data_0021B2C4;
 
 int func_0005E030(Motion_0005F060 *motion, float *time, float step, int flag);
 int func_0014C7D0(float x, float z);
-Node *func_000C70A0(Node *owner, Vector3 *position, int kind);
+void func_000C70A0(Node *owner, Vector3 *position, int kind);
 int func_001186D0(int handle);
 void func_001BA9C0();
 void __fastcall func_001BAAA0(float *position);
 void __fastcall func_001BB330(int angle);
-void func_001BAA50();
+void __fastcall func_001BAA50();
 
 // Entry 0 of the member-function table at 0x21b2dc: the angle from (x, z) at 0x64/0x6c (func_0014C7D0) into 0x60,
 // func_000F41C0, state 1 and a handle from func_000C1160(0x30, 8) at the position into 0x108.
