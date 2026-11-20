@@ -1,7 +1,7 @@
 struct Object_000865D0 {
     virtual ~Object_000865D0();
     virtual void slot1();
-    virtual void slot2();
+    virtual void func_000865D0();
     virtual void slot3();
     virtual void slot4();
     virtual void slot5();
@@ -20,11 +20,9 @@ struct Object_000865D0 {
 
     char unknown_04[0x94];
     int unknown_98;
-
-    void func_000865D0();
 };
 
-// Runs slot 17 unless the field at +0x98 is set.
+// Slot 2 of the tables at 0x1CD120, 0x1CD170, 0x1CD1C0 and 0x1CD210: runs slot 17 unless the field at +0x98 is set.
 void Object_000865D0::func_000865D0()
 {
     if (!unknown_98) {
