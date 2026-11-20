@@ -1,5 +1,4 @@
 extern "C" void *memcpy(void *, const void *, unsigned int);
-#pragma intrinsic(memcpy)
 
 struct Element_00066990 {
     int words[0x24];

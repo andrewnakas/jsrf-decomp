@@ -1,5 +1,4 @@
 extern "C" void *memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
 
 // An entry: in the chain of its key's low byte (linked at +0x4c, back link at +0x50) and in the list whose tail
 // link is at +0x808 (linked at +0x54, back link at +0x58). The lookups walk the chains by +0x54.
