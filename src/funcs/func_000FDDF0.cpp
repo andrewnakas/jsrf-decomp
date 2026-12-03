@@ -46,8 +46,8 @@ struct Object_000F7C50 : Node {
     char unknown_40[0x8c];
 };
 
-// The child of Node whose table is at 0x1D07B0 (constructor func_000F96A0).
-struct Object_000F96A0 : Node {
+// The child of Node whose table is at 0x1D1BA8 (destructor func_000FD9B0); func_000F8930 calls this on its parent.
+struct Object_000FDDC0 : Node {
     char unknown_040[0x38];
     int marker;
     int kind;
@@ -58,7 +58,7 @@ struct Object_000F96A0 : Node {
 // Shows (or with 0 removes) the marker node: when showing and there is none yet, takes a free id in [0x1208, 0x1288]
 // for 0x78 and makes an Object_000F7C50 (model 0x69, 0x11) at x 53 and the height of data_0021FEC0 for the kind at
 // 0x7c (times -0.1, less 5); when removing, unlinks the node with that id and clears it.
-void Object_000F96A0::func_000FDDF0(int show)
+void Object_000FDDC0::func_000FDDF0(int show)
 {
     if (show) {
         float position[3];
