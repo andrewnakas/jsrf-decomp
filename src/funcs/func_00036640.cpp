@@ -3,14 +3,14 @@ int func_00145CCB(char *buffer, const char *format, ...);
 
 extern char data_001C78EF[];
 
-struct Object_0006B390 {
+struct Object_0006A720 {
     void func_0006B390(unsigned int index, void *data);
 };
 
 // What +0x1cc points at: the object that takes the loaded files at +4.
 struct Holder_00036640 {
     char unknown_00[4];
-    Object_0006B390 *target;
+    Object_0006A720 *target;
 };
 
 struct Object_000265A0 {
