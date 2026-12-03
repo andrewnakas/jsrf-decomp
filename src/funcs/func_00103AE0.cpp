@@ -1,0 +1,244 @@
+/* sym: ?func_00011C80@Object_00103040@@UAEXH@Z = 0x00103AE0 */
+/* const: 0x10000 */
+struct Game {
+    void *func_000128C0(int id);
+};
+
+extern Game *data_0022FCE0;
+
+struct Device_00251D6C {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5();
+    virtual void slot6();
+    virtual void slot7();
+    virtual void slot8();
+    virtual void slot9();
+    virtual void slot10();
+    virtual void slot11();
+    virtual void slot12();
+    virtual void slot13();
+    virtual void slot14();
+    virtual void slot15();
+    virtual void slot16();
+    virtual void slot17();
+    virtual void slot18();
+    virtual void slot19();
+    virtual void slot20();
+    virtual void slot21();
+    virtual void slot22();
+    virtual void slot23();
+    virtual void slot24();
+    virtual void slot25();
+    virtual void slot26();
+    virtual void slot27();
+    virtual void slot28();
+    virtual void slot29();
+    virtual void slot30();
+    virtual void slot31();
+    virtual void slot32();
+    virtual void slot33();
+    virtual void slot34();
+    virtual void slot35();
+    virtual void slot36();
+    virtual void slot37();
+    virtual void slot38();
+    virtual void slot39();
+    virtual void slot40();
+    virtual void slot41();
+    virtual void slot42();
+    virtual void slot43();
+    virtual void slot44();
+    virtual void slot45();
+    virtual void slot46();
+    virtual void slot47();
+    virtual void slot48();
+    virtual void slot49();
+    virtual void slot50();
+    virtual void slot51();
+    virtual void slot52();
+    virtual void slot53();
+    virtual void slot54();
+    virtual void slot55();
+    virtual void slot56();
+    virtual void slot57();
+    virtual void slot58();
+    virtual void slot59();
+    virtual void slot60();
+    virtual void slot61();
+    virtual void slot62();
+    virtual void slot63();
+    virtual void slot64();
+    virtual void slot65();
+    virtual void slot66();
+    virtual void slot67();
+    virtual void slot68();
+    virtual void slot69();
+    virtual void slot70();
+    virtual void slot71();
+    virtual void slot72();
+    virtual void __stdcall slot73(int value);
+    virtual void slot74();
+    virtual void slot75();
+    virtual void slot76();
+    virtual void slot77();
+    virtual void slot78();
+    virtual void slot79();
+    virtual void slot80();
+    virtual void __stdcall slot81(int stage, int texture);
+};
+
+extern Device_00251D6C *data_00251D6C;
+extern int data_001FA1D0;
+extern int data_00251D54;
+extern int data_00251D58;
+
+static __forceinline void setRenderState(int value)
+{
+    if (data_001FA1D0 != value) {
+        data_001FA1D0 = value;
+        data_00251D6C->slot73(value);
+    }
+}
+
+struct Rect_00103AE0 {
+    float u0;
+    float v0;
+    float u1;
+    float v1;
+};
+
+extern Rect_00103AE0 data_00220748[];
+
+struct Corner_00103AE0 {
+    float x;
+    float y;
+    unsigned int color;
+    unsigned int tint;
+    float u;
+    float v;
+};
+
+struct Interface_00103040 {
+    virtual long __stdcall slot0();
+    virtual long __stdcall slot1();
+    virtual long __stdcall slot2();
+    virtual long __stdcall slot3();
+    virtual int __stdcall slot4();
+    virtual long __stdcall slot5(Corner_00103AE0 *corners, int flags);
+    virtual long __stdcall slot6();
+    virtual long __stdcall slot7();
+    virtual long __stdcall slot8(float depth, float offset);
+    virtual long __stdcall slot9();
+    virtual long __stdcall slot10(int count);
+};
+
+struct Owner_00103AE0 {
+    char unknown_0000[0x16ac];
+    unsigned int flags;
+};
+
+struct Node {
+    virtual ~Node();
+    virtual void func_00011C90();
+    virtual void func_00011C90_1();
+    virtual void func_00011C80(int argument);
+
+    unsigned int flags;
+    int id;
+    unsigned int mask;
+    float depth;
+    char unknown_14[0x2c];
+};
+
+// The child of Node whose table is at 0x1D1E50 (destructor func_00103560).
+struct Object_00103040 : Node {
+    virtual ~Object_00103040();
+    virtual void func_00011C80(int argument);
+
+    int unknown_040;
+    Interface_00103040 *resource;
+    int digit;
+    char unknown_04c[8];
+    Corner_00103AE0 quads[4][4];
+    int texture;
+    int count;
+    char unknown_1dc[8];
+    int state;
+    char unknown_1e8[4];
+    unsigned int alpha;
+    int ownerId;
+};
+
+// Slot 3: when state is 2, on 0/3/5/8 with owner flag 0x10000 set, updates the tint and UVs of the four quads and
+// draws them through the resource at 0x44 under cached render state 1; on 2/7 sets depth to 0.9.
+void Object_00103040::func_00011C80(int argument)
+{
+    unsigned int color = (alpha << 24) | 0xffffff;
+    Owner_00103AE0 *owner = (Owner_00103AE0 *)data_0022FCE0->func_000128C0(ownerId);
+    if (state != 2) {
+        return;
+    }
+    switch (argument) {
+    case 0:
+    case 3:
+    case 5:
+    case 8: {
+        if (!(owner->flags & 0x10000)) {
+            break;
+        }
+        int saved = data_001FA1D0;
+        setRenderState(1);
+        if (data_00251D54 != texture) {
+            data_00251D54 = texture;
+            data_00251D6C->slot81(0, texture);
+        }
+        if (data_00251D58 != -1) {
+            data_00251D58 = -1;
+            data_00251D6C->slot81(1, -1);
+        }
+        if (resource->slot3() >= 0) {
+            quads[0][0].color = color;
+            quads[0][1].color = color;
+            quads[0][2].color = color;
+            quads[0][3].color = color;
+            quads[0][0].u = data_00220748[digit].u0;
+            quads[0][0].v = data_00220748[digit].v0;
+            quads[0][1].u = data_00220748[digit].u1;
+            quads[0][1].v = data_00220748[digit].v0;
+            quads[0][2].u = data_00220748[digit].u0;
+            quads[0][2].v = data_00220748[digit].v1;
+            quads[0][3].u = data_00220748[digit].u1;
+            quads[0][3].v = data_00220748[digit].v1;
+            resource->slot5(quads[0], 0);
+            quads[1][0].color = color;
+            quads[1][1].color = color;
+            quads[1][2].color = color;
+            quads[1][3].color = color;
+            resource->slot5(quads[1], 0);
+            quads[2][0].color = color;
+            quads[2][1].color = color;
+            quads[2][2].color = color;
+            quads[2][3].color = color;
+            resource->slot5(quads[2], 0);
+            quads[3][0].color = color;
+            quads[3][1].color = color;
+            quads[3][2].color = color;
+            quads[3][3].color = color;
+            resource->slot5(quads[3], 0);
+            count = resource->slot4();
+            resource->slot8(1.4f, 0.0f);
+            resource->slot10(count);
+        }
+        setRenderState(saved);
+        break;
+    }
+    case 2:
+    case 7:
+        depth = 0.9f;
+        break;
+    }
+}
