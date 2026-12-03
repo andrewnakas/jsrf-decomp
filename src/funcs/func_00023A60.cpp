@@ -4,7 +4,7 @@ struct Vector3 {
     float z;
 };
 
-struct Object_00023A30 {
+struct Object_00023A90 {
     char unknown_00[0xe4];
     Vector3 vector;
 
@@ -12,7 +12,7 @@ struct Object_00023A30 {
 };
 
 // Stores a copy of a vector at +0xe4.
-void Object_00023A30::func_00023A60(const Vector3 *vector)
+void Object_00023A90::func_00023A60(const Vector3 *vector)
 {
     this->vector.x = vector->x;
     this->vector.y = vector->y;
