@@ -139,7 +139,7 @@ struct Block_0002B340 {
     int *unknown_08c;
     int *unknown_090;
     int **unknown_094;
-    unsigned int * counts_098;
+    unsigned int *counts_098;
     Object_0002B340 ***unknown_09c;
     Object_0002B340 **unknown_0a0;
     unsigned int count_0a4;
