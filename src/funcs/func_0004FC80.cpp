@@ -66,7 +66,7 @@ struct Object_0004FC40 {
     char unknown_890[0xc];
     int *kinds;
 
-    int func_0004FC80(int index);
+    int func_0004FC80(unsigned int index);
 };
 
 // Called by func_00055820: finds the first slot from 4 to 0x1f whose object (0xc + slot) exists and whose game value
@@ -74,7 +74,7 @@ struct Object_0004FC40 {
 // ids[index] (its place's vectors and direction, the value of kinds[index]) and stores it back, and sets the game
 // values 0x2d / 0x6d / 0x8d / 0xad / 0xed / 0x10d / 0xcd + slot (the entry's id, the record, the direction, -1, -1,
 // 0, 1). Returns the slot.
-int Object_0004FC40::func_0004FC80(int index)
+int Object_0004FC40::func_0004FC80(unsigned int index)
 {
     for (int slot = 4; slot < 0x20; slot++) {
         if (data_0022FCE0->func_00012910(slot + 0xc) && !data_0022FCE0->func_000127E0(slot + 0x6d)) {
