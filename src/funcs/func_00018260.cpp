@@ -4,36 +4,51 @@ struct Vector3 {
     float z;
 };
 
-// An axis-aligned box.
-struct Box_00018260 {
+// An axis-aligned box (what func_00017A50 fills in and func_00016360 compares).
+struct Box_00017A50 {
     Vector3 low;
     Vector3 high;
 };
 
+struct Box_00017CC0 : Box_00017A50 {
+};
+
 // A segment (0x30 bytes, func_0014B910): its direction at +0x10.
-struct Segment_00018260 {
+struct Segment_0014B910 {
     Vector3 start;
     float unknown_0c;
     Vector3 direction;
-    char unknown_1c[0x14];
+    float unknown_1c;
+    Vector3 end;
+    float unknown_2c;
 };
 
-// A triangle (0x30 bytes, func_0014BE70): its normal at +0x10.
-struct Triangle_00018260 {
-    Vector3 origin;
-    float unknown_0c;
+struct Segment_0006F8C0 : Segment_0014B910 {
+};
+
+// A plane: a point, its distance along the normal, the normal.
+struct Plane_0007F030 {
+    Vector3 point;
+    float distance;
     Vector3 normal;
+};
+
+// A triangle (0x30 bytes, func_0014BE70): its plane, then the rest.
+struct Triangle_0014BE70 : Plane_0007F030 {
     char unknown_1c[0x14];
 };
 
-void func_0014B910(Segment_00018260 *segment, const Vector3 *start, const Vector3 *end);
-void func_0014BE70(Triangle_00018260 *triangle, const Vector3 *first, const Vector3 *second, const Vector3 *third);
-int __fastcall func_0014C100(Vector3 *out, const Segment_00018260 *segment, const Triangle_00018260 *triangle);
-int __fastcall func_0014B800(const Segment_00018260 *segment, const Vector3 *point);
-int __fastcall func_0014BCB0(const Triangle_00018260 *triangle, const Vector3 *point);
+struct Triangle_0006F8C0 : Triangle_0014BE70 {
+};
+
+void func_0014B910(Segment_0014B910 *segment, const Vector3 *start, const Vector3 *end);
+void func_0014BE70(Triangle_0014BE70 *triangle, const Vector3 *first, const Vector3 *second, const Vector3 *third);
+int __fastcall func_0014C100(Vector3 *out, const Segment_0006F8C0 *segment, const Triangle_0006F8C0 *triangle);
+int __fastcall func_0014B800(const Segment_0006F8C0 *segment, const Vector3 *point);
+int __fastcall func_0014BCB0(const Triangle_0006F8C0 *triangle, const Vector3 *point);
 float __fastcall func_0014C800(const Vector3 *a, const Vector3 *b);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
-float __fastcall func_0014BD00(Vector3 *out, const Vector3 *point, const Triangle_00018260 *plane);
+float __fastcall func_0014BD00(Vector3 *out, const Vector3 *point, const Plane_0007F030 *plane);
 
 // A face of the first list (0x108 bytes): three corners, its flags and value, its box, then (built once, when
 // +0x44 is 0) its triangle and edges.
@@ -41,10 +56,10 @@ struct Face_00018260 {
     Vector3 corners[3];
     unsigned int flags;
     int value;
-    Box_00018260 box;
+    Box_00017CC0 box;
     int ready;
-    Triangle_00018260 triangle;
-    Segment_00018260 edges[3];
+    Triangle_0006F8C0 triangle;
+    Segment_0006F8C0 edges[3];
 };
 
 // A face of the second list (0x134 bytes): six points (the last three its triangle), flags, values, box and id.
@@ -53,11 +68,11 @@ struct Quad_00018260 {
     unsigned int flags;
     int value;
     int extra;
-    Box_00018260 box;
+    Box_00017CC0 box;
     int id;
     int ready;
-    Triangle_00018260 triangle;
-    Segment_00018260 edges[3];
+    Triangle_0006F8C0 triangle;
+    Segment_0006F8C0 edges[3];
 };
 
 struct Model_00018260 {
@@ -113,8 +128,8 @@ struct Object_00016200 {
     char unknown_74[4];
     QuadHit_00018260 *quadHits;
 
-    int func_00016360(const Box_00018260 *a, const Box_00018260 *b);
-    void func_00017A50(Box_00018260 *box, const Vector3 *a, const Vector3 *b);
+    int func_00016360(const Box_00017CC0 *a, const Box_00017CC0 *b);
+    void func_00017A50(Box_00017A50 *box, const Vector3 *a, const Vector3 *b);
     int func_00018260(Model_00018260 *model, Vector3 *from, Vector3 *to, Hit_00018260 *hit, int mask, int skip);
 };
 
@@ -129,9 +144,9 @@ int Object_00016200::func_00018260(Model_00018260 *model, Vector3 *from, Vector3
     Vector3 up = { 0.0f, 1.0f, 0.0f };
     if (!hit)
         return 0;
-    Box_00018260 box;
+    Box_00017CC0 box;
     func_00017A50(&box, from, to);
-    Segment_00018260 segment;
+    Segment_0006F8C0 segment;
     hit->faces = 0;
     hit->faceCount = 0;
     hit->quads = 0;
@@ -153,7 +168,7 @@ int Object_00016200::func_00018260(Model_00018260 *model, Vector3 *from, Vector3
             func_0014B910(&model->faces[i].edges[1], &model->faces[i].corners[1], &model->faces[i].corners[2]);
             func_0014B910(&model->faces[i].edges[2], &model->faces[i].corners[2], &model->faces[i].corners[0]);
         }
-        Triangle_00018260 *triangle = &model->faces[i].triangle;
+        Triangle_0006F8C0 *triangle = &model->faces[i].triangle;
         if (!func_0014C100(&point, &segment, triangle))
             continue;
         if (!func_0014B800(&segment, &point))
@@ -217,7 +232,7 @@ int Object_00016200::func_00018260(Model_00018260 *model, Vector3 *from, Vector3
                     continue;
             }
         }
-        Triangle_00018260 *triangle = &model->quads[i].triangle;
+        Triangle_0006F8C0 *triangle = &model->quads[i].triangle;
         if (!func_0014C100(&point, &segment, triangle))
             continue;
         if (!func_0014B800(&segment, &point))
