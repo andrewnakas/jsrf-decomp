@@ -14,13 +14,13 @@ extern const char *data_001EE5F8[];
 extern int data_001EE6B8[];
 
 // A loaded player model (0x550 bytes): its id, its users, its file and its links in the list at +0x1f0 of object 7.
-struct Model_00032C70 {
+struct Item_00031530 {
     int id;
     int users;
     void *file;
     char unknown_00c[0x53c];
-    Model_00032C70 **link;
-    Model_00032C70 *next;
+    Item_00031530 **link;
+    Item_00031530 *next;
 };
 
 // A loaded player (from +0x1ec of object 7): its character, whether it uses a shared model and which, whether the
@@ -45,9 +45,9 @@ struct Object_000265A0 {
     char unknown_000[0x1e8];
     Player_00032C70 **tail;
     Player_00032C70 *player;
-    Model_00032C70 *models;
-    Model_00032C70 **modelTail;
-    Model_00032C70 *model;
+    Item_00031530 *models;
+    Item_00031530 **modelTail;
+    Item_00031530 *model;
     unsigned int motionUsers[24];
     int step;
     int character;
@@ -58,8 +58,8 @@ struct Object_000265A0 {
 
     int func_00025400();
     int func_00025DD0(const char *path, void **data);
-    Model_00032C70 *func_00031530(int id);
-    void func_00031560(void *data, Model_00032C70 *model);
+    Item_00031530 *func_00031530(int id);
+    void func_00031560(void *data, Item_00031530 *model);
     void func_00031750(void *data, Player_00032C70 *player);
     void func_00031950(void *data, Player_00032C70 *player);
     int func_00032C70();
@@ -82,7 +82,7 @@ int Object_000265A0::func_00032C70()
             break;
         }
         {
-            Model_00032C70 *found = func_00031530(data_001EE658[character & 0xff]);
+            Item_00031530 *found = func_00031530(data_001EE658[character & 0xff]);
             if (found) {
                 found->users++;
                 player->shared = 1;
@@ -91,8 +91,8 @@ int Object_000265A0::func_00032C70()
                 break;
             }
         }
-        model = new Model_00032C70;
-        memset(model, 0, sizeof(Model_00032C70));
+        model = new Item_00031530;
+        memset(model, 0, sizeof(Item_00031530));
         step = 1;
     case 1:
         func_00145CCB(path, "D:\\Media\\Player\\%s.bin", data_001EE718[data_001EE658[character & 0xff]]);

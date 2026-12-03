@@ -4,14 +4,14 @@ struct Item_00031530 {
     Item_00031530 *next;
 };
 
-struct Object_00031530 {
+struct Object_000265A0 {
     char unknown_000[0x1f0];
     Item_00031530 *head;
 
     Item_00031530 *func_00031530(int id);
 };
 
-Item_00031530 *Object_00031530::func_00031530(int id)
+Item_00031530 *Object_000265A0::func_00031530(int id)
 {
     for (Item_00031530 *item = head; item; item = item->next) {
         if (item->id == id) {
