@@ -1,3 +1,4 @@
+/* sym: ?func_00011C90@Object_00024CF0@@UAEXXZ = 0x00025040 */
 int func_000256A0(unsigned int index, int argument);
 int func_000256C0(unsigned int index, int argument);
 void *func_00025700(unsigned int index, int first, int second, int third);
@@ -59,15 +60,15 @@ struct Object_00024CF0 : Node {
     int func_00024E10(int index);
     int func_00024E70();
     int func_00024EF0(int page);
-    void func_00025040();
+    virtual void func_00011C90();
 };
 
-// One step of the cache filler, by state (+0x54). 0: in mode 1, finds the next page (+0x4c, of 9) that
+// Slot 1: one step of the cache filler, by state (+0x54). 0: in mode 1, finds the next page (+0x4c, of 9) that
 // func_00024EF0 says is missing (state 6: load its list) or takes the current one on (state 1). 1: finds the first
 // file not marked done (the test reads the bit of +0x50, not of the counter) (state 2), all done: state 5. 2-4: copies
 // file +0x50 (request 0x1e) and marks it (state 5). 5: writes the page's marker; page 9 removes the node, others
 // move +0x4c on. 6-7: loads the page's list (request 0x1f) into +0x17c / +0x178 (state 1).
-void Object_00024CF0::func_00025040()
+void Object_00024CF0::func_00011C90()
 {
     switch (state) {
     case 0:
