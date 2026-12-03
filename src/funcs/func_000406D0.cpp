@@ -154,9 +154,8 @@ struct Effects_000406D0 {
 struct Context_00251D7C {
     char unknown_000[0x460];
     Effects_000406D0 effects[4];
-    Effect_00047B10 *outlines[27];
-    Effect_00047B10 *skinFourth;
-    Effect_00047B10 *skin;
+    Effect_00047B10 *skinOutlines[27];
+    Effect_00047B10 *skins[4];
 };
 
 extern Context_00251D7C *data_00251D7C;
@@ -276,13 +275,13 @@ void Object_00040540::func_000406D0(Matrix_001BA950 *matrices)
         effect = effects->fourth;
         SET_STAGE(data_00251D58, 1, data_00252790.func_0006E130(texture));
         data_00251D6C->slot85(1, 0);
-        skin = data_00251D7C->skinFourth;
+        skin = data_00251D7C->skins[0];
     } else {
         if (flags & 1)
             effect = effects->first;
         else
             effect = effects->plain;
-        skin = data_00251D7C->skin;
+        skin = data_00251D7C->skins[1];
     }
     if (effect->slot3() >= 0) {
         if (skin->slot3() >= 0) {
@@ -333,5 +332,5 @@ void Object_00040540::func_000406D0(Matrix_001BA950 *matrices)
     }
     SET_STAGE(data_00251D5C, 2, -1);
     if (flags & 0x10)
-        func_00047B10((Owner_000477C0 *)this, data_00251D7C->outlines[index]);
+        func_00047B10((Owner_000477C0 *)this, data_00251D7C->skinOutlines[index]);
 }
