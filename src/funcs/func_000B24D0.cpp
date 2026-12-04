@@ -1,0 +1,277 @@
+struct Vector3 {
+    float x;
+    float y;
+    float z;
+};
+
+struct Node {
+    virtual ~Node();
+
+    void func_00011BE0(Node *node);
+    void func_00011C20(Node *node);
+
+    unsigned int flags;
+    int id;
+    unsigned int mask;
+    float depth;
+    int sortKey;
+    char unknown_18[0xc];
+    Node *parent;
+    Node *child;
+    Node *previous;
+    Node *next;
+    Node *drawNext;
+    Node **drawLink;
+    Node ***drawTail;
+};
+
+// A collision model: its part count at 0x5c.
+struct Model_000178B0 {
+    char unknown_00[0x5c];
+    unsigned int count;
+};
+
+// A motion: its frame count at +0x2.
+struct Motion_0005F060 {
+    short unknown_00;
+    short frames;
+};
+
+struct Item_00016200 {
+    char unknown_00[4];
+};
+
+struct Object_00016200 {
+    void func_0001D940(void **reference);
+    void func_00016240(Item_00016200 *item);
+    void func_000178B0(Model_000178B0 *model, Motion_0005F060 *motion, float time);
+    void func_0001B500(int id);
+};
+
+extern Object_00016200 data_0022FCE8;
+
+struct Object_0006A960 {
+    int func_0006AAA0(Vector3 *position, int hint);
+    float func_0006AC40(Vector3 *position, int hint);
+};
+
+extern Object_0006A960 data_0020C6C0;
+
+struct Object_00047470 {
+    virtual ~Object_00047470();
+
+    char unknown_04[4];
+    void *target;
+    char unknown_0c[0x14];
+    Vector3 *positions;
+
+    void func_00047970(void *data, int argument);
+};
+
+void func_001BA8A0();
+void func_001BA9C0();
+void func_001BAA00();
+void __fastcall func_001BAA50();
+void __fastcall func_001BAAA0(float *vector);
+void __fastcall func_001BAC50(int *angles, int order);
+void __fastcall func_001BB270(float *scale);
+void __fastcall func_001BADB0(Vector3 *position);
+int func_000BA800(int bank, int kind, int sound, void *position, int handle);
+void func_0005EF30(void *target, Motion_0005F060 *first, float firstTime, Motion_0005F060 *second, float secondTime,
+                   Motion_0005F060 *blend, float blendTime);
+
+// One of the node's entries (0x1e0 bytes).
+struct Entry_000B24D0 {
+    int used;
+    int kind;
+    unsigned int flags;
+    float origin[3];
+    int originAngles[3];
+    float scale[3];
+    char unknown_030[0x14];
+    int visual;
+    char unknown_048[0x1c];
+    int sound;
+    char unknown_068[4];
+    int cell;
+    float height;
+    int ready;
+    int armed;
+    char unknown_07c[4];
+    int bank;
+    int handle;
+    char unknown_088[4];
+    Object_00047470 *object;
+    char unknown_090[4];
+    Motion_0005F060 *motion;
+    float time;
+    Motion_0005F060 *blend;
+    float blendTime;
+    Motion_0005F060 *pose;
+    Vector3 position;
+    int angles[3];
+    float savedScale[3];
+    float savedPosition[3];
+    float startPosition[3];
+    int savedAngles[3];
+    char unknown_0f0[4];
+    int alpha;
+    char unknown_0f8[0x40];
+    int value_138;
+    int value_13c;
+    int value_140;
+    int state;
+    char unknown_148[4];
+    unsigned int keyCount;
+    int *keys;
+    char unknown_154[0x80];
+    Model_000178B0 *model;
+    Item_00016200 item;
+    char unknown_1dc[4];
+};
+
+// One of 17 direct children of Node that share slots 4, 5, 6, 12 and 15 (table 0x1CD838).
+struct Object_000B1130 : Node {
+    char unknown_040[4];
+    Entry_000B24D0 *entries;
+    unsigned int count;
+
+    void func_000B24D0(unsigned int index);
+};
+
+// The first handler of kind-1 entries (entry 1 of data_00215D48). State 0 saves the scale (0x24) at 0xc0 and the
+// position (0xa8) at 0xcc and 0xd8, clears 0xe4-0xec, 0x138-0x140, sets 0xf4 to 255 and moves to state 1; with a
+// visual (0x44) it hands the model at 0x1d4 to data_0022FCE8 twice under the origin's matrix, then takes the cell and
+// height of the position from data_0020C6C0. State 1 (and after state 0), once ready, armed and with model parts,
+// restarts both motions, moves to state 3 and plays the sound (func_000BA800). State 3 runs both motions on to their
+// last frame and then goes to state 8, which runs the main motion back to 0 and returns to state 1. State 4 fades
+// 0xf4 out by 4 back to state 0; state 10 removes the node. Every frame: poses the object at 0x8c with the motions
+// (the drawn pose a frame ahead), draws the model with the pose motion (0xa4) under the entry's matrix, hands the item
+// at 0x1d8 to data_0022FCE8 and, with keys (0x150), draws them under the object's matrices.
+void Object_000B1130::func_000B24D0(unsigned int index)
+{
+    float time = 0.0f;
+    float blendTime = 0.0f;
+    switch (entries[index].state) {
+    case 0: {
+        entries[index].state = 1;
+        entries[index].savedScale[0] = entries[index].scale[0];
+        entries[index].savedScale[1] = entries[index].scale[1];
+        entries[index].savedScale[2] = entries[index].scale[2];
+        entries[index].savedPosition[0] = entries[index].position.x;
+        entries[index].savedPosition[1] = entries[index].position.y;
+        entries[index].savedPosition[2] = entries[index].position.z;
+        entries[index].startPosition[0] = entries[index].position.x;
+        entries[index].startPosition[1] = entries[index].position.y;
+        entries[index].startPosition[2] = entries[index].position.z;
+        entries[index].savedAngles[0] = 0;
+        entries[index].savedAngles[1] = 0;
+        entries[index].savedAngles[2] = 0;
+        entries[index].alpha = 0xff;
+        entries[index].value_140 = 0;
+        entries[index].value_138 = 0;
+        entries[index].value_13c = 0;
+        if (entries[index].visual != -1) {
+            func_001BA9C0();
+            func_001BA8A0();
+            func_001BAAA0(entries[index].origin);
+            func_001BAC50(entries[index].originAngles, 0);
+            func_001BB270(entries[index].scale);
+            data_0022FCE8.func_0001D940((void **)entries[index].model);
+            data_0022FCE8.func_0001D940((void **)entries[index].model);
+            func_001BAA50();
+        }
+        entries[index].cell = data_0020C6C0.func_0006AAA0(&entries[index].position, entries[index].cell);
+        entries[index].height = data_0020C6C0.func_0006AC40(&entries[index].position, entries[index].cell);
+    }
+    case 1:
+        if (entries[index].ready && entries[index].armed && entries[index].model->count > 0) {
+            entries[index].time = 0.0f;
+            entries[index].blendTime = 0.0f;
+            entries[index].state = 3;
+            if (entries[index].sound != -1) {
+                entries[index].handle = func_000BA800(entries[index].bank, 0, entries[index].sound,
+                                                      &entries[index].position, entries[index].handle);
+            }
+        }
+        break;
+    case 3:
+        entries[index].blendTime += 1.0f;
+        if (entries[index].blendTime >= entries[index].blend->frames) {
+            entries[index].blendTime = entries[index].blend->frames - 1.0f;
+        }
+        entries[index].time += 1.0f;
+        if (entries[index].time >= entries[index].motion->frames) {
+            entries[index].time = entries[index].motion->frames - 1.0f;
+            entries[index].blendTime = 0.0f;
+            entries[index].state = 8;
+        }
+        if (entries[index].visual != -1) {
+            time = entries[index].time + 1.0f;
+            if (time >= entries[index].motion->frames) {
+                time = entries[index].motion->frames - 1.0f;
+            }
+            blendTime = entries[index].blendTime + 1.0f;
+            if (blendTime >= entries[index].blend->frames) {
+                blendTime = 0.0f;
+            }
+        }
+        break;
+    case 8:
+        entries[index].blendTime += 1.0f;
+        if (entries[index].blendTime >= entries[index].blend->frames) {
+            entries[index].blendTime = entries[index].blend->frames;
+        }
+        entries[index].time -= 1.0f;
+        if (entries[index].time <= 0.0f) {
+            entries[index].time = 0.0f;
+            entries[index].blendTime = 0.0f;
+            entries[index].state = 1;
+        }
+        if (entries[index].visual != -1) {
+            time = entries[index].time - 1.0f;
+            if (time <= 0.0f) {
+                time = 0.0f;
+            }
+            blendTime = entries[index].blendTime + 1.0f;
+            if (blendTime >= entries[index].blend->frames) {
+                blendTime = 0.0f;
+            }
+        }
+        break;
+    case 4:
+        entries[index].alpha -= 4;
+        if (entries[index].alpha < 0) {
+            entries[index].alpha = 0;
+            entries[index].state = 0;
+        }
+        break;
+    case 10:
+        func_00011BE0(this);
+        func_00011C20(child);
+        break;
+    }
+    func_0005EF30(entries[index].object->target, entries[index].pose, 0.0f, entries[index].motion, time,
+                  entries[index].blend, blendTime);
+    func_001BAA00();
+    func_001BAAA0(&entries[index].position.x);
+    func_001BAC50(entries[index].angles, 0);
+    func_001BB270(entries[index].scale);
+    data_0022FCE8.func_000178B0(entries[index].model, entries[index].pose, 0.0f);
+    func_001BAA50();
+    data_0022FCE8.func_00016240(&entries[index].item);
+    func_0005EF30(entries[index].object->target, entries[index].pose, 0.0f, entries[index].motion,
+                  entries[index].time, entries[index].blend, entries[index].blendTime);
+    if (entries[index].keys) {
+        entries[index].object->func_00047970(entries[index].pose, 0);
+        func_001BA9C0();
+        func_001BAAA0(&entries[index].position.x);
+        func_001BAC50(entries[index].angles, 0);
+        func_001BB270(entries[index].scale);
+        func_001BADB0(entries[index].object->positions);
+        for (unsigned int i = 0; i < entries[index].keyCount; i++) {
+            data_0022FCE8.func_0001B500(entries[index].keys[i]);
+        }
+        func_001BAA50();
+    }
+}
