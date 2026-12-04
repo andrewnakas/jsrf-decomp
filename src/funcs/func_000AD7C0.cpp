@@ -80,7 +80,6 @@ struct Path_000AD7C0 {
 };
 
 struct Object_000ACFB0;
-struct Object_000B4A70;
 
 struct Object_000B45A0 : Node {
     char unknown_040[0xfc];
@@ -137,7 +136,7 @@ struct Object_000ACFB0 : Node {
 
     void func_000ACDB0(Object_000B45A0 *path);
     void func_000ACE60(Object_000B45A0 *path);
-    void func_000ACEF0(Object_000B4A70 *path);
+    void func_000ACEF0(Object_000B45A0 *path);
     void func_000AD2D0();
     void func_000AD340();
     void func_000B4090(int id);
@@ -195,7 +194,7 @@ void Object_000ACFB0::func_00011C90()
         func_000AD340();
         break;
     case 2:
-        func_000ACEF0((Object_000B4A70 *)owner);
+        func_000ACEF0(owner);
         if (!(flags_1b0 & 0x80000000)) {
             state_f4 = 1;
             pathIdx_1b8 = (pathIdx_1b8 == 0);
