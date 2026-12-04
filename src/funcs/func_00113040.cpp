@@ -1,7 +1,7 @@
 /* sym: ??0Object_00113280@@QAE@PAUNode@@HI@Z = 0x00113040 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
 /* sym: ??1Object_00113280@@UAE@XZ = 0x00113280 */
-/* sym: ??0Object_000F7C50@@QAE@PAUNode@@HIHHHHPAM11PAXHI@Z = 0x000F7C50 */
+/* sym: ??0Object_000F7E80@@QAE@PAUNode@@HIHHHHPBMPBH1PBUBlock_000F7E80@@MI@Z = 0x000F7C50 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
 /* sym: ?func_00011C90_2@Object_00113280@@UAEXXZ = 0x000AECC0 */
 /* sym: ?func_00011C90_4@Object_00113280@@UAEXXZ = 0x00113290 */
@@ -64,10 +64,13 @@ struct Object_00043700 {
     int func_00043700();
 };
 
-// The node 0xF7C50 builds (table 0x1D0770); 0xCC bytes.
-struct Object_000F7C50 : Node {
-    Object_000F7C50(Node *owner, int id, unsigned int flags, int first, int second, int third, int fourth,
-                    float *position, float *rotation, float *scale, void *block, int value, unsigned int color);
+struct Block_000F7E80;
+
+// The node 0xF7C50 builds (table 0x1D0770, destructor func_000F7E80); 0xCC bytes.
+struct Object_000F7E80 : Node {
+    Object_000F7E80(Node *owner, int id, unsigned int flags, int type, int bank, int model, int motion,
+                    const float *position, const int *angles, const float *scale, const Block_000F7E80 *block,
+                    float unknown_84, unsigned int unknown_44);
 
     char unknown_44[0x88];
 };
@@ -153,9 +156,9 @@ Object_00113280::Object_00113280(Node *owner, int id, unsigned int flags) : Node
     sprite_68 = (Sprite_00113040 *)func_00025700(10, 0, 1, 0x80);
     if (menu->kind) {
         if (data_001FC724.func_00043700() == 0) {
-            new Object_000F7C50(this, -1, 0x100, 0, -1, *menu->kind + 0xf, -1, 0, 0, 0, 0, 0, 0);
+            new Object_000F7E80(this, -1, 0x100, 0, -1, *menu->kind + 0xf, -1, 0, 0, 0, 0, 0, 0);
         } else {
-            new Object_000F7C50(this, -1, 0x100, 0, -1, *menu->kind + 0xf, -1, 0, 0, 0, 0, 0, 0x80000000);
+            new Object_000F7E80(this, -1, 0x100, 0, -1, *menu->kind + 0xf, -1, 0, 0, 0, 0, 0, 0x80000000);
         }
         if (*menu->kind == 4 || *menu->kind == 0xc) {
             sprite_6c = (Sprite_00113040 *)func_00025700(0xb, 0, 1, 0x10);

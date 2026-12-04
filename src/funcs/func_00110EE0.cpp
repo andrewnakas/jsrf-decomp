@@ -5,7 +5,7 @@
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
 /* sym: ??0Object_001118F0@@QAE@PAUNode@@HII@Z = 0x00111DF0 */
 /* sym: ??0Object_000F97D0@@QAE@PAUNode@@HIMMMH@Z = 0x000F97D0 */
-/* sym: ??0Object_000F7C50@@QAE@PAUNode@@HIHHHHPAM11PAXHI@Z = 0x000F7C50 */
+/* sym: ??0Object_000F7E80@@QAE@PAUNode@@HIHHHHPBMPBH1PBUBlock_000F7E80@@MI@Z = 0x000F7C50 */
 /* sym: ??0Object_000FBFD0@@QAE@PAUNode@@HIHPAHIH@Z = 0x000FBFD0 */
 /* sym: ?func_00011C90@Object_001112A0@@UAEXXZ = 0x001117B0 */
 /* sym: ?func_00011C80@Object_001112A0@@UAEXH@Z = 0x00111320 */
@@ -127,10 +127,13 @@ struct Object_000F97D0 : Node {
     char unknown_44[0x30];
 };
 
-// The node 0xF7C50 builds (table 0x1D0770); 0xCC bytes.
-struct Object_000F7C50 : Node {
-    Object_000F7C50(Node *owner, int id, unsigned int flags, int first, int second, int third, int fourth,
-                    float *position, float *rotation, float *scale, void *block, int value, unsigned int color);
+struct Block_000F7E80;
+
+// The node 0xF7C50 builds (table 0x1D0770, destructor func_000F7E80); 0xCC bytes.
+struct Object_000F7E80 : Node {
+    Object_000F7E80(Node *owner, int id, unsigned int flags, int type, int bank, int model, int motion,
+                    const float *position, const int *angles, const float *scale, const Block_000F7E80 *block,
+                    float unknown_84, unsigned int unknown_44);
 
     char unknown_44[0x88];
 };
@@ -236,9 +239,9 @@ Object_001112A0::Object_001112A0(Node *owner, int id, unsigned int flags, int va
     }
     if (course) {
         if (data_001FC724.func_00043700() == 0) {
-            new Object_000F7C50(this, -1, 0x100, 0, -1, course->kind + 0xf, -1, 0, 0, 0, 0, 0, 0);
+            new Object_000F7E80(this, -1, 0x100, 0, -1, course->kind + 0xf, -1, 0, 0, 0, 0, 0, 0);
         } else {
-            new Object_000F7C50(this, -1, 0x100, 0, -1, course->kind + 0xf, -1, 0, 0, 0, 0, 0, 0x80000000);
+            new Object_000F7E80(this, -1, 0x100, 0, -1, course->kind + 0xf, -1, 0, 0, 0, 0, 0, 0x80000000);
         }
         if (course->kind == 4 || course->kind == 0xc) {
             sprite_64 = (Sprite_00110EE0 *)func_00025700(0xb, 0, 1, 0x10);
