@@ -28,7 +28,7 @@ struct Owner_000E9F70 {
     Vector3 *target;
 };
 
-struct Object_000E9F70 {
+struct Object_000E7F50 {
     char unknown_00[4];
     Owner_000E9F70 *owner;
 
@@ -37,7 +37,7 @@ struct Object_000E9F70 {
 
 // Turns the owner's angles toward its target (+0xa8; the direction func_0014C4C0 gives from its position) by at
 // most 0x111 (func_000C1F20). Takes the new heading and gives 0 when it changed, 1 when it did not.
-int Object_000E9F70::func_000E9F70()
+int Object_000E7F50::func_000E9F70()
 {
     Vector3 direction;
     func_0014C4C0(&direction, owner->target, &owner->position);
