@@ -75,7 +75,7 @@ struct Info_0011F1C0 {
 };
 
 struct Object_00039BE0 {
-    void func_0003A690(int first, int second, int third, void *info);
+    int func_0003A690(unsigned int id, int kind, int slot, void *info);
 };
 
 struct Game {
