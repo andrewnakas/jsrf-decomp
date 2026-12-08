@@ -31,7 +31,8 @@ struct __declspec(novtable) StreamInterface {
     virtual unsigned long __stdcall func_00177FE0();
     virtual unsigned long __stdcall func_001766A0();
     virtual long __stdcall func_00178C40(void *argument);
-    virtual long __stdcall func_00178F40(void *argument1, void *argument2, void *argument3, void *argument4);
+    virtual long __stdcall func_00178F40(void *destination, unsigned long size, unsigned long *read,
+                                         unsigned long flags);
     virtual long __stdcall func_00178D80(long offset, int origin);
     virtual long __stdcall func_00176800(unsigned __int64 *position);
     virtual long __stdcall func_00178E00(Pair *size);
@@ -48,7 +49,8 @@ struct Object_001E406C : StreamInterface {
     virtual unsigned long __stdcall func_00177FE0();
     virtual unsigned long __stdcall func_001766A0();
     virtual long __stdcall func_00178C40(void *argument);
-    virtual long __stdcall func_00178F40(void *argument1, void *argument2, void *argument3, void *argument4);
+    virtual long __stdcall func_00178F40(void *destination, unsigned long size, unsigned long *read,
+                                         unsigned long flags);
     virtual long __stdcall func_00178D80(long offset, int origin);
     virtual long __stdcall func_00176800(unsigned __int64 *position);
     virtual long __stdcall func_00178E00(Pair *size);
