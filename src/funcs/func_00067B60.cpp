@@ -149,7 +149,7 @@ struct Object_00067980 : Object_00012170 {
     void func_000676A0();
     void func_00067730(int mode);
     void func_00067860(int mode);
-    void func_00067A40(int mode);
+    int func_00067A40(int mode);
 
     int state;
     int unknown_9c;
