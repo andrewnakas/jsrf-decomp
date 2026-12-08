@@ -2,9 +2,6 @@
 /* const: 0x4b104 */
 extern float data_001F8B30;
 extern float data_001F8B58;
-extern const float data_001CA480;
-extern const float data_001CA484;
-extern const float data_001CA48C;
 
 struct Point_0003D170 {
     float x;
@@ -37,7 +34,7 @@ float Object_0003D680::func_0003D680(float factor, const char *text)
         code &= 0xff;
         if (code >= 0x80 && code < 0xa0) {
             text++;
-            width = data_001F8B30 + width - data_001CA48C;
+            width = data_001F8B30 + width - 2.0f;
         } else if (code == '$') {
             char next = *text++;
             if (next == 'c') {
@@ -48,9 +45,9 @@ float Object_0003D680::func_0003D680(float factor, const char *text)
             if (code != ' ') {
                 advance = func_0003D2D0(code);
             } else {
-                advance = data_001CA480 * data_001F8B58;
+                advance = data_001F8B58 * 0.76f;
             }
-            width = advance + width - data_001CA484;
+            width = advance + width - 4.0f;
         }
     }
     float result = width * factor;
