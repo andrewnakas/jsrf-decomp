@@ -1,5 +1,4 @@
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
-#pragma intrinsic(memset)
 
 // XAPI library code (0x145B26), handed the event at +0x1c.
 int __stdcall func_00145B26(void *event);
