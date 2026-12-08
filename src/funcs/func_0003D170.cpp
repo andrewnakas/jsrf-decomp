@@ -23,7 +23,7 @@ struct Object_0003D680 {
     unsigned int alpha[2];
     int level;
 
-    void func_0003CF20(int last);
+    void func_0003CF20(const char *text);
     void func_0003D170(float first, float second, float scale, unsigned int value, float x, float y, int last);
 };
 
@@ -39,5 +39,5 @@ void Object_0003D680::func_0003D170(float first, float second, float scale, unsi
     alpha[level] = value >> 24;
     position[level].x = x;
     position[level].y = y;
-    func_0003CF20(last);
+    func_0003CF20((const char *)last);
 }
