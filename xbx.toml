@@ -122,7 +122,7 @@ known_starts = ["0xc0490", "0xc04a0"]
 # Hand-written routines (the engine's vector code and some game routines) align the next routine with a short
 # jmp over lea esp, [esp+0] filler, as an assembler's ALIGN does; those jumps are not functions but the tail
 # of the routine before them.
-not_starts = ["0x4c8a0", "0x4c8a4",
+not_starts = ["0x4c8a0", "0x4c8a4", "0x70310",
     "0x14b9a1", "0x14baa3", "0x14bba3", "0x14bca3", "0x14bcf5", "0x14be67", "0x14be87", "0x14c0f7", "0x14c1b5",
     "0x14c24b", "0x14c2c6", "0x14c2f7", "0x14c331", "0x14c36b", "0x14c3a1", "0x14c4f1", "0x14c52b", "0x14c573",
     "0x14c63b", "0x14c653", "0x14c697", "0x14c6a7", "0x14c6e5", "0x14c721", "0x14c79b", "0x14c7c4", "0x14c7f7",

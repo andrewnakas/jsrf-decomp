@@ -6,8 +6,8 @@ struct Vector3 {
 
 struct Object_000ACFB0;
 
-// A second kind of path the object follows (func_000B4A70 samples it).
-struct Object_000B4A70 {
+// The paths the object follows (func_000B4A70 places it between two of them).
+struct Object_000B45A0 {
     void func_000B4A70(Object_000ACFB0 *object);
 };
 
@@ -29,13 +29,13 @@ struct Object_000ACFB0 {
     Vector3 target;
 
     void func_000AD340();
-    void func_000ACEF0(Object_000B4A70 *path);
+    void func_000ACEF0(Object_000B45A0 *path);
 };
 
 // Samples the path (func_000B4A70); at distance 0 jumps to the target. Moves the distance on by the speed and fades in
 // by the step at 0x1dc, past the length at 0x1cc fades out too; once both are full clears the top flag bit; then
 // func_000AD340.
-void Object_000ACFB0::func_000ACEF0(Object_000B4A70 *path)
+void Object_000ACFB0::func_000ACEF0(Object_000B45A0 *path)
 {
     path->func_000B4A70(this);
     if (distance == 0.0f) {

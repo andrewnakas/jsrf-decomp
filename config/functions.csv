@@ -1489,8 +1489,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0006fdb0,65,game,func,.text,,,000127c0
 0006fe00,59,game,func,.text,,,
 0006fe40,535,game,func,.text,,,00025700 0003d610 00043700 0006e130
-00070060,688,game,func,.text,,,00025700 0003d610 00043700 0006e130
-00070310,7,game,func,.text,,,
+00070060,695,game,func,.text,,,00025700 0003d610 00043700 0006e130
 00070320,255,game,func,.text,,,0014c690 0017c3e8
 00070420,62,game,func,.text,,,00039d10
 00070460,127,game,func,.text,,,

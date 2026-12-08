@@ -1,4 +1,4 @@
-/* sym: ??0Object_000F7C50@@QAE@PAUNode@@HIHHHHPAM11PAXHI@Z = 0x000F7C50 */
+/* sym: ??0Object_000F7E80@@QAE@PAUNode@@HIHHHHPBMPBH1PBUBlock_000F7E80@@MI@Z = 0x000F7C50 */
 void *__cdecl operator new(unsigned int size);
 
 struct Node {
@@ -38,10 +38,13 @@ struct Place_000FDDF0 {
 
 extern Place_000FDDF0 data_0021FEC0[];
 
-// The node 0xF7C50 builds (table 0x1D0770); 0xCC bytes.
-struct Object_000F7C50 : Node {
-    Object_000F7C50(Node *owner, int id, unsigned int flags, int first, int second, int third, int fourth,
-                    float *position, float *rotation, float *scale, void *block, int value, unsigned int color);
+struct Block_000F7E80;
+
+// The node 0xF7C50 builds (table 0x1D0770, destructor func_000F7E80); 0xCC bytes.
+struct Object_000F7E80 : Node {
+    Object_000F7E80(Node *owner, int id, unsigned int flags, int type, int bank, int model, int motion,
+                    const float *position, const int *angles, const float *scale, const Block_000F7E80 *block,
+                    float unknown_84, unsigned int unknown_44);
 
     char unknown_40[0x8c];
 };
@@ -56,7 +59,7 @@ struct Object_000FDDC0 : Node {
 };
 
 // Shows (or with 0 removes) the marker node: when showing and there is none yet, takes a free id in [0x1208, 0x1288]
-// for 0x78 and makes an Object_000F7C50 (model 0x69, 0x11) at x 53 and the height of data_0021FEC0 for the kind at
+// for 0x78 and makes an Object_000F7E80 (model 0x69, 0x11) at x 53 and the height of data_0021FEC0 for the kind at
 // 0x7c (times -0.1, less 5); when removing, unlinks the node with that id and clears it.
 void Object_000FDDC0::func_000FDDF0(int show)
 {
@@ -67,7 +70,7 @@ void Object_000FDDC0::func_000FDDF0(int show)
         position[2] = 0.0f;
         if (!marker) {
             marker = data_0022FCE0->func_000128E0(0x1208, 0x1288);
-            new Object_000F7C50(this, marker, 0x100, 0, -1, 0x69, 0x11, position, 0, 0, 0, 0, 0);
+            new Object_000F7E80(this, marker, 0x100, 0, -1, 0x69, 0x11, position, 0, 0, 0, 0, 0);
         }
     } else {
         if (marker) {

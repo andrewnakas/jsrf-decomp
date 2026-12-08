@@ -10,10 +10,15 @@ struct Entry_00251DE4 {
 extern Entry_00251DE4 data_00251DE4[];
 extern unsigned int data_002577D0;
 
+// The class whose table is at 0x1CCA80 (slot 1, 0x71CB0, calls this on itself).
+struct Object_00071040 {
+    unsigned int func_0006FAC0();
+};
+
 // Menu input of all four pads: a press of 1 or 4 (2 or 8) reports 5 (0xa), a press of 0x1000..0x8000 reports
 // 0x10..0x80 and sets a 15-frame repeat delay; held 0x1000..0x8000 report again (delay 10) once the delay has run
 // out. The delay counts down once per call. Returns the bits.
-unsigned int func_0006FAC0()
+unsigned int Object_00071040::func_0006FAC0()
 {
     unsigned int delay = data_002577D0;
     unsigned int bits = 0;
