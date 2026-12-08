@@ -28,8 +28,6 @@ extern Object_0006DB80 data_00251F78;
 extern Mesh_00017F60 data_0021B610;
 extern char data_0021B398[];
 extern int data_0021B5C4;
-extern char data_00258598[];
-extern char data_00258688[];
 
 void *func_00025700(unsigned int index, int first, int second, int third);
 int func_0005E790(void *source, int flags);
@@ -147,13 +145,17 @@ struct Object_000C7910 : Node, Object_000C60C0 {
     int value_3c0;
 };
 
+// Pointers to Object_000C7910's virtual functions: slots 16-45 (filled in by func_0018C1D0) and 47-76 (func_0018C3C0).
+extern void (Object_000C7910::*data_00258598[])();
+extern void (Object_000C7910::*data_00258688[])();
+
 // The class whose tables are at 0x1CF0E0 and 0x1CF0D8: overrides only the destructor of Object_000C7910.
 struct Object_000F4A30 : Object_000C7910 {
     Object_000F4A30(Node *owner, int id, unsigned int flags);
     virtual ~Object_000F4A30();
 
-    void *table_3c4;
-    void *table_3c8;
+    void (Object_000C7910::**table_3c4)();
+    void (Object_000C7910::**table_3c8)();
 };
 
 // Takes the model and motion set of resource 5/3 with their blocks, sets flags 0x101, copies a mesh, plays effect

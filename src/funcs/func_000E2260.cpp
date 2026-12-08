@@ -72,8 +72,6 @@ extern Object_0006DB80 data_00251F78;
 extern Mesh_00017F60 data_00218490;
 extern char data_00218218[];
 extern int data_00218444;
-extern char data_002581A0[];
-extern char data_002580B0[];
 
 struct Node {
     virtual ~Node();
@@ -163,6 +161,10 @@ struct Object_000C7910 : Node, Object_000C60C0 {
     char unknown_3bc[8];
 };
 
+// Pointers to Object_000C7910's virtual functions: slots 16-45 (filled in by func_0018B770) and 47-76 (func_0018B960).
+extern void (Object_000C7910::*data_002581A0[])();
+extern void (Object_000C7910::*data_002580B0[])();
+
 // The object the factories of the table at 0x215D68 serve: its flags at 0xa4.
 struct Desc_000E2260 : Node {
     char unknown_44[0x60];
@@ -174,8 +176,8 @@ struct Object_000E2470 : Object_000C7910 {
     Object_000E2470(Node *owner, int id, unsigned int flags);
     virtual ~Object_000E2470();
 
-    void *unknown_3c4;
-    void *unknown_3c8;
+    void (Object_000C7910::**handlers_3c4)();
+    void (Object_000C7910::**handlers_3c8)();
     int unknown_3cc;
 };
 
@@ -200,8 +202,8 @@ Object_000E2470::Object_000E2470(Node *owner, int id, unsigned int flags)
     flags_90 |= 0x101;
     bounds = model->shape->bounds;
     unknown_144 = data_00218444;
-    unknown_3c4 = data_002581A0;
-    unknown_3c8 = data_002580B0;
+    handlers_3c4 = data_002581A0;
+    handlers_3c8 = data_002580B0;
     blocks[0] = func_0005E790(motionSet->motions[0], 1);
     blocks[1] = func_0005E790(motionSet->motions[0], 1);
     blocks[2] = func_0005E790(motionSet->motions[0], 1);
