@@ -11,13 +11,14 @@
 
 ## Function table
 
-`config/functions.csv` lists 9,260 functions. The headline counts 7,150 of them (1,398,634 bytes).
+`config/functions.csv` lists 9,259 functions. The headline counts 7,029 of them (1,384,041 bytes).
 
 | Owner | Functions | Bytes | Counts toward |
 |---|---|---|---|
-| `game` | 5,715 (4,714 kind `func`, 1,001 kind `eh`) | 1,206,966 | the headline |
-| `engine` | 592 | 78,916 | the headline |
+| `game` | 5,682 (4,681 kind `func`, 1,001 kind `eh`) | 1,203,193 | the headline |
+| `engine` | 504 | 68,096 | the headline |
 | `musashi` | 843 (693 kind `func`, 150 kind `eh`) | 112,752 | the headline |
+| `asm` | 120 | 14,593 | its own category: hand-written assembly |
 | `lib:adx` | 429 | 41,908 | the library category |
 | `lib:crt` | 264 (262 kind `func`, 2 kind `eh`) | 27,628 | the library category |
 | `lib:d3d8` | 275 | 57,181 | the library category |
@@ -57,7 +58,7 @@ order of the exception-handling stubs.
 | `0x18ACC0`–`0x18CB30` | `game` | The dynamic initialisers and the destructors they register, all on game data. |
 
 `engine` and `musashi` stay in the headline because nothing in the executable says they are someone else's
-product. The vector routines at the start of `engine` are hand-written assembly, which a C++ unit cannot
+product. Their hand-written assembly routines are owner `asm` since 2026-12-08: a C++ unit cannot
 reproduce.
 
 ## How the flags were pinned
@@ -110,3 +111,4 @@ that comes from aligned locals under the pinned flags and needs no per-file flag
 | 2026-11-19 | Project started. Executable verified, compiler pinned, function table generated, Steward and CI configured. 10 calibration units matched by hand. |
 | 2026-11-19 | Steward installed and judging; the first pull request merged by itself after all five gates. Progress page live on bytematch.dev. |
 | 2026-11-19 | Library code inside `.text` identified from the executable and tagged: the headline went from 8,101 functions to 7,234. Three function-table rows corrected. Runtime names the compiler emits added to `config/symbols.csv`. |
+| 2026-12-08 | Hand-written assembly moved out of the headline (owner ruling): 120 functions, 88 from `engine` and 32 from the game's `MMATRIX` section. 118 use SSE or MMX instructions, which the pinned flags never emit; `0x1BA9B0` and `0x1BAC50` have code after `ret` and pass arguments in registers. They are owner `asm`, listed by range in `xbx.toml`. |

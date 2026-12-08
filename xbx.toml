@@ -113,6 +113,209 @@ start = "0x18aca2"
 end = "0x18acc0"
 owner = "lib:crt"
 
+# Hand-written assembly in the headline owners (2026-12-08, owner ruling): functions that use SSE or MMX
+# instructions, which the pinned flags never emit, plus 0x1ba9b0 and 0x1bac50 (code after `ret`, register
+# arguments). A C++ unit cannot reproduce them, so they are a separate category outside the headline.
+[[owners.ranges]]
+start = "0x14b7a0"
+end = "0x14be69"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14be90"
+end = "0x14c242"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c250"
+end = "0x14c29f"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c300"
+end = "0x14c619"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c660"
+end = "0x14c68c"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c6b0"
+end = "0x14c76f"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c820"
+end = "0x14c837"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14c8b0"
+end = "0x14c90d"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14cb60"
+end = "0x14cc53"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14cca0"
+end = "0x14cd45"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14cd80"
+end = "0x14cdad"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x14da30"
+end = "0x14db32"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x153180"
+end = "0x1531d7"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x153b70"
+end = "0x153e27"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x154130"
+end = "0x154172"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x154180"
+end = "0x1541d6"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x156120"
+end = "0x156189"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x158df0"
+end = "0x158e30"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15a170"
+end = "0x15a1b9"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15a3a0"
+end = "0x15a556"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15a6a0"
+end = "0x15a879"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15aac0"
+end = "0x15ab42"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15ac40"
+end = "0x15ad02"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15b770"
+end = "0x15b8ac"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15b9e0"
+end = "0x15bc1e"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15be30"
+end = "0x15c039"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15c280"
+end = "0x15c5cc"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15cbf0"
+end = "0x15ce12"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15cec0"
+end = "0x15cffa"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15d0a0"
+end = "0x15d1c0"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15f3f0"
+end = "0x15f44c"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15f600"
+end = "0x15f623"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x15f6b0"
+end = "0x15f729"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x186950"
+end = "0x186aa7"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x186ad0"
+end = "0x186b79"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x1ba8a0"
+end = "0x1baa4c"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x1baa60"
+end = "0x1bb40c"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x1bb460"
+end = "0x1bb5d6"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x1bb630"
+end = "0x1bb68e"
+owner = "asm"
+
+[[owners.ranges]]
+start = "0x1bb7c0"
+end = "0x1bb9ba"
+owner = "asm"
+
 [inventory]
 # 0xc0470, 0xc0490 and 0xc04a0 are three functions: each ends in its own ret and each is an
 # entry of the vtable at 0x1cdc1c (slots 0x1cdc1c, 0x1cdc20, 0x1cdc24). No code calls the last two.
