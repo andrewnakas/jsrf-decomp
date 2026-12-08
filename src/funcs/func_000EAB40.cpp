@@ -30,11 +30,7 @@ struct Owner_000EAB40 {
     Vector3 *target;
 };
 
-struct Object_000E9F70 {
-    int func_000E9F70();
-};
-
-struct Object_000EAB40 {
+struct Object_000E7F50 {
     char unknown_000[4];
     Owner_000EAB40 *owner;
     char unknown_008[0xc];
@@ -45,13 +41,14 @@ struct Object_000EAB40 {
     char unknown_0a8[4];
     unsigned int index;
 
+    int func_000E9F70();
     int func_000EAB40();
 };
 
 // Speeds the owner up by 1/72 toward 25/27, turns it toward its target (func_000E9F70) and moves the position at
 // 0x14 along its angles by its speed; once within 400 of the target, aims the owner at the next of the points at
 // 0xa0 (wrapping at the count at 0xa4) and gives 1, else 0.
-int Object_000EAB40::func_000EAB40()
+int Object_000E7F50::func_000EAB40()
 {
     if (owner->speed < 0.9259259f) {
         owner->speed += 0.013888889f;
@@ -59,7 +56,7 @@ int Object_000EAB40::func_000EAB40()
             owner->speed = 0.9259259f;
         }
     }
-    ((Object_000E9F70 *)this)->func_000E9F70();
+    func_000E9F70();
     Vector3 direction;
     data_00257CE8->func_000C1300(&owner->angles, &direction);
     func_0014C730(&position, &direction, owner->speed);
