@@ -68,7 +68,7 @@ struct Object_00067980 : Node {
     int func_000678B0();
     int func_000678D0(int index);
     int func_00067940(int index);
-    void func_00067A40(int mode);
+    int func_00067A40(int mode);
     void func_00069430();
 
     char unknown_044[0x54];
