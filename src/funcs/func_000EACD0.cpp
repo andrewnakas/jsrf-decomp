@@ -3,7 +3,7 @@ struct Owner_000EACD0 {
     float value_5c;
 };
 
-struct Object_000EAB40 {
+struct Object_000E7F50 {
     char unknown_000[4];
     Owner_000EACD0 *owner;
     int state;
@@ -15,7 +15,7 @@ struct Object_000EAB40 {
 };
 
 // When func_000EAB40 reports true: state 2, busy, and the owner's value at 0x5c cleared.
-void Object_000EAB40::func_000EACD0()
+void Object_000E7F50::func_000EACD0()
 {
     if (func_000EAB40()) {
         state = 2;

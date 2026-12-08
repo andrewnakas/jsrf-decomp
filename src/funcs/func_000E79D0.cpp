@@ -22,7 +22,7 @@ struct Node {
     void func_00011C20(Node *node);
 };
 
-struct Object_000E79D0 : Node {
+struct Object_000E7770 : Node {
     char unknown_040[0x50];
     unsigned int flags_90;
 
@@ -30,7 +30,7 @@ struct Object_000E79D0 : Node {
 };
 
 // Marks the node and everything below it as dead, then sets flag 0x20 at 0x90.
-void Object_000E79D0::func_000E79D0()
+void Object_000E7770::func_000E79D0()
 {
     if (this) {
         func_00011BE0(this);
