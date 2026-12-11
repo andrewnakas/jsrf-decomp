@@ -94,6 +94,7 @@ float Object_0003D680::func_0003CBC0(unsigned short code)
     else
         column = code - data_001F8B7C + data_001F8B98;
     int index = func_0003C860(column, code);
+    float result = 0.0f;
     int row = 0;
     int x;
     int y;
@@ -143,7 +144,7 @@ float Object_0003D680::func_0003CBC0(unsigned short code)
             box->bottom = 1.0f;
         }
         queues[level].counts[row]++;
-        return box->width;
+        result = box->width;
     }
-    return 0.0f;
+    return result;
 }
