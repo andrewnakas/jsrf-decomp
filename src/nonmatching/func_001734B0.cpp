@@ -1,4 +1,4 @@
-/* fuzzy: 29.6 */
+/* fuzzy: 52.6 */
 /* sym: ??0Object_001E3D30@@QAE@PAUUnknown@@@Z = 0x00173440 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
@@ -101,18 +101,6 @@ struct Object_001E3D88 {
     virtual void slot2();
     virtual long __stdcall func_001734B0(void *a1, void *a2, void *a3, void *a4, void *a5);
 
-    // Adds a region of fillByte from start to end (0: the end of the stream) to the inner reader (slot 12).
-    void addRegion(unsigned long start, unsigned long end)
-    {
-        Region_001734B0 region;
-        region.startLow = start;
-        region.startHigh = 0;
-        region.endLow = end;
-        region.endHigh = 0;
-        region.fillByte = fillByte;
-        inner->slot12(&region);
-    }
-
     char unknown_04[8];
     Object_001E3D30 *inner;
     Format_001734B0 *format;
@@ -192,8 +180,21 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                             }
 
                                             inner->slot5(0, 0);
-                                            addRegion(0, dataOffset);
-                                            addRegion(dataOffset + dataSize, 0);
+                                            // Two regions of fillByte for the inner reader (slot 12): the
+                                            // header up to the data, and from the end of the data on (end 0).
+                                            Region_001734B0 region;
+                                            region.startLow = 0;
+                                            region.startHigh = 0;
+                                            region.endLow = dataOffset;
+                                            region.endHigh = 0;
+                                            region.fillByte = fillByte;
+                                            inner->slot12(&region);
+                                            region.startLow = dataOffset + dataSize;
+                                            region.startHigh = 0;
+                                            region.endLow = 0;
+                                            region.endHigh = 0;
+                                            region.fillByte = fillByte;
+                                            inner->slot12(&region);
 
                                             Settings_001734B0 settings2;
                                             memset(&settings2, 0, sizeof(settings2));
