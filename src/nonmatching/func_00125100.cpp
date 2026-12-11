@@ -80,8 +80,9 @@ struct Object_00120420 {
     void func_00120510();
     void func_001205D0();
     void func_00120C70(int index);
-    void func_00120EA0(int value);
-    void func_00120EF0(int value);
+    void func_001248C0();
+    void func_00124910();
+    void func_00124B20();
     void func_001223B0();
     void func_00122490(int player);
     void func_001225F0(int player);
@@ -124,9 +125,12 @@ struct Object_00124700 : Node {
     int pieceMode;
 
     int func_001247F0(int index);
-    void func_001248C0();
-    void func_00124910();
-    void func_00124B20();
+};
+
+// The surface helpers at +0xB60 of the same object (src/funcs/func_00120EA0.cpp).
+struct Object_00120EA0 {
+    void func_00120EA0(int value);
+    void func_00120EF0(int value);
 };
 
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -153,6 +157,8 @@ extern void *data_00258F84;
 // (+0x4150), saving the pieces back to data_001EFFB0 and freeing the buffers, and closing.
 void Object_00124700::func_00011C90()
 {
+    // func_001248C0 / func_00124910 / func_00124B20 never read this; they are declared on the menu class.
+    Object_00120420 *menu = (Object_00120420 *)this;
     Object_00120420 *scene = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
     scene->cameraX = -6.0f;
     scene->cameraY = 5.4f;
@@ -367,7 +373,7 @@ void Object_00124700::func_00011C90()
         return;
     case 0xb:
         if (data_0022FCE0->func_000127E0(0x1c8)) {
-            func_00124910();
+            menu->func_00124910();
             state = 3;
         }
         scene->func_00132F60();
@@ -375,12 +381,12 @@ void Object_00124700::func_00011C90()
     case 0x13:
         scene->results[scene->mode] = scene->func_0012F1D0(scene->mode);
         scene->func_00132F60();
-        func_00124910();
+        menu->func_00124910();
         state = 2;
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 3:
-        func_001248C0();
+        menu->func_001248C0();
         if (scene->busy == 0) {
             loaded = scene->func_00132FB0();
             if (loaded < 0) {
@@ -392,7 +398,7 @@ void Object_00124700::func_00011C90()
                         scene->piece = (scene->row + scene->page * 4) * 7 + scene->column;
                         scene->used = 1;
                         if (scene->marks_90e[scene->piece] == 0) {
-                            func_00124B20();
+                            menu->func_00124B20();
                             return;
                         }
                     } else {
@@ -404,14 +410,14 @@ void Object_00124700::func_00011C90()
                                 scene->page = 9;
                             }
                         }
-                        func_00124B20();
+                        menu->func_00124B20();
                         return;
                     }
                 } else {
                     scene->piece = scene->row * 7 + scene->column;
                     scene->used = 1;
                     if (data_001EFFB0.func_0003A2B0(scene->stage, scene->piece) == 0) {
-                        func_00124B20();
+                        menu->func_00124B20();
                         return;
                     }
                     scene->piece += scene->stage * 0x1c;
@@ -432,7 +438,7 @@ void Object_00124700::func_00011C90()
                     pieceMode++;
                 }
                 scene->func_00122490(scene->slot);
-                scene->func_00120EA0(pieceMode);
+                ((Object_00120EA0 *)scene)->func_00120EA0(pieceMode);
                 state = 0xc;
                 if (scene->stage == 5) {
                     scene->savedPiece = scene->pieces[scene->slot];
@@ -448,14 +454,14 @@ void Object_00124700::func_00011C90()
                 }
             }
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0x12:
         if (data_00251EE8 & 5) {
             ((Object_00070850 *)scene)->func_00070960(0);
             state = 0x11;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0xc:
         if (scene->stage == 5) {
@@ -469,7 +475,7 @@ void Object_00124700::func_00011C90()
             func_000256A0(0x18, scene->piece);
             state = 0xd;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0x10:
         scene->fade += 0.08f;
@@ -477,7 +483,7 @@ void Object_00124700::func_00011C90()
             scene->fade = 1.0f;
             state = 4;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0x11:
         scene->fade -= 0.08f;
@@ -489,17 +495,17 @@ void Object_00124700::func_00011C90()
             if (scene->saved[scene->slot]) {
                 scene->func_0012EEF0(scene->saved[scene->slot], scene->pieces[scene->slot]);
             }
-            scene->func_00120EF0(pieceMode);
+            ((Object_00120EA0 *)scene)->func_00120EF0(pieceMode);
             state = 3;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0xe:
         if (func_000256C0(0x18, 0)) {
             scene->func_00120C70(scene->slot);
             state = 3;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 0xd:
         if (func_000256C0(0x18, 0)) {
@@ -507,11 +513,11 @@ void Object_00124700::func_00011C90()
             state = 0x10;
             scene->fade = 0.0f;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 4:
         if (scene->busy != 0) {
-            func_00124B20();
+            menu->func_00124B20();
             return;
         }
         loaded = scene->func_0012CAA0();
@@ -520,7 +526,7 @@ void Object_00124700::func_00011C90()
         } else if (loaded == -1) {
             state = 0x11;
         }
-        func_00124B20();
+        menu->func_00124B20();
         return;
     case 5:
         state = 6;
