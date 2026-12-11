@@ -11,14 +11,14 @@
 
 ## Function table
 
-`config/functions.csv` lists 9,259 functions. The headline counts 7,029 of them (1,384,041 bytes).
+`config/functions.csv` lists 9,259 functions. The headline counts 7,004 of them (1,383,486 bytes).
 
 | Owner | Functions | Bytes | Counts toward |
 |---|---|---|---|
 | `game` | 5,682 (4,681 kind `func`, 1,001 kind `eh`) | 1,203,193 | the headline |
-| `engine` | 504 | 68,096 | the headline |
+| `engine` | 479 | 67,541 | the headline |
 | `musashi` | 843 (693 kind `func`, 150 kind `eh`) | 112,752 | the headline |
-| `asm` | 120 | 14,593 | its own category: hand-written assembly |
+| `asm` | 145 | 15,148 | its own category: hand-written assembly |
 | `lib:adx` | 429 | 41,908 | the library category |
 | `lib:crt` | 264 (262 kind `func`, 2 kind `eh`) | 27,628 | the library category |
 | `lib:d3d8` | 275 | 57,181 | the library category |
@@ -112,3 +112,4 @@ that comes from aligned locals under the pinned flags and needs no per-file flag
 | 2026-11-19 | Steward installed and judging; the first pull request merged by itself after all five gates. Progress page live on bytematch.dev. |
 | 2026-11-19 | Library code inside `.text` identified from the executable and tagged: the headline went from 8,101 functions to 7,234. Three function-table rows corrected. Runtime names the compiler emits added to `config/symbols.csv`. |
 | 2026-12-08 | Hand-written assembly moved out of the headline (owner ruling): 120 functions, 88 from `engine` and 32 from the game's `MMATRIX` section. 118 use SSE or MMX instructions, which the pinned flags never emit; `0x1BA9B0` and `0x1BAC50` have code after `ret` and pass arguments in registers. They are owner `asm`, listed by range in `xbx.toml`. |
+| 2026-12-10 | 25 more `engine` functions (555 bytes) moved to owner `asm` under the same ruling: x87 `fpatan`, `fcmov`, `fyl2x`/`f2xm1`/`fscale`, `cmov`, SSE `cvtss2si`, float-to-int by `fistp` into a fixed `.data` slot, `push ebx, esi, edi, ebp`, code after `ret`, and seven 11-byte `jmp; lea esp, [esp+0]; jmp` padding rows. Listed one per function in `xbx.toml`. |
