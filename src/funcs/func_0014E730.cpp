@@ -14,13 +14,19 @@ struct FormatPair {
 
 extern FormatPair data_0022E60C[7];
 
-// A texture description: the size (width in the low half, height in the high half) and the format word (the
-// format index in the low four bits, the usage flags above it).
+// A texture description: its data, the size (width in the low 16 bits, height or depth in the high 16 bits),
+// the format word (the format index in the low four bits, the usage flags above it) and the number of mip levels.
 struct TextureDesc {
-    unsigned long unknown_00;
-    unsigned long width : 16;
-    unsigned long height : 16;
+    void *data;
+    union {
+        unsigned long size;
+        struct {
+            unsigned short width;
+            unsigned short height;
+        };
+    };
     unsigned long format;
+    unsigned long levels;
 };
 
 // The Direct3D device wrapper: table 0x1E0F00 (121 slots), constructor 0x14CDB0, 0xE4 bytes.
@@ -39,7 +45,7 @@ struct Object_001E0F00 {
 long Object_001E0F00::func_0014E730(unsigned long unused, const TextureDesc *desc, unsigned long *first,
                                      unsigned long *second)
 {
-    unsigned long width = desc->width;
+    unsigned long width = desc->size & 0xFFFF;
     if (width & (width - 1))
         return 0x80070057;
     unsigned long height = desc->height;
