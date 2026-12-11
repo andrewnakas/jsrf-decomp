@@ -1,4 +1,4 @@
-/* sym: ??1Object_0006A1B0@@UAE@XZ = 0x0006B270 */
+/* sym: ??1Object_0006A720@@UAE@XZ = 0x0006B270 */
 void __cdecl operator delete(void *memory) throw();
 int __stdcall func_00145A5D(void *address, unsigned long size, unsigned long type);
 
@@ -18,8 +18,8 @@ struct Thing_0006B270 {
 };
 
 // The class whose table is at 0x1CC154 (destructor 0x6B270, deleting destructor 0x6C340).
-struct Object_0006A1B0 {
-    virtual ~Object_0006A1B0();
+struct Object_0006A720 {
+    virtual ~Object_0006A720();
     void func_0006A1F0(int part);
 
     char unknown_004[0x10];
@@ -42,7 +42,7 @@ struct Object_0006A1B0 {
 // Frees the two pools (+0x1c, +0xb4c), deletes the 10x5 buffers and things, hands every texture id (+0xb50, the
 // count at +0xbf0, then the two lists of ten at +0xbf4 and +0xc1c) back to object 0x252790, releases the 31 parts
 // (func_0006A1F0) and deletes the records and the slots.
-Object_0006A1B0::~Object_0006A1B0()
+Object_0006A720::~Object_0006A720()
 {
     if (pool) {
         func_00145A5D(pool, 0, 0x8000);

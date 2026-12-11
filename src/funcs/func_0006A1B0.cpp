@@ -9,7 +9,7 @@ struct Slot_0006A1B0 {
     int unknown_04;
 };
 
-struct Object_0006A1B0 {
+struct Object_0006A720 {
     char unknown_000[0x18];
     Slot_0006A1B0 *slots;
     char unknown_01c[0xc2c];
@@ -19,7 +19,7 @@ struct Object_0006A1B0 {
 };
 
 // 1 when every slot of a part has its data, else 0.
-int Object_0006A1B0::func_0006A1B0(int part)
+int Object_0006A720::func_0006A1B0(int part)
 {
     for (unsigned int i = parts->first[part]; i < parts->first[part + 1]; i++) {
         if (!slots[i].data) {

@@ -1,11 +1,11 @@
-struct Object_0006A1B0 {
+struct Object_0006A720 {
     int func_0006A1B0(int part);
 };
 
 // An entry of the list at +0x1c4: a key, an object, the next entry at +0x10.
 struct Item_00036190 {
     int key;
-    Object_0006A1B0 *object;
+    Object_0006A720 *object;
     char unknown_08[0x8];
     Item_00036190 *next;
 };

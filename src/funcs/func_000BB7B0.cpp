@@ -103,7 +103,7 @@ struct Object_0006A960 {
 extern Object_0006A960 data_0020C6C0;
 
 int func_000BA800(int bank, int kind, int sound, void *position, int handle);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BA8A0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAC50(int *angles, int order);

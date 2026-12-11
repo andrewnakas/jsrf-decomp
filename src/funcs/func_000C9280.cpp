@@ -58,7 +58,7 @@ extern Vector3 data_002162DC;
 extern Vector3 data_002162E8;
 
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB2E0(int angle);
 void __fastcall func_001BB330(int angle);

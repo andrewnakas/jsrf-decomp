@@ -19,7 +19,7 @@ void __fastcall func_0014C500(Vector3 *vector, const Vector3 *other);
 float __fastcall func_0014C800(const Vector3 *a, const Vector3 *b);
 void func_000C5670(void *parent, Vector3 *position, Vector3 *direction, int kind);
 void __fastcall func_0014C4C0(Vector3 *out, const Vector3 *from, const Vector3 *to);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
