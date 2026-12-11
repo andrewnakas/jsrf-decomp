@@ -1,4 +1,4 @@
-/* fuzzy: 74.1 */
+/* fuzzy: 81.9 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -387,8 +387,9 @@ struct Entry_0005BA00 {
     int c;
     int d;
     unsigned int e;
-    unsigned short low;
-    unsigned short high;
+    // Two 16-bit values in one word: retail reads the word and masks the low half (`and eax, 0xffff`), shifts
+    // for the high half (`movzx [+0x2a]`), and some kinds pass the whole word.
+    unsigned int halves;
     int unknown_2c;
     int f30;
     int f34;
@@ -721,7 +722,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 data_0022FCE0->func_000127C0(slot + 0x6d, (int)object);
                 data_0022FCE0->func_000127C0(slot + 0x8d, 0);
                 data_0022FCE0->func_000127C0(slot + 0xad, -1);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].high);
+                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
             }
             break;
@@ -749,7 +750,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 }
                 data_0022FCE0->func_000127C0(slot + 0x2d, key);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].high);
+                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             } else {
                 place->kind = 0;
                 place->unknown_08 = 0;
@@ -769,14 +770,14 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 data_0022FCE0->func_000127C0(slot + 0x2d, key);
                 data_0022FCE0->func_000127C0(slot + 0xed, entries[index].c - 1);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
-                data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].low);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].high);
+                data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].halves & 0xffff);
+                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             }
             break;
         }
         }
         *saved = *place;
-        if (entries[index].e) {
+        if (entries[index].e > 0) {
             List_00058240 *follows = &level->follows[entries[index].e - 1];
             for (unsigned int i = 0; i < follows->count; i++) {
                 Follow_000585E0 *follow = &follows->items[i];
@@ -829,6 +830,36 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
+    case 0x4f: {
+        unsigned int slot = entries[index].a;
+        data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
+        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Place_000585E0 *place = &places[slot];
+        *place = *saved;
+        place->kind = 0;
+        place->unknown_04 = 0;
+        place->unknown_08 = 0;
+        Vector3 *position = placeAt(place, slot, entries[index].c);
+        place->unknown_24 = 0;
+        place->unknown_2c = 0;
+        place->finish = 0;
+        *saved = *place;
+        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
+        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
+        if (level->unknown_1c) {
+            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
+        } else if (entries[index].d < 0) {
+            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
+        } else {
+            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d + 4);
+        }
+        data_0022FCE0->func_000127C0(slot + 0xed, entries[index].e - 1);
+        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].halves & 0xffff);
+        data_0022FCE0->func_000127C0(slot + 0x12d, 0);
+        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
+        data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
+        break;
+    }
     case 0x49: {
         unsigned int slot = entries[index].a;
         data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
@@ -848,7 +879,36 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         data_0022FCE0->func_000127C0(slot + 0xad, -1);
         data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
         data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].e);
-        data_0022FCE0->func_000127C0(slot + 0xcd, *(int *)&entries[index].low);
+        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves);
+        data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
+        break;
+    }
+    case 0x5a: {
+        unsigned int slot = entries[index].a;
+        int key = data_0022FCE0->func_000127E0(slot + 0xd);
+        if (key == -1) {
+            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
+            break;
+        }
+        data_0022FCE0->func_000127C0(slot + 0x2d, key);
+        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Place_000585E0 *place = &places[slot];
+        *place = *saved;
+        place->kind = 0;
+        place->unknown_04 = 0;
+        place->unknown_08 = 0;
+        Vector3 *position = placeAt(place, slot, entries[index].b);
+        place->unknown_24 = 0;
+        place->unknown_2c = 0;
+        place->finish = 0;
+        *saved = *place;
+        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
+        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
+        data_0022FCE0->func_000127C0(slot + 0xad, -1);
+        data_0022FCE0->func_000127C0(slot + 0xed, -1);
+        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
+        data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
+        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
@@ -928,41 +988,13 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 owner->mode = 0xb;
                 break;
             case 1:
+                owner->mode = 0xc;
+                break;
             case 2:
                 owner->mode = 0xc;
                 break;
             }
         }
-        data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-        break;
-    }
-    case 0x4f: {
-        unsigned int slot = entries[index].a;
-        data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
-        Place_000585E0 *place = &places[slot];
-        *place = *saved;
-        place->kind = 0;
-        place->unknown_04 = 0;
-        place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].c);
-        place->unknown_24 = 0;
-        place->unknown_2c = 0;
-        place->finish = 0;
-        *saved = *place;
-        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
-        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
-        if (level->unknown_1c) {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
-        } else if (entries[index].d < 0) {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
-        } else {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d + 4);
-        }
-        data_0022FCE0->func_000127C0(slot + 0xed, entries[index].e - 1);
-        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].low);
-        data_0022FCE0->func_000127C0(slot + 0x12d, 0);
-        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].high);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
@@ -999,7 +1031,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     case 0x54:
-        if (timer) {
+        if (timer > 0) {
             timer--;
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
@@ -1022,35 +1054,6 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         data_001EFFB0.func_0003A7B0(entries[index].a, entries[index].b * 0x3c);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
-    case 0x5a: {
-        unsigned int slot = entries[index].a;
-        int key = data_0022FCE0->func_000127E0(slot + 0xd);
-        if (key == -1) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        data_0022FCE0->func_000127C0(slot + 0x2d, key);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
-        Place_000585E0 *place = &places[slot];
-        *place = *saved;
-        place->kind = 0;
-        place->unknown_04 = 0;
-        place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].b);
-        place->unknown_24 = 0;
-        place->unknown_2c = 0;
-        place->finish = 0;
-        *saved = *place;
-        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
-        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
-        data_0022FCE0->func_000127C0(slot + 0xad, -1);
-        data_0022FCE0->func_000127C0(slot + 0xed, -1);
-        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
-        data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
-        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
-        data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-        break;
-    }
     case 0x5c:
         if (sounds[entries[index].a]) {
             data_001FB804.func_00065730(sounds[entries[index].a]);
@@ -1474,7 +1477,11 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         }
         Ids_000585E0 *list = &level->data5c[entries[index].a];
         for (unsigned int i = 0; i < ids218[entries[index].a].count; i++) {
-            ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], entries[index].b ? 1 : 0);
+            if (entries[index].b) {
+                ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 1);
+            } else {
+                ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 0);
+            }
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
