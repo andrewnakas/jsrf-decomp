@@ -1,4 +1,5 @@
-/* fuzzy: 66.7 */
+/* fuzzy: 82.0 */
+/* sym: ??0Object_001E3FB0@@QAE@PAUUnknown@@@Z = 0x00177280 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
@@ -45,11 +46,16 @@ long __stdcall Object_001E3FE4::func_001772C0(void *argument)
         return 0x8007000E;
     long result = object->func_00176D30(argument);
     if (result >= 0 || result == 0x800401F1)
-        return 0;
-    if (inner)
     {
-        inner->func_00165E90();
-        inner = 0;
+        result = 0;
+    }
+    else
+    {
+        if (inner)
+        {
+            inner->func_00165E90();
+            inner = 0;
+        }
     }
     return result;
 }

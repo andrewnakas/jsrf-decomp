@@ -1,4 +1,3 @@
-/* fuzzy: 92.9 */
 struct Vector3 {
     float x;
     float y;
@@ -69,6 +68,9 @@ int Object_00014A80::func_00014CE0(int id, int index, void *position, Vector3 *u
                         }
                     }
                     object->func_000850C0(data_001EB928[1], (Vector3 *)position, up, (Vector3 *)target, -1);
+                    type = 0;
+                    second = -1;
+                    return 1;
                 } else {
                     object->func_000850C0(data_001EB928[kind], (Vector3 *)position, up, (Vector3 *)target, -1);
                 }

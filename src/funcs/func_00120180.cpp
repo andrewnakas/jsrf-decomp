@@ -1,4 +1,3 @@
-/* fuzzy: 91.9 */
 /* sym: ?func_00011C80@Object_00120170@@UAEXH@Z = 0x00120180 */
 struct Vector3 {
     float x;
@@ -143,6 +142,8 @@ void Object_00120170::func_00011C80(int)
         data_001F93C8.func_00046940(0);
         data_00251D6C->slot30(data_00225B18);
         data_00251D6C->slot31(0x2d8, 1.0f, 4000.0f);
+        func_001BAF70(&eye, &target, 0);
+        data_0022FCE0->func_00012750();
     } else {
         light.color_04 = 0xffffff;
         light.direction.x = 1.0f;
@@ -153,7 +154,7 @@ void Object_00120170::func_00011C80(int)
         data_001F93C8.func_00046940(0);
         data_00251D6C->slot30(data_00225B18);
         data_00251D6C->slot31(0x18e3, 1.0f, 20000.0f);
+        func_001BAF70(&eye, &target, 0);
+        data_0022FCE0->func_00012750();
     }
-    func_001BAF70(&eye, &target, 0);
-    data_0022FCE0->func_00012750();
 }
