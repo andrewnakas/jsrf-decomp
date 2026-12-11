@@ -9,8 +9,8 @@ struct Motion_0005F060;
 extern "C" void *memset(void *, int, unsigned int);
 
 void *func_00025700(unsigned int index, int first, int second, int third);
-void func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend, float frame,
-                   float weight);
+int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend, float frame,
+                  float weight);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 
 // What +0xc of an entry points at.
