@@ -1,13 +1,13 @@
 /* const: 0x1C0300 */
-// A texture description: the size (width in the low half, height or depth in the high half), the format word
-// (the format index in the low four bits, the usage flags above it) and the number of mip levels.
+// A texture description: its data, the size (width in the low 16 bits, height or depth in the high 16 bits),
+// the format word (the format index in the low four bits, the usage flags above it) and the number of mip levels.
 struct TextureDesc {
-    unsigned long unknown_00;
+    void *data;
     union {
         unsigned long size;
         struct {
             unsigned short width;
-            unsigned short depth;
+            unsigned short height;
         };
     };
     unsigned long format;
@@ -52,7 +52,7 @@ long __stdcall Object_001E0F00::func_0014E600(unsigned long argument)
     unsigned long levels = (format & 0x400) ? desc->levels : 1;
     if (format & 0x8000) {
         unsigned long width = desc->width;
-        unsigned long depth = desc->depth;
+        unsigned long depth = desc->height;
         for (unsigned long i = 0; i < levels; i++) {
             total += LevelSize(width, desc->format) * depth;
             depth >>= 1;
