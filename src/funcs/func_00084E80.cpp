@@ -37,14 +37,14 @@ struct Object_000A1C50 {
 
     void func_000A0580();
     int func_000827B0(Vector3 *a, Vector3 *b, int c, int d);
-    void func_000828F0(Vector3 *out, int a, int b, int *c, int *d, int e, float f);
-    void func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, int e, int f, float g);
-    void func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, int d, int e);
+    void func_000828F0(Vector3 *out, int a, int b, int *c, float *d, int e, float f);
+    void func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, float e, int f, float g);
+    void func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, float d, int e);
 };
 
 // Computes the player's motion-aligned Euler angles (+0xcbc..+0xcd0) and interpolated displacement (+0x9f4) from the
 // motion range (func_000A0580), surface normal (+0xb1c), and two path sample points (func_000828F0 / func_00082CA0).
-void Object_000A1C50::func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, int d, int e)
+void Object_000A1C50::func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, float d, int e)
 {
     func_000A0580();
     func_001BAA00();

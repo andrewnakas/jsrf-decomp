@@ -111,7 +111,7 @@ struct Object_000A1C50 {
     void func_0007EDC0(Vector3 *out, int path, int index, int count);
     void func_0007EF10(Vector3 *out, Point_0007EF10 *points, int index, int count);
     int func_0007EF80(const Vector3 *vector);
-    void func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, int d, int e);
+    void func_00084E80(Vector3 *position, Vector3 *dir, int a, int b, int c, float d, int e);
     int func_0008C360(Vector3 *from, Vector3 *to, int *angles);
     int func_0008EAA0(int *result, Vector3 *target);
     int func_0008FE10(int *result);
@@ -211,7 +211,7 @@ int Object_000A1C50::func_0008FE10(int *result)
                     point_b1c.x = (q1.x - q0.x) * fraction_af8 + q0.x;
                     point_b1c.y = (q1.y - q0.y) * fraction_af8 + q0.y;
                     point_b1c.z = (q1.z - q0.z) * fraction_af8 + q0.z;
-                    func_00084E80(&position, &direction_b28, (int)points, count, index, *(int *)&fraction_af8, 1);
+                    func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 1);
                     value_1120 = func_0007EF80(&direction_b28);
                 } while (rest > length || rest < 0.0f);
                 if (index <= 0 || index >= count) {
@@ -266,7 +266,7 @@ int Object_000A1C50::func_0008FE10(int *result)
                 point_b1c.x = (q1.x - q0.x) * fraction_af8 + q0.x;
                 point_b1c.y = (q1.y - q0.y) * fraction_af8 + q0.y;
                 point_b1c.z = (q1.z - q0.z) * fraction_af8 + q0.z;
-                func_00084E80(&position, &direction_b28, (int)points, count, index, *(int *)&fraction_af8, 0);
+                func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 0);
                 value_1120 = func_0007EF80(&direction_b28);
             } while (rest > length || rest < 0.0f);
             if (index <= 0 || index >= count) {
