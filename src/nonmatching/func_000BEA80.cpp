@@ -98,8 +98,8 @@ struct Entry_000BEA80 {
 
 extern Entry_000BEA80 data_00257CA0;
 extern unsigned int data_00257CD4;
-// Retail's bytes come out exactly when this word is a file-static of this unit (the compiler then loads
-// data_00257CA0 one store earlier); units define no data, so it is extern here.
+// Retail's bytes come out exactly when this word is a file-static of this unit (retail reloads it two stores
+// earlier than ours, at 0xBEC12); units define no data, so it is extern here.
 extern int data_00257CD8;
 extern unsigned int data_00257CDC;
 
