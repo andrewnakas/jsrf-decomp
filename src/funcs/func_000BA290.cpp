@@ -2,7 +2,7 @@
 /* sym: ??0Object_000AA180@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000AA180 */
 /* sym: ??0Object_000AB2A0@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000AB2A0 */
 /* sym: ??0Object_000B1130@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000B0A20 */
-/* sym: ??0Object_000B4FD0@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000B4FD0 */
+/* sym: ??0Object_000B5CC0@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000B4FD0 */
 /* sym: ??0Object_000BBD10@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000BBD10 */
 /* const: 0x200008 */
 struct Game {
@@ -84,8 +84,8 @@ struct Object_000B1130 : Node {
     char unknown_40[0xc];
 };
 
-struct Object_000B4FD0 : Node {
-    Object_000B4FD0(Node *owner, int id, unsigned int flags, Params_000BAC60 *placements, unsigned int count);
+struct Object_000B5CC0 : Node {
+    Object_000B5CC0(Node *owner, int id, unsigned int flags, Params_000BAC60 *placements, unsigned int count);
 
     char unknown_40[0xc];
 };
@@ -115,7 +115,7 @@ int func_000BA290(Node *owner, unsigned int kind, Params_000BAC60 *placements, u
         new Object_000B1130(owner, id, 0x200008, placements, count);
         break;
     case 5:
-        new Object_000B4FD0(owner, id, 0x200008, placements, count);
+        new Object_000B5CC0(owner, id, 0x200008, placements, count);
         break;
     case 7:
         new Object_000BBD10(owner, id, 0x200008, placements, count);

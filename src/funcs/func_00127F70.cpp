@@ -1,5 +1,5 @@
 struct Object_00120420 {
-    void func_0012E240(int first, int second);
+    int func_0012E240(int first, int second);
 };
 
 struct Game {
