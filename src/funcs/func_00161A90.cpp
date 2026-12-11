@@ -1,4 +1,3 @@
-/* fuzzy: 83.2 */
 struct Device {
     virtual void slot0(); virtual void slot1(); virtual void slot2(); virtual void slot3();
     virtual void slot4(); virtual void slot5(); virtual void slot6(); virtual void slot7();
@@ -17,19 +16,22 @@ struct MGameInput8 {
 // Polls the input list, refreshing device enumeration at the configured interval.
 long __stdcall MGameInput8::func_00161A90()
 {
+    long result;
     if (inner) {
-        long result = 0;
+        result = 0;
         if (interval && ++counter >= interval) {
             counter = 0;
             result = func_00161920();
-            if (result < 0) return result;
         }
-        long poll = 0;
-        for (Device **at = first; at != last; ++at) {
-            if (*at) poll = (*at)->slot12();
-            if (poll < 0) return poll;
+        if (result >= 0) {
+            long poll = 0;
+            for (Device **at = first; at != last; ++at) {
+                if (*at) poll = (*at)->slot12();
+                if (poll < 0) break;
+            }
+            if (poll < 0) result = poll;
         }
-        return result;
-    }
-    return 0x800401f0;
+    } else
+        result = 0x800401f0;
+    return result;
 }

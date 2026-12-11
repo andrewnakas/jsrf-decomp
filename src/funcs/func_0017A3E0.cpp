@@ -1,4 +1,3 @@
-/* fuzzy: 91.9 */
 struct Guid;
 struct Unknown;
 struct Listener;
@@ -75,62 +74,71 @@ long __stdcall Object_001E4130::func_0017A3E0(void *argument1, void *argument2)
 {
     unsigned long timeout = (unsigned long)argument1;
     unsigned long *index = (unsigned long *)argument2;
+    long result;
     if (event)
     {
-    long result;
-    if (listeners.size() != 0)
-    {
-        ListenerList handles;
-        func_0017A3A0(&handles);
-        unsigned long signalled = func_00145BA8(handles.size(), handles.first, 0, timeout, 1);
-        if (signalled <= handles.size())
+        if (listeners.size() != 0)
         {
-            if (index)
-                *index = signalled;
-            result = 0;
-        }
-        else if (signalled == 0xC0)
-        {
-            result = 1;
-        }
-        else if (signalled == 0x102)
-        {
-            result = 1;
-        }
-        else if (signalled == 0x80)
-        {
-            result = 1;
+            ListenerList handles;
+            func_0017A3A0(&handles);
+            unsigned long signalled = func_00145BA8(handles.size(), handles.first, 0, timeout, 1);
+            if (signalled <= handles.size())
+            {
+                if (index)
+                    *index = signalled;
+                result = 0;
+            }
+            else if (signalled == 0xC0)
+            {
+                result = 1;
+            }
+            else if (signalled == 0x102)
+            {
+                result = 1;
+            }
+            else if (signalled == 0x80)
+            {
+                result = 1;
+            }
+            else
+            {
+                result = (long)func_00146401() <= 0 ? (long)func_00146401()
+                                                    : (long)((func_00146401() & 0xFFFF) | 0x80070000);
+            }
         }
         else
         {
-            result = (long)func_00146401() <= 0 ? (long)func_00146401()
-                                                : (long)((func_00146401() & 0xFFFF) | 0x80070000);
+            unsigned long signalled = func_00145B64(event, timeout, 1);
+            if (signalled == 0)
+            {
+                if (index)
+                    *index = 0;
+                result = 0;
+            }
+            else if (signalled == 0xC0)
+            {
+                result = 1;
+            }
+            else if (signalled == 0x102)
+            {
+                result = 1;
+            }
+            else if (signalled == 0x80)
+            {
+                result = 1;
+            }
+            else
+            {
+                result = (long)func_00146401() <= 0 ? (long)func_00146401()
+                                                    : (long)((func_00146401() & 0xFFFF) | 0x80070000);
+            }
         }
+        if (result < 0)
+            func_00145B26(event);
     }
     else
     {
-        unsigned long signalled = func_00145B64(event, timeout, 1);
-        if (signalled == 0)
-        {
-            if (index)
-                *index = 0;
-            return 0;
-        }
-        if (signalled == 0xC0)
-            return 1;
-        if (signalled == 0x102)
-            return 1;
-        if (signalled == 0x80)
-            return 1;
-        result = (long)func_00146401() <= 0 ? (long)func_00146401()
-                                            : (long)((func_00146401() & 0xFFFF) | 0x80070000);
+        result = 0x800401F0;
     }
-    if (result < 0)
-        func_00145B26(event);
     return result;
-    }
-    else
-    {
-        return 0x800401F0;
-    }
 }

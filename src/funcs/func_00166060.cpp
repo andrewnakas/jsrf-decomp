@@ -1,4 +1,3 @@
-/* fuzzy: 87.1 */
 extern "C" int __cdecl abs(int value);
 
 struct Guid;
@@ -90,11 +89,13 @@ long __stdcall Object_001E202C::func_00166060(Source *source)
             return 0;
         }
         long ratio;
-        if (~(0xffffffff << count) == unknown_28 && unknown_20)
+        if (~(0xffffffff << count) == unknown_28)
         {
-            if (unknown_20 >= unknown_24) ratio = 10000;
-            else if (unknown_20 <= -unknown_24) ratio = -10000;
-            else ratio = unknown_20 * 10000 / unknown_24;
+            long value = unknown_20, range = unknown_24;
+            if (!value) ratio = 0;
+            else if (value >= range) ratio = 10000;
+            else if (value <= -range) ratio = -10000;
+            else ratio = value * 10000 / range;
         }
         else
             ratio = 0;
@@ -129,42 +130,19 @@ long __stdcall Object_001E202C::func_00166060(Source *source)
         else if (fourth <= 0 || ++fourth > value)
             fourth = 0;
         if (second == 0)
-        {
             third = 0;
-            unknown_28 = 0;
-            return 0;
-        }
-        if (second < 0)
-        {
+        else if (second < 0)
             third = -1;
-            unknown_28 = 0;
-            return 0;
-        }
-        if (second == 1)
-        {
+        else if (second == 1)
             third = 1;
-            unknown_28 = 0;
-            return 0;
-        }
-        if (second < description.values[0])
-        {
+        else if (second < description.values[0])
             third = 0;
-            unknown_28 = 0;
-            return 0;
-        }
-        if (second == description.values[0])
-        {
-            unknown_28 = 0;
+        else if (second == description.values[0])
             third = 1;
-            return 0;
-        }
-        if (description.values[1] && (second - description.values[0]) % description.values[1] == 0)
-        {
+        else if (description.values[1] && (second - description.values[0]) % description.values[1] == 0)
             third = 1;
-            unknown_28 = 0;
-            return 0;
-        }
-        third = 0;
+        else
+            third = 0;
         unknown_28 = 0;
         return 0;
     }
