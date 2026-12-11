@@ -79,19 +79,22 @@ struct Pack_0002A640 {
     Entry_0002A640 first;
 };
 
+// The part of a model (0x118 bytes), made by func_0002AAA0.
+struct Object_00015D50;
+
 // An event (+0xc0c of object 7, one per index).
 struct Event_0002AD60 {
     char unknown_00[0xa4];
     unsigned int modelCount;
     Object_00047470 **models;
-    Object_00047470 **spare;
+    Object_00015D50 **parts;
 };
 
-// The models of the event file `data` (the func_0002A640 pattern for the pack at +0x10): the count (+0xa4), two
-// tables of that many pointers (+0xa8, +0xac), and per entry the file's offsets resolved by func_0006E970, a new
-// Object_00047470 (flag 2 of bits 1-3) set up by its third virtual with the device, the interface and the entry's
-// model file, +0x44 from func_0004EAA0(0) and mode 5 with +0xc set, else 2. Retail clears the +0xa8 table twice
-// (0x2A828 / 0x2A85C; the second `rep stosd` reloads +0xa8) and never clears +0xac.
+// The models of the event file `data` (the func_0002A640 pattern for the pack at +0x10): the count (+0xa4), the model
+// table (+0xa8) and the part table func_0002AAA0 fills (+0xac), and per entry the file's offsets resolved by
+// func_0006E970, a new Object_00047470 (flag 2 of bits 1-3) set up by its third virtual with the device, the interface
+// and the entry's model file, +0x44 from func_0004EAA0(0) and mode 5 with +0xc set, else 2. Retail clears the +0xa8
+// table twice (0x2A828 / 0x2A85C; the second `rep stosd` reloads +0xa8) and never clears +0xac.
 // Retail passes `event` in ebx (custom convention, see the conv column); here it is an ordinary parameter.
 void func_0002A7D0(Event_0002AD60 *event, char *data)
 {
@@ -100,7 +103,7 @@ void func_0002A7D0(Event_0002AD60 *event, char *data)
     if (event->modelCount > 0) {
         event->models = new Object_00047470 *[event->modelCount];
         memset(event->models, 0, event->modelCount * 4);
-        event->spare = new Object_00047470 *[event->modelCount];
+        event->parts = new Object_00015D50 *[event->modelCount];
         memset(event->models, 0, event->modelCount * 4);
         Entry_0002A640 *entry = &((Pack_0002A640 *)data)->first;
         for (unsigned int i = 0; i < event->modelCount; i++) {
