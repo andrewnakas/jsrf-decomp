@@ -1,4 +1,3 @@
-/* fuzzy: 91.3 */
 struct Guid;
 
 // The objects the input and the slots below hand out.
@@ -84,16 +83,15 @@ long __stdcall Object_001E19E0::func_00165130(void *first, void *second)
 {
     Input *source = (Input *)first;
     Description *description = (Description *)second;
-    if (input)
-        return 0x800401f1;
-    if (source && description && description->size == 0x114) {
+    long result;
+    if (input) {
+        result = 0x800401f1;
+    } else if (source && description && description->size == 0x114) {
         input = source;
         records_ = description->records;
         func_00148126(name, description->name);
         records.func_00165100(description->records);
-        long result;
-        if (!description->count)
-            return 1;
+        result = 1;
         for (unsigned int i = 0; i < description->count; ++i) {
             Entry *entry = &description->entries[i];
             Part *part;
@@ -128,7 +126,8 @@ long __stdcall Object_001E19E0::func_00165130(void *first, void *second)
             func_00164900(0);
             input = 0;
         }
-        return result;
+    } else {
+        result = 0x80070057;
     }
-    return 0x80070057;
+    return result;
 }

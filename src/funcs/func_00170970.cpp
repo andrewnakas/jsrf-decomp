@@ -1,4 +1,3 @@
-/* fuzzy: 93.6 */
 struct Guid;
 
 // The sound buffer's play position (0x19F1F4), called through an inline wrapper.
@@ -52,9 +51,11 @@ struct Object_001E3C08 {
 // Slot 20: the stream position being played: the start of the block the sound buffer plays from plus the
 // play position inside it, in bytes for flag 1, otherwise in milliseconds by the bytes per second of the format.
 // 0x80070057 (invalid argument) for a null pointer, 0x800401F0 (not initialised) without the stream.
+// Without a sound buffer the result is never assigned: retail returns the zeroed play position from the stack
+// slot the compiler gave both (`mov ebp, [esp + 0x14]`).
 long __stdcall Object_001E3C08::func_00170970(void *argument1, void *argument2)
 {
-    long result = 0;
+    long result;
     if (stream)
     {
         unsigned __int64 *position = (unsigned __int64 *)argument1;

@@ -1,4 +1,3 @@
-/* fuzzy: 97.8 */
 // The empty helper base at +4 of the engine's objects.
 struct Stats {
     unsigned int func_001563A0(unsigned long fvf);
@@ -74,7 +73,7 @@ long Object_001E1220::func_0014E2F0(unsigned long format, const unsigned long *f
             result = 0x80004005;
         }
     } else {
-        return 0x80004001;
+        result = 0x80004001;
     }
     if (result >= 0)
         data_002650D8->func_00154EE0(this);

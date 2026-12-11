@@ -584,6 +584,16 @@ only under these rules (lane 1, round 99; small models compiled with `xbx cc`):
    `Object_001E3D30`, retail shares one slot between two values) is parked for this reason.
 4. **Slot order** follows the static reference count (more references, lower `esp` offset); ties put scalars
    before aggregates, then order of first use. Declaration order does not decide it.
+5. **Over-aligned locals.** A `__declspec(align(32))` local (retail's `and esp, 0xffffffe0`) takes a slot 0x20
+   bytes larger than its size, at its place in the rule 4 order. The local sits at the first 32-byte boundary
+   inside that slot, and the rest of the slot is left empty. So the 0x20 bytes that no instruction touches show
+   which local carries the alignment. If the bytes lie directly above a local, that local is the aligned one.
+   If they lie on both sides of it, as 0x10 below and 0x10 above, the local had to move up to a boundary.
+   Several locals may sit on 32-byte boundaries by chance, so don't choose the aligned one by its address.
+   `func_00015520`: four 16-byte vectors with the gap above `offset` and `way` on a boundary below it. Moving
+   the alignment from `way` to `offset` puts `normal` and `offset` at retail's offsets (89.5 -> 95.4). Small
+   models (lane 1, round 108): with locals ordered a, b, c, d by reference count, aligning a leaves the gap at
+   +0x10..+0x30, aligning c leaves it at +0x30..+0x50, and aligning b splits it (+0x0 and +0x30) to put b at +0x20.
 
 Reusing a dead variable for a second value also gives a shared slot (`func_0009B4E0` reuses `targetPos`), but
 only do that when it reads as the same variable; moving a local into the block that uses it is the usual fix.
