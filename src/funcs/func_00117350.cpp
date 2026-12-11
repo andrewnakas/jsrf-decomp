@@ -48,7 +48,7 @@ extern const Group_00117350 data_001D37F0[];
 
 void func_00116F50(int track, int fade_in, int fade_out);
 void func_001166E0(int track);
-void func_00117060(int track, int mode);
+void func_00117060(int track, unsigned int frames);
 
 // Plays `track` on the sound player (object 5): tracks 10-19 go to func_00117060; from 100 the track comes from
 // data_001D37B0 (the other version when +0x108 is set and it exists), 80-99 pick one of data_001D37F0's group at
