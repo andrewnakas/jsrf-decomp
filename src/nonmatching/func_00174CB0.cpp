@@ -1,4 +1,4 @@
-/* fuzzy: 66.2 */
+/* fuzzy: 67.2 */
 struct Guid;
 
 void *__stdcall func_0014A838();
@@ -59,7 +59,7 @@ long __stdcall MemStream::func_00174CB0(void *data, unsigned long size)
         this->data = func_001497DC(func_0014A838(), 0, size);
         if (this->data) {
             length = size;
-            capacity = length;
+            capacity = size;
             mode = 3;
             result = 0;
         } else {

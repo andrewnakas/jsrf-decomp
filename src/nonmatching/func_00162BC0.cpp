@@ -1,4 +1,4 @@
-/* fuzzy: 41.4 */
+/* fuzzy: 45.0 */
 struct Guid;
 
 // What slot 4 of the object at +0x20 fills (0x1c bytes).
@@ -109,13 +109,12 @@ long __stdcall Object_001E1968::func_00162BC0()
             Entry *entry = *at;
             if (entry && entry->index != -1)
             {
-                long tmp0 = entry->index;
-                unsigned long where = *(unsigned long *)(tables[tmp0] + offset);
+                unsigned long where = *(unsigned long *)(tables[entry->index] + offset);
                 unsigned long value;
                 if (entry->flags & 0xc)
                     value = values[entry->index];
                 else
-                    value = *(unsigned long *)(values + tmp0);
+                    value = *(unsigned long *)(values + entry->index);
                 entry->slot6(value, where);
             }
         }
