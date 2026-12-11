@@ -84,7 +84,7 @@ extern Object_00043700 data_001FC724;
 // The text tables by language, the text of each entry kind and the title text by language.
 extern const char **data_0021BC60[];
 extern unsigned int data_0021C450[];
-extern const char *data_002221F8[];
+extern int data_002221F8[];
 
 // The places of the 24 marks.
 extern Vector3 data_00221A48[24];
@@ -96,11 +96,11 @@ struct Object_00077BF0 {
     int func_00077C10(int list, int index);
 };
 
-struct Object_000128C0 {
+struct Game {
     void *func_000128C0(int id);
 };
 
-extern Object_000128C0 *data_0022FCE0;
+extern Game *data_0022FCE0;
 
 // A joint of a model: its scale at 0x14.
 struct Joint_00115A40 {
@@ -250,9 +250,9 @@ void Object_00115900::func_00011C80_2(int argument)
         data_001F93C8.func_00046A30();
         func_001BAA50();
         data_00251D6C->slot33(0.0f);
-        float width = func_0003D750(0.7f, (int)data_002221F8[data_001FC724.func_00043700()]);
+        float width = func_0003D750(0.7f, data_002221F8[data_001FC724.func_00043700()]);
         func_0003D5D0(576.0f - width, 410.0f, 1.1f, 0xffffffff, 0.7f, 0.7f,
-                      (int)data_002221F8[data_001FC724.func_00043700()]);
+                      data_002221F8[data_001FC724.func_00043700()]);
         break;
     }
     case 7:

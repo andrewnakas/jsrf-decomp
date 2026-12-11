@@ -14,8 +14,8 @@ struct Object_001E1640 {
     virtual unsigned long __stdcall func_00159D40();  // slot 2
     virtual long __stdcall func_0015E8D0(unsigned long argument1, unsigned long argument2,
                                          unsigned long argument3);  // slot 3
-    virtual long __stdcall func_0015D9E0(unsigned long argument1, unsigned long argument2, unsigned long argument3,
-                                         unsigned long argument4);  // slot 4
+    virtual Slot *__stdcall func_0015D9E0(unsigned long argument1, float argument2, unsigned long argument3,
+                                          unsigned long argument4);  // slot 4
     virtual void __stdcall func_001583F0(Holder *holder);  // slot 5, folded with 0x1E1498's slot 4
     virtual long __stdcall func_00159510(Surface **holder, void **data, unsigned long *third,
                                          unsigned long *first);  // slot 6
