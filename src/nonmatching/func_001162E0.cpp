@@ -1,4 +1,4 @@
-/* fuzzy: 92.4 */
+/* fuzzy: 97.1 */
 struct Object_00039BE0 {
     void func_0003A4C0(int *first, int *second);
 };
@@ -38,8 +38,8 @@ void Object_00116A10::func_001162E0()
     float first;
     float second;
     data_001EFFB0.func_0003A4C0((int *)&first, (int *)&second);
-    music = first;
     effects = second;
+    music = first;
     func_0013A980(handles[0], attenuation(1.0f - volumes[0] * volumes[0] * music));
     func_0013A980(handles[1], attenuation(1.0f - (state == 2 ? volumes[1] * volumes[1] * effects : music * volumes[1] * volumes[1])));
     func_0013A980(handles[2], attenuation(1.0f - volumes[2] * volumes[2] * effects));
