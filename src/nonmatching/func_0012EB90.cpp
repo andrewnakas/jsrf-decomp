@@ -1,4 +1,4 @@
-/* fuzzy: 91.9 */
+/* fuzzy: 96.9 */
 struct Texture_0012EDC0 {
     virtual long __stdcall slot0();
     virtual long __stdcall slot1();
@@ -65,8 +65,9 @@ int Object_00120420::func_0012EB90(int kind, int value)
     void *bits;
     texture->slot4(&bits, 0, 0);
     unsigned int *pixels = (unsigned int *)bits;
+    unsigned int *src = (unsigned int *)data_0025B114;
     for (unsigned int i = 0; i < data_002284B8[layout]; i++)
-        pixels[i] = ((unsigned int *)data_0025B114)[i];
+        pixels[i] = src[i];
     texture->slot5();
 
     int slot = slots[value];

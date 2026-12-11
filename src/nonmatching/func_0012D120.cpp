@@ -1,4 +1,4 @@
-/* fuzzy: 99.3 */
+/* fuzzy: 99.5 */
 extern "C" unsigned int strlen(const char *string);
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -99,7 +99,9 @@ int Object_00120420::func_0012D120(char drive, int kind, int value)
         func_00145585(handle);
         return 0;
     }
-    memset(digests, 0, sizeof digests);
+    for (unsigned int j = 0; j < 7; j++) {
+        memset(digests[j], 0, 0x14);
+    }
     for (unsigned int i = 0; i < 7; i++) {
         if (!func_00145F8B(handle, digests[i], 0x14, &done, 0)) {
             func_00145585(handle);
