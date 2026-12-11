@@ -1,4 +1,4 @@
-/* fuzzy: 94.0 */
+/* fuzzy: 97.0 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 long __stdcall func_00199A30(unsigned int adapter, unsigned long type, void *caps);
@@ -167,6 +167,7 @@ long Object_001E0F00::func_00156AB0(const Params *params, unsigned long flags)
             func_00192990(surface_28);
         }
         return result;
+    } else {
+        return status;
     }
-    return status;
 }
