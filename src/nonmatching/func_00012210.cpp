@@ -1,4 +1,4 @@
-/* fuzzy: 93.0 */
+/* fuzzy: 95.0 */
 /* sym: ??0Game@@QAE@PAX0@Z = 0x00012210 */
 /* sym: ??1Game@@UAE@XZ = 0x00012390 */
 /* sym: ??0Context_00251D7C@@QAE@XZ = 0x0005F180 */
@@ -39,12 +39,6 @@ struct Node;
 struct NodeList {
     Node *head;
     Node **tail;
-
-    __forceinline void clear()
-    {
-        head = 0;
-        tail = &head;
-    }
 };
 
 // The game (constructor 0x12210, table 0x1C4458).
@@ -108,8 +102,10 @@ Game::Game(void *a, void *b)
     data_00251D7C = new Context_00251D7C;
     context = data_00251D7C->func_0005F350(this->a, this->b);
     func_00065940();
-    lists[0].clear();
-    lists[1].clear();
+    lists[0].tail = &lists[0].head;
+    *lists[0].tail = 0;
+    lists[1].tail = &lists[1].head;
+    *lists[1].tail = 0;
     unknown_003c = 0;
     unknown_0038 = 0;
     pass_40 = 0;

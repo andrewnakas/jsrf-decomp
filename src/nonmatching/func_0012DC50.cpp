@@ -75,7 +75,10 @@ int Object_00120420::func_0012DC50(int first, int second, int index)
     for (unsigned int j = 0; j < 7; j++) {
         memset(digests[j], 0, 0x14);
     }
-    for (unsigned int i = 0; i < 1; i++) {
+    // Only the header's digest is read here, with the same counted loop the loaders use for all seven
+    // (func_0012D120: `cmp eax, 7`); retail keeps the loop (`cmp edi, 1; jb`) here and in func_00136070.
+    const unsigned int headerDigests = 1;
+    for (unsigned int i = 0; i < headerDigests; i++) {
         if (!func_00145F8B(handle, digests[i], 0x14, &done, 0)) {
             func_00145585(handle);
             return 0;
