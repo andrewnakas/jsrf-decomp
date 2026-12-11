@@ -1,4 +1,4 @@
-/* fuzzy: 91.8 */
+/* fuzzy: 92.2 */
 struct Game {
     void func_000127C0(int index, int value);
 };
@@ -50,8 +50,8 @@ void Object_001379E0::func_001395F0()
 {
     int counts[4];
     int shown[4];
-    unsigned int i;
     data_0022FCE0->func_000127C0(0x1b6, data_0022DAF8[first]);
+    unsigned int i;
     data_0022FCE0->func_000127C0(0x1b5, mode);
     int index = 0;
     data_0022FCE0->func_000127C0(0x1b9, mode == 1 ? Count() + 1 : third);
@@ -142,10 +142,10 @@ void Object_001379E0::func_001395F0()
                 shown[3] = 1;
             } else {
                 shown[0] = 1;
-                if (counts[1] == -1) {
-                    shown[2] = 1;
-                } else {
+                if (counts[1] != -1) {
                     shown[1] = 1;
+                } else {
+                    shown[2] = 1;
                 }
             }
             break;
