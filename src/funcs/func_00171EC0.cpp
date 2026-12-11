@@ -1,4 +1,3 @@
-/* fuzzy: 99.3 */
 struct Stream {
     virtual void slot0();
     virtual unsigned long __stdcall slot1();
@@ -68,14 +67,15 @@ long __stdcall Object_001E3C08::func_00171EC0(void *argument)
     if (buffer)
     {
         if ((unsigned long)argument & 0x100) selected = -1;
-        unsigned long loop = -1;
         if ((unsigned long)argument & 0x80000020) { pending = (unsigned long)argument; return 0; }
         Pair empty = {0, 0};
         Pair *entry;
-        if (selected == (unsigned long)-1) entry = &empty;
+        unsigned long loop;
+        if (selected == (unsigned long)-1) { entry = &empty; loop = -1; }
         else
         {
             unsigned long index = 0;
+            loop = -1;
             entry = 0;
             for (PairList::Node *at = queue.begin(); at != queue.head; at = at->next, ++index)
             {
