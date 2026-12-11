@@ -1,4 +1,4 @@
-/* fuzzy: 88.7 */
+/* fuzzy: 93.7 */
 struct Vector3 {
     float x, y, z;
 };
@@ -166,54 +166,6 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
 
     if (activeRoute) {
         switch (activeRoute->kind) {
-        case 0: {
-            Section_000A6DC0 *section = (Section_000A6DC0 *)activeRoute->data;
-            for (unsigned int i = 0; i < section->cell_count; i++) {
-                Cell_000A6DC0 *cell = &section->cells[i];
-                if (cell->contains(&target->position)) {
-                    switch (cell->kind) {
-                    case 0:
-                        pad->stickAngle = func_0004A7A0(cell->center.x - target->position.x,
-                                                        cell->center.z - target->position.z);
-                        pad->stickMag = (short)(cell->speed * 65535.0f);
-                        value_8dc = cell->value_b0;
-                        goto check_action;
-                    case 1:
-                        pad->stickAngle = func_0004A7A0(cell->center.x - target->position.x,
-                                                        cell->center.z - target->position.z);
-                        pad->stickMag = (short)(cell->speed * 65535.0f);
-                        switch (target->state_e50) {
-                        case 1:
-                            if (target->flags_c94 & 1) {
-                                pad->buttons |= 1;
-                            }
-                            break;
-                        default:
-                            pad->buttons |= 1;
-                            break;
-                        }
-                        value_8dc = cell->value_b0;
-                        goto check_action;
-                    case 2:
-                        activeRoute = 0;
-                        return;
-                    }
-                }
-            }
-            activeRoute = 0;
-            return;
-        check_action:
-            for (unsigned int i = 0; i < section->cell_count; i++) {
-                Cell_000A6DC0 *cell = &section->cells[i];
-                if (cell->kind == 3 && cell->contains(&target->position)) {
-                    if (cell->checkShapes(table)) {
-                        pad->buttons |= 2;
-                        return;
-                    }
-                }
-            }
-            break;
-        }
         case 1: {
             Map_000A6DC0 *map = (Map_000A6DC0 *)activeRoute->data;
             Section_000A6DC0 *section = &map->sections[section_index];
@@ -261,6 +213,54 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
                 if (section->cells[i].contains(&target->position)) {
                     Cell_000A6DC0 *cell = &section->cells[i];
                     if (cell->checkShapes(table) && cell->kind == 3) {
+                        pad->buttons |= 2;
+                        return;
+                    }
+                }
+            }
+            break;
+        }
+        case 0: {
+            Section_000A6DC0 *section = (Section_000A6DC0 *)activeRoute->data;
+            for (unsigned int i = 0; i < section->cell_count; i++) {
+                Cell_000A6DC0 *cell = &section->cells[i];
+                if (cell->contains(&target->position)) {
+                    switch (cell->kind) {
+                    case 0:
+                        pad->stickAngle = func_0004A7A0(cell->center.x - target->position.x,
+                                                        cell->center.z - target->position.z);
+                        pad->stickMag = (short)(cell->speed * 65535.0f);
+                        value_8dc = cell->value_b0;
+                        goto check_action;
+                    case 1:
+                        pad->stickAngle = func_0004A7A0(cell->center.x - target->position.x,
+                                                        cell->center.z - target->position.z);
+                        pad->stickMag = (short)(cell->speed * 65535.0f);
+                        switch (target->state_e50) {
+                        case 1:
+                            if (target->flags_c94 & 1) {
+                                pad->buttons |= 1;
+                            }
+                            break;
+                        default:
+                            pad->buttons |= 1;
+                            break;
+                        }
+                        value_8dc = cell->value_b0;
+                        goto check_action;
+                    case 2:
+                        activeRoute = 0;
+                        return;
+                    }
+                }
+            }
+            activeRoute = 0;
+            return;
+        check_action:
+            Cell_000A6DC0 *cell = section->cells;
+            for (unsigned int i = 0; i < section->cell_count; i++, cell++) {
+                if (cell->kind == 3 && cell->contains(&target->position)) {
+                    if (cell->checkShapes(table)) {
                         pad->buttons |= 2;
                         return;
                     }
