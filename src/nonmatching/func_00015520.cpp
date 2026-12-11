@@ -1,4 +1,4 @@
-/* fuzzy: 89.5 */
+/* fuzzy: 95.4 */
 struct Vector3 {
     float x;
     float y;
@@ -110,9 +110,9 @@ struct Object_00015D50 {
 // spheres at +0x8c and keeps each point's velocity.
 void Object_00015D50::func_00015520()
 {
-    __declspec(align(32)) Vector4_00015520 way;
+    Vector4_00015520 way;
     Vector4_00015520 normal;
-    Vector4_00015520 offset;
+    __declspec(align(32)) Vector4_00015520 offset;
     Rotation_000D2B90 rotation;
     Vector4_00015520 ends[2];
     unsigned int j;
