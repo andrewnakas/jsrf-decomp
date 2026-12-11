@@ -1,4 +1,7 @@
 /* fuzzy: 74.1 */
+/* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
+/* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
+/* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
 struct Vector3 {
     float x;
     float y;
@@ -463,13 +466,13 @@ struct Object_0004FC40 : Node {
     char unknown_0044[0x85c];
 };
 
-struct Object_00055CA0 : Node {
-    Object_00055CA0(Node *owner, int id, unsigned int flags);
+struct Object_00050170 : Node {
+    Object_00050170(Node *owner, int id, unsigned int flags);
     char unknown_0044[0x64];
 };
 
-struct Object_00050270 : Node {
-    Object_00050270(Node *owner, int id, unsigned int flags);
+struct Object_00050320 : Node {
+    Object_00050320(Node *owner, int id, unsigned int flags);
     char unknown_0044[0x60];
 };
 
@@ -1660,8 +1663,8 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     case 0xd1:
-        new Object_00055CA0(this, 0x12ad, 1);
-        new Object_00050270(this, 0x12ae, 1);
+        new Object_00050170(this, 0x12ad, 1);
+        new Object_00050320(this, 0x12ae, 1);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     case 0xd2:

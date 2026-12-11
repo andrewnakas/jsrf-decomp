@@ -1,4 +1,5 @@
 /* fuzzy: 91.5 */
+/* sym: ??0BufferList@@QAE@ABU0@@Z = 0x0016AA30 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 

@@ -1,4 +1,4 @@
-/* fuzzy: 90.6 */
+/* sym: ??0Object_001E1FE4@@QAE@PAUUnknown@@@Z = 0x001654E0 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
@@ -46,21 +46,27 @@ struct Object_001E1968 {
     EntryList second;
 };
 
-// The callback the device's object enumeration calls for each object: makes an 0x1E1FE4 object for it and adds it
-// to the list at +0x3d8 of the 0x1E1968 object given as the context. Returns whether that worked (nonzero goes on).
-int __stdcall func_00163820(const Info *instance, void *context)
+// Initialises a new object of the device from its description and adds it to the list of the 0x1E1968 object, or
+// releases it if that fails. Returns the initialisation's result, or E_OUTOFMEMORY if there is no object.
+inline long addObject(Object_001E1968 *self, Object_001E1FE4 *object, const Info *instance)
 {
-    Object_001E1FE4 *object = new Object_001E1FE4(0);
+    Entry *entry = object;
     long result;
     if (!object)
         result = 0x8007000E;
     else {
-        Entry *entry = object;
         result = object->slot3(instance);
         if (result >= 0)
-            ((Object_001E1968 *)context)->second.func_001637B0(entry);
+            self->second.func_001637B0(entry);
         else
             object->slot2();
     }
-    return result >= 0;
+    return result;
+}
+
+// The callback the device's object enumeration calls for each object: makes an 0x1E1FE4 object for it and adds it
+// to the list at +0x3d8 of the 0x1E1968 object given as the context. Returns whether that worked (nonzero goes on).
+int __stdcall func_00163820(const Info *instance, void *context)
+{
+    return addObject((Object_001E1968 *)context, new Object_001E1FE4(0), instance) >= 0;
 }
