@@ -13,11 +13,11 @@ struct Object_001E1248 {
     virtual unsigned long __stdcall func_0014D4A0_1();  // slot 1: AddRef, folded
     virtual unsigned long __stdcall func_00151C40();  // slot 2
     virtual void __stdcall func_00151820(int level, unsigned long color);  // slot 3
-    virtual long __stdcall func_00151840(unsigned long x, unsigned long y, const char *text);  // slot 4
-    virtual long __stdcall func_001519D0(unsigned long x, unsigned long y, int number);  // slot 5
-    virtual long __stdcall func_00151A00(unsigned long x, unsigned long y, unsigned long value);  // slot 6
-    virtual long __stdcall func_00151A30(unsigned long x, unsigned long y, float value);  // slot 7
-    virtual long func_00151A90(unsigned long x, unsigned long y, const char *format, ...);  // slot 8
+    virtual void __stdcall func_00151840(unsigned long x, unsigned long y, const char *text);  // slot 4
+    virtual void __stdcall func_001519D0(unsigned long x, unsigned long y, int number);  // slot 5
+    virtual void __stdcall func_00151A00(unsigned long x, unsigned long y, unsigned long value);  // slot 6
+    virtual void __stdcall func_00151A30(unsigned long x, unsigned long y, float value);  // slot 7
+    virtual void func_00151A90(unsigned long x, unsigned long y, const char *format, ...);  // slot 8
 
     Object_001E1248()
     {
