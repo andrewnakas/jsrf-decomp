@@ -1,4 +1,4 @@
-/* fuzzy: 37.0 */
+/* fuzzy: 40.5 */
 /* sym: ??0Swizzle@@QAE@KKK@Z = 0x0014EA40 */
 // A 0x24-byte description that its constructor (0x14EA40) fills from a width, a height and a depth.
 struct Swizzle {
@@ -17,27 +17,31 @@ long __stdcall func_0014EC20(Swizzle *swizzle, void *swizzled, void *linear, uns
 // Retail passes `format` in ecx, `size` in eax, `swizzled` in ebx and `linear` in edi (custom convention
 // from link-time code generation) and only `depth` on the stack, removed by the caller; here all five are
 // ordinary stack parameters. Retail returns whatever the callee left in eax.
-// The bits per pixel of texture format `format`.
-inline unsigned long PixelBits(unsigned long format)
-{
-    format &= 0xF;
-    if (format >= 5) {
-        if (format <= 6) {
-            return 0x20;
-        }
-        if (format == 15) {
-            return 8;
-        }
-    }
-    return 0x10;
-}
-
+// Each case of the format switch has its own call and return: retail repeats the whole call and epilogue
+// per case in both halves (VC7 still merges the three calls of the last switch, which ends the function).
 long func_0014EE50(unsigned long format, unsigned long size, void *swizzled, void *linear, unsigned long depth)
 {
-    if (format & 0x8000) {
+    if (!(format & 0x8000)) {
+        Swizzle swizzle(size, size, 1);
+        switch (format & 0xF) {
+        case 5:
+        case 6:
+            return func_0014EAC0(&swizzle, swizzled, linear, 0x20);
+        case 15:
+            return func_0014EAC0(&swizzle, swizzled, linear, 8);
+        default:
+            return func_0014EAC0(&swizzle, swizzled, linear, 0x10);
+        }
+    } else {
         Swizzle swizzle(size, size, depth);
-        return func_0014EC20(&swizzle, swizzled, linear, PixelBits(format));
+        switch (format & 0xF) {
+        case 5:
+        case 6:
+            return func_0014EC20(&swizzle, swizzled, linear, 0x20);
+        case 15:
+            return func_0014EC20(&swizzle, swizzled, linear, 8);
+        default:
+            return func_0014EC20(&swizzle, swizzled, linear, 0x10);
+        }
     }
-    Swizzle swizzle(size, size, 1);
-    return func_0014EAC0(&swizzle, swizzled, linear, PixelBits(format));
 }
