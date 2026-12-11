@@ -531,3 +531,30 @@ the unit that proves it.
   (`func_00025700`, `func_00025740`).
 - Several functions end in `ret N` and never read `ecx`, but every caller loads `ecx` with an object first: they
   match as member functions that do not use `this` (`func_000C1440`, `func_000C1810`).
+
+### Base/index operand order
+
+With an unscaled index, `[base + index + disp]` and `[index + base + disp]` are the same instruction with the two
+registers swapped (a scaled index never swaps). Observed on MSVC 7.0 (objdump order, base first):
+
+| Shape | Order |
+|---|---|
+| straight line, `p[i]`, both parameters | the first parameter is the base |
+| straight line, `p[i]`, both locals | the local assigned later is the base (not declaration order) |
+| straight line, local and parameter | the local is the base |
+| `s->arr[s->cell]`, straight line | `[cell + s]`: the loaded value is the base |
+| the same inside a loop, `s` hoisted | `[s + cell]` |
+| loop counter, `p[i]`, `p` a pointer variable | `[i + p]`, for every spelling (`i[p]`, `*(p + i)`, ...) |
+| loop counter, `s->arr[i]` | `[s + i + disp]` |
+| loop counter, `p = s->arr` hoisted, `p[i]` | `[i + s + disp]` |
+
+In large functions the order at a site does not depend on how the site is written. Observation (lane 3, rounds
+54 and 55): it flips with the parity of the number of distinct memory references the function makes before the
+index value is defined. A field not accessed anywhere else, a constant kept in `.rdata`, or a field accessed with
+a second type each count once; another access to a field already used, locals and temporaries do not, and
+references after the definition do not. A `for` loop that zeroes an array and `memset` of it compile to the same
+`rep stosd`, but only the loop counts as a reference: that is what matched `func_00121980` (memset) and
+`func_00125100` (loop). Open: the rule is not always active. Removing some statements before the site (in
+`func_00121980`, emptying case 0, 1, 2, 3 or 11 of its switch, or deleting `scene->alpha += 0.08f`) gives
+`[cell + scene]` for either parity, and small models of the same code never flip; what switches the rule on is
+not known.
