@@ -91,17 +91,17 @@ struct Object_000A1C50 {
 
     int func_0007F030(const Plane_0007F030 *plane, const Plane_0007F030 *other, const Vector3 *points);
     int func_0007F0A0(const Plane_0007F030 *plane, const Vector3 *points, unsigned int count);
-    void func_00088620(Vector3 *from, Vector3 *to, int argument, Wall_00082FB0 *walls, unsigned int count, int mask,
-                       float radius);
+    unsigned int func_00088620(Vector3 *from, Vector3 *to, int argument, Wall_00082FB0 *walls, unsigned int count,
+                               int mask, float radius);
 };
 
 // The walls a sweep of the player's shape (+0x1e0) from `from` to `to` touches: each triangle in front (distance
 // above 0) joins the wall whose plane it shares (func_0007F030; its new corners added, the deeper distance kept) or
 // starts a new wall (up to 20); edges count too unless func_0007F590. Then a wall that holds all of another's corners
 // on its plane (func_0007F0A0) one way only gives way, and of two that hold each other's the one flagged 0x100 alone
-// goes, else the shallower one (along a short sweep) or the one facing the sweep less.
-void Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wall_00082FB0 *walls, unsigned int count,
-                                   int mask, float radius)
+// goes, else the shallower one (along a short sweep) or the one facing the sweep less. Returns the new wall count.
+unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wall_00082FB0 *walls,
+                                           unsigned int count, int mask, float radius)
 {
     Hit_00018260 hits;
     Triangle_0006F8C0 plane;
@@ -250,4 +250,5 @@ void Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wa
             }
         }
     }
+    return count;
 }
