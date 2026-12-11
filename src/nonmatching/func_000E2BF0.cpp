@@ -48,9 +48,11 @@ struct Desc_000E2BF0 : Node {
     unsigned int flags_a4;
 };
 
+struct Desc_000E5380;
+
 // The link of a chain (the second base, at 0x44).
 struct Object_000C60C0 {
-    virtual void func_000C6090();
+    virtual void func_000C6090(Object_000C60C0 *previous, Desc_000E5380 *owner, int index);
 };
 
 // The child of Node whose table is at 0x1CF220 (0x200 bytes), a link of the chain at 0x44.
