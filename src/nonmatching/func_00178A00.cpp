@@ -1,4 +1,4 @@
-/* fuzzy: 96.2 */
+/* fuzzy: 98.1 */
 int __stdcall func_00148223(const char *);
 char *__stdcall func_00148126(char *, const char *);
 struct Object_001E4020 {
@@ -31,9 +31,7 @@ long __stdcall Object_001E4020::func_00178A00(void *argument1, void *argument2, 
         flags = 2;
         *(const char **)&name[0] = path;
         *(void **)&name[4] = argument4;
-        return func_00178830();
-    }
-    if (selected & 4) {
+    } else if (selected & 4) {
         flags = selected;
         descriptionSize = 0x10c;
         const char *directory = (const char *)argument2;

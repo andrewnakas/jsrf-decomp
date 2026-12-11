@@ -1,4 +1,3 @@
-/* fuzzy: 97.4 */
 // The device at data_00251D6C: slot 81 sets a stage's texture.
 struct Device_00251D6C {
     virtual void __stdcall slot0();
@@ -168,26 +167,34 @@ void Object_00120420::func_0012C500()
         data_0025900C[3].u = 160.0f;
         data_0025900C[3].v = 80.0f;
         draw(&data_0025900C[2], 1);
-        data_0025900C[0].x = scrollX * 10.0f + 420.0f;
-        data_0025900C[0].y = scrollY * 10.0f + 358.0f;
+        data_0025900C[0].x = scrollX * 10.0f;
+        data_0025900C[0].x += 420.0f;
+        data_0025900C[0].y = scrollY * 10.0f;
+        data_0025900C[0].y += 358.0f;
         data_0025900C[0].color = 0xffffffff;
         data_0025900C[0].value_0c = 0xffffffff;
         data_0025900C[0].u = 200.0f;
         data_0025900C[0].v = 0.0f;
-        data_0025900C[1].x = scrollX * 10.0f + 430.0f;
-        data_0025900C[1].y = scrollY * 10.0f + 358.0f;
+        data_0025900C[1].x = scrollX * 10.0f;
+        data_0025900C[1].x += 430.0f;
+        data_0025900C[1].y = scrollY * 10.0f;
+        data_0025900C[1].y += 358.0f;
         data_0025900C[1].color = 0xffffffff;
         data_0025900C[1].value_0c = 0xffffffff;
         data_0025900C[1].u = 210.0f;
         data_0025900C[1].v = 0.0f;
-        data_0025900C[2].x = scrollX * 10.0f + 420.0f;
-        data_0025900C[2].y = scrollY * 10.0f + 368.0f;
+        data_0025900C[2].x = scrollX * 10.0f;
+        data_0025900C[2].x += 420.0f;
+        data_0025900C[2].y = scrollY * 10.0f;
+        data_0025900C[2].y += 368.0f;
         data_0025900C[2].color = 0xffffffff;
         data_0025900C[2].value_0c = 0xffffffff;
         data_0025900C[2].u = 200.0f;
         data_0025900C[2].v = 10.0f;
-        data_0025900C[3].x = scrollX * 10.0f + 430.0f;
-        data_0025900C[3].y = scrollY * 10.0f + 368.0f;
+        data_0025900C[3].x = scrollX * 10.0f;
+        data_0025900C[3].x += 430.0f;
+        data_0025900C[3].y = scrollY * 10.0f;
+        data_0025900C[3].y += 368.0f;
         data_0025900C[3].color = 0xffffffff;
         data_0025900C[3].value_0c = 0xffffffff;
         data_0025900C[3].u = 210.0f;
