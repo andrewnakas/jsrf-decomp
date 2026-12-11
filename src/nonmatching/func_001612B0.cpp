@@ -59,7 +59,7 @@ struct InfoList {
     void func_001612B0(iterator where, unsigned int count, const Info &value);
     unsigned int func_00160020() const;
     void func_00160F00() const;
-    Info *func_00160980(iterator first, iterator last, Info *destination);
+    Info *func_00160980(const_iterator first, const_iterator last, Info *destination);
     Info *func_001609B0(Info *where, unsigned int count, const Info &value);
 
     Allocator allocator;
@@ -114,7 +114,7 @@ void InfoList::func_001612B0(iterator where, unsigned int count, const Info &val
     }
     else if ((unsigned int)(last - where.pointer) < count)
     {
-        func_00160980(where, iterator(last), where.pointer + count);
+        func_00160980(const_iterator(where.pointer), const_iterator(last), where.pointer + count);
         try
         {
             func_001609B0(last, count - (last - where.pointer), copy);
@@ -127,7 +127,7 @@ void InfoList::func_001612B0(iterator where, unsigned int count, const Info &val
     else
     {
         Info *oldLast = last;
-        last = func_00160980(iterator(oldLast - count), iterator(oldLast), oldLast);
+        last = func_00160980(const_iterator(oldLast - count), const_iterator(oldLast), oldLast);
         func_00160660(where, iterator(oldLast - count), iterator(oldLast));
         Info *pointer2 = where.pointer;
         func_00160110(where, iterator(pointer2 + count), copy);
