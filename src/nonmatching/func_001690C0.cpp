@@ -1,0 +1,115 @@
+/* fuzzy: 97.4 */
+void *__cdecl operator new(unsigned int size);
+void __cdecl operator delete(void *memory) throw();
+
+struct Voice;
+
+struct Allocator {
+};
+
+struct Tag {
+};
+
+struct VoiceList {
+    struct iterator {
+        Voice **pointer;
+
+        iterator(Voice **pointer) : pointer(pointer)
+        {
+        }
+        iterator(const iterator &other) : pointer(other.pointer)
+        {
+        }
+        iterator operator+(unsigned int n) const
+        {
+            return iterator(pointer + n);
+        }
+        iterator operator-(unsigned int n) const
+        {
+            return iterator(pointer - n);
+        }
+    };
+
+    unsigned int size() const
+    {
+        return first == 0 ? 0 : last - first;
+    }
+    unsigned int capacity() const
+    {
+        return first == 0 ? 0 : end - first;
+    }
+    unsigned int max_size() const
+    {
+        return 0x3fffffff;
+    }
+    Voice **ucopy(iterator from, iterator to, Voice **destination);
+    void func_00169020() const;
+    Voice **func_0016A570(iterator first, iterator last, Voice **destination);
+    Voice **func_00179D80(Voice **where, unsigned int count, Voice *const &value);
+    void func_001690C0(iterator where, unsigned int count, Voice *const &value);
+
+    Allocator allocator;
+    Voice **first;
+    Voice **last;
+    Voice **end;
+};
+
+Voice **func_0017AB40(VoiceList::iterator first, VoiceList::iterator last, Voice **destination,
+                           Allocator &, Tag);
+void func_0017ABC0(void **first, unsigned int count, void *const &value, Allocator &, Tag);
+VoiceList::iterator func_0017AB10(VoiceList::iterator first, VoiceList::iterator last,
+                                       VoiceList::iterator destination);
+void func_00179B60(VoiceList::iterator first, VoiceList::iterator last, Voice *const &value) throw();
+
+inline Voice **VoiceList::ucopy(iterator from, iterator to, Voice **destination)
+{
+    return func_0017AB40(from, to, destination, allocator, Tag());
+}
+
+// Inserts count copies of value before where (std::vector::insert of pointers): grows the block by half
+// when it is full, otherwise shifts the tail up and fills the gap.
+void VoiceList::func_001690C0(iterator where, unsigned int count, Voice *const &value)
+{
+    Voice *copy = value;
+    unsigned int cap = capacity();
+    if (count != 0) {
+        if (max_size() - size() < count) {
+            func_00169020();
+        } else if (cap < size() + count) {
+            cap = max_size() - cap / 2 < cap ? 0 : cap + cap / 2;
+            if (cap < size() + count)
+                cap = size() + count;
+            Voice **block = (Voice **)operator new(cap * sizeof(Voice *));
+            Voice **next = block;
+            try {
+                next = ucopy(iterator(first), where, block);
+                func_0017ABC0((void **)next, count, reinterpret_cast<void *const &>(copy), allocator, Tag());
+                next += count;
+                ucopy(where, iterator(last), next);
+            } catch (...) {
+                operator delete(block);
+                throw;
+            }
+            count += size();
+            if (first != 0)
+                operator delete(first);
+            end = block + cap;
+            last = block + count;
+            first = block;
+        } else if ((unsigned int)(last - where.pointer) < count) {
+            func_0016A570(where, iterator(last), where.pointer + count);
+            try {
+                func_00179D80(last, count - (last - where.pointer), copy);
+            } catch (...) {
+                throw;
+            }
+            last += count;
+            func_00179B60(where, iterator(last) - count, copy);
+        } else {
+            iterator oldLast(last);
+            last = func_0016A570(oldLast - count, oldLast, last);
+            func_0017AB10(where, oldLast - count, oldLast);
+            func_00179B60(where, where + count, copy);
+        }
+    }
+}
