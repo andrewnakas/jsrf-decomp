@@ -30,7 +30,6 @@ struct BufferList {
         end = 0;
     }
     BufferList &operator=(const BufferList &other);
-    void func_0016A680() const;
 
     Allocator allocator;
     Buffer **first;
@@ -76,6 +75,7 @@ struct GroupList {
         return 0x0fffffff;
     }
     BufferList *ucopy(const_iterator from, const_iterator to, BufferList *destination);
+    void func_0016A680_1() const;  // the length error, shared with BufferList (folded)
     void func_0016AF60(BufferList *first, BufferList *last);
     BufferList *func_0016B060(const_iterator first, const_iterator last, BufferList *destination);
     BufferList *func_0016B0D0(BufferList *where, unsigned int count, const BufferList &value);
@@ -108,8 +108,7 @@ void GroupList::func_0016B2D0(iterator where, unsigned int count, const BufferLi
     unsigned int cap = capacity();
     if (count != 0) {
         if (max_size() - size() < count) {
-            // The vector's length error: the same code as the BufferList's, folded into it by the linker.
-            reinterpret_cast<const BufferList *>(this)->func_0016A680();
+            func_0016A680_1();
         } else if (cap < size() + count) {
             cap = max_size() - cap / 2 < cap ? 0 : cap + cap / 2;
             if (cap < size() + count)
