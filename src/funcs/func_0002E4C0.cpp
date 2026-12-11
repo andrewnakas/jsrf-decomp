@@ -1,3 +1,4 @@
+struct Frame_000479D0;
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 struct Device_00251D6C;
 struct Interface_00251D74;
@@ -20,7 +21,7 @@ extern Game *data_0022FCE0;
 struct Object_00047470 {
     Object_00047470();
     virtual ~Object_00047470();
-    virtual void func_00048190(Device_00251D6C *device, Interface_00251D74 *direct3d, void *data);
+    virtual void func_00048190(void *first, void *second, Frame_000479D0 *frame);
 
     char unknown_04[0x20];
     unsigned int flags;
@@ -83,7 +84,7 @@ void Object_000265A0::func_0002E4C0(Pack_0002E350 *pack)
                 stage->models[i]->flags |= 0x40;
                 stage->models[i]->unknown_58 = 1.0f;
             }
-            stage->models[i]->func_00048190(data_00251D6C, data_00251D74, data);
+            stage->models[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)data);
             stage->models[i]->unknown_60 = stage->values[i];
         } else {
             stage->models[i] = 0;
