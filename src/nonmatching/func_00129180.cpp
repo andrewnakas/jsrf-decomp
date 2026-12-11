@@ -293,7 +293,7 @@ void Object_00127E60::func_00011C90()
     }
     case 1:
         switch (scene->phase) {
-        case 0:
+        case 1:
             if (func_00024650()) {
                 scene->phase = 4;
                 scene->time = 0.0f;
@@ -301,7 +301,7 @@ void Object_00127E60::func_00011C90()
                 func_00024620(0, 1.0f / 60.0f);
             }
             return;
-        case 3:
+        case 4:
             scene->time += 1.0f;
             if (scene->time > 299.0f) {
                 scene->phase = 5;
@@ -321,7 +321,7 @@ void Object_00127E60::func_00011C90()
                 scene->held = 1;
             }
             return;
-        case 4:
+        case 5:
             scene->alpha += 0.08f;
             if (scene->alpha >= 1.0f || scene->held) {
                 scene->alpha = 1.0f;
@@ -330,7 +330,7 @@ void Object_00127E60::func_00011C90()
                 func_0012F2F0();
             }
             return;
-        case 2: {
+        case 0: {
             int answer = func_0012F2F0();
             if (answer < 0) {
                 func_00024620(0xff000000, 0.05f);
@@ -360,7 +360,7 @@ void Object_00127E60::func_00011C90()
             }
             return;
         }
-        case 5: {
+        case 6: {
             unsigned char buttons = *(unsigned char *)&data_00251EE8;
             if (!(buttons & 5)) {
                 if (buttons & 0xa) {
@@ -393,13 +393,13 @@ void Object_00127E60::func_00011C90()
             }
             return;
         }
-        case 1:
+        case 2:
             if (func_00024650()) {
                 func_00011BE0(this);
                 func_00011C20(child);
             }
             return;
-        case 6:
+        case 3:
             return;
         }
         return;
