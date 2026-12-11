@@ -8,17 +8,17 @@ float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 
 struct Object_000A1C50 {
     void func_0007EDC0(Vector3 *out, int path, int index, int count);
-    void func_000828F0(Vector3 *out, int a, int b, int *c, int *d, int e, float f);
+    void func_000828F0(Vector3 *out, int a, int b, int *c, float *d, int e, float f);
 };
 
-// Advances or retreats along a polyline by distance `f` from segment `*c` and fractional parameter `*(float *)d`,
-// updating `*c`, `*(float *)d`, and the interpolated position `out`.
-void Object_000A1C50::func_000828F0(Vector3 *out, int a, int b, int *c, int *d, int e, float f)
+// Advances or retreats along a polyline by distance `f` from segment `*c` and fractional parameter `*d`,
+// updating `*c`, `*d`, and the interpolated position `out`.
+void Object_000A1C50::func_000828F0(Vector3 *out, int a, int b, int *c, float *d, int e, float f)
 {
     Vector3 p0;
     Vector3 p1;
     int idx = *c;
-    float t = *(float *)d;
+    float t = *d;
     if (e) {
         func_0007EDC0(&p0, a, idx - 1, b);
         func_0007EDC0(&p1, a, idx, b);
@@ -95,5 +95,5 @@ void Object_000A1C50::func_000828F0(Vector3 *out, int a, int b, int *c, int *d, 
         } while (rem > segLen || rem < 0.0f);
     }
     *c = idx;
-    *(float *)d = t;
+    *d = t;
 }
