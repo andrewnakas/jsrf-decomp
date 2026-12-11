@@ -1,0 +1,189 @@
+/* fuzzy: 68.9 */
+void __cdecl operator delete(void *memory) throw();
+
+struct Guid;
+
+// A COM object held in the list.
+struct Unknown {
+    virtual long __stdcall slot0(const Guid &id, void **object);
+    virtual unsigned long __stdcall slot1();
+    virtual unsigned long __stdcall slot2();
+};
+
+// A list whose nodes are 0xc bytes: the next and previous links and a 4-byte value.
+struct Object_00174220 {
+    struct Node {
+        Node *next;
+        Node *previous;
+        void *value;
+    };
+
+    // The list's iterator: a class around the node pointer.
+    struct iterator {
+        Node *node;
+
+        iterator(Node *node) : node(node)
+        {
+        }
+        void *&operator*() const
+        {
+            return node->value;
+        }
+        iterator &operator++()
+        {
+            node = node->next;
+            return *this;
+        }
+        iterator operator++(int)
+        {
+            iterator old = *this;
+            node = node->next;
+            return old;
+        }
+        bool operator==(const iterator &other) const
+        {
+            return node == other.node;
+        }
+        bool operator!=(const iterator &other) const
+        {
+            return node != other.node;
+        }
+    };
+
+    iterator begin()
+    {
+        return iterator(head == 0 ? 0 : head->next);
+    }
+    iterator end()
+    {
+        return iterator(head);
+    }
+
+    // Unlinks and frees the node (not the head node).
+    void remove(iterator where)
+    {
+        Node *node = where.node;
+        if (node != head) {
+            node->previous->next = node->next;
+            node->next->previous = node->previous;
+            operator delete(node);
+            --size;
+        }
+    }
+
+    // Unlinks and frees the node (not the head node).
+    iterator erase(iterator where)
+    {
+        Node *node = (where++).node;
+        if (node != head) {
+            node->previous->next = node->next;
+            node->next->previous = node->previous;
+            operator delete(node);
+            --size;
+        }
+        return where;
+    }
+
+    // Puts the value before the position: a node (0x16E330) counted by 0x174460.
+    iterator insert(iterator where, void *const &value)
+    {
+        Node *node = func_0016E330(where.node, where.node->previous, value);
+        func_00174460(1);
+        where.node->previous = node;
+        node->previous->next = node;
+        return iterator(where.node->previous);
+    }
+
+    void push_front(void *const &value)
+    {
+        insert(begin(), value);
+    }
+    void push_back(void *const &value)
+    {
+        insert(end(), value);
+    }
+
+    iterator func_00164150();
+    Node *func_0016E330(Node *next, Node *previous, void *const &value);
+    void func_00174460(unsigned int count);
+    iterator func_001741E0(iterator where);
+    iterator func_00174510(iterator where, void *const &value);
+
+    char allocator;
+    Node *head;
+    unsigned int size;
+};
+
+// The class whose table is at 0x1E3DE4 (0x38 bytes): a RIFF or LIST chunk with a list of the chunks in it.
+struct Object_001E3DE4 {
+    virtual long __stdcall slot0(const Guid &id, void **object);
+    virtual unsigned long __stdcall slot1();
+    virtual unsigned long __stdcall slot2();
+    virtual long __stdcall func_00174760(void *after, void *chunk);
+
+    Unknown *outer;
+    long references;
+    void *ready;
+    void *source;
+    long position;
+    unsigned long tag;
+    unsigned long dirty;
+    unsigned long unknown_20[3];
+    Object_00174220 list;
+};
+
+// Slot 11: moves the chunk (taking it out of the list first) to the front when the first argument is the object
+// itself, to the back when it is null, or after the chunk given first (both must be in the list, 0x800710D8
+// otherwise; that path holds a reference to the chunk); clears +0x1c. 0x80070057 without a chunk, 0x80004005 unless
+// the tag is 'RIFF' or 'LIST'.
+long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
+{
+    if (tag != 0x46464952 && tag != 0x5453494C)
+        return 0x80004005;
+    if (chunk) {
+        if (after == this) {
+            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+                if (*it == chunk) {
+                    list.remove(it);
+                    break;
+                }
+            }
+
+            list.push_front(chunk);
+            dirty = 0;
+            return 0;
+        }
+        if (!after) {
+            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+                if (*it == chunk) {
+                    list.remove(it);
+                    break;
+                }
+            }
+
+            list.push_back(chunk);
+            dirty = 0;
+            return 0;
+        }
+        if (after == chunk)
+            return 0;
+        Object_00174220::iterator it = list.func_00164150();
+        Object_00174220::iterator position = 0;
+        Object_00174220::iterator found = 0;
+        for (; it != list.end(); ++it) {
+            if (*it == after)
+                position = it;
+            else if (*it == chunk)
+                found = it;
+            if (position.node && found.node) {
+                ((Unknown *)chunk)->slot1();
+                list.func_001741E0(found);
+                list.func_00174510(++position, chunk);
+                dirty = 0;
+                return 0;
+            }
+        }
+        return 0x800710D8;
+    }
+    return 0x80070057;
+}
