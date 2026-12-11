@@ -1,4 +1,3 @@
-/* fuzzy: 96.3 */
 /* sym: ?func_00011C90@Object_00124700@@UAEXXZ = 0x00125100 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
@@ -133,8 +132,6 @@ struct Object_00120EA0 {
     void func_00120EF0(int value);
 };
 
-extern "C" void *memset(void *destination, int value, unsigned int size);
-
 int func_00024650();
 void func_00024620(unsigned int mode, float rate);
 int func_000256A0(unsigned int index, int argument);
@@ -160,10 +157,12 @@ void Object_00124700::func_00011C90()
     // func_001248C0 / func_00124910 / func_00124B20 never read this; they are declared on the menu class.
     Object_00120420 *menu = (Object_00120420 *)this;
     Object_00120420 *scene = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
-    scene->cameraX = -6.0f;
+    scene->cameraX = -24.0f;
     scene->cameraY = 5.4f;
     scene->cameraZ = 100.0f;
-    memset(scene->shown, 0, sizeof(scene->shown));
+    for (int i = 0; i < 0x89; i++) {
+        scene->shown[i] = 0;
+    }
     scene->shown[10] = 1;
     scene->shown[0] = 1;
     scene->shown[1] = 1;
