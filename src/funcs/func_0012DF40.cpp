@@ -1,9 +1,5 @@
-/* fuzzy: 84.0 */
 struct Sizes_0012DEA0 {
-    unsigned int a;
-    unsigned int b;
-    unsigned int c;
-    unsigned int d;
+    unsigned int sizes[4];
 };
 
 struct Object_00120420 {
@@ -28,8 +24,10 @@ int Object_00120420::func_0012DF40(int kind)
     path[0] = 'U';
     if (func_0014646E(path, (unsigned __int64 *)&availableLow, &total, &free))
     {
-        if (availableHigh > 0 || availableLow >= data_002285B8[kind].a + data_002285B8[kind].b +
-                                                     data_002285B8[kind].c + data_002285B8[kind].d + 0xc494)
+        unsigned int needed = 0xc494;
+        for (int i = 0; i < 4; i++)
+            needed += data_002285B8[kind].sizes[i];
+        if (availableHigh > 0 || availableLow >= needed)
         {
             return 1;
         }
