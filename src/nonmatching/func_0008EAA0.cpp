@@ -1,4 +1,4 @@
-/* fuzzy: 70.9 */
+/* fuzzy: 96.3 */
 struct Vector3 {
     float x;
     float y;
@@ -160,16 +160,16 @@ int Object_000A1C50::func_0008EAA0(int *result, Vector3 *target)
     value_1ac.y = 0;
     value_1ac.z = 0;
     if (value_1e4 > 0 || value_1f4 > 0 || value_1ec > 0 || value_1fc > 0) {
-        int hit = func_0008B3E0(&position, angles, &probe, &plane_e84);
-        if (hit) {
-            if (hit == 2) {
+        state = func_0008B3E0(&position, angles, &probe, &plane_e84);
+        if (state) {
+            if (state == 2) {
                 position_ca4 = position;
-                return hit;
+                return state;
             }
             plane = &plane_e84;
-            state = hit;
         } else {
             plane = 0;
+            state = 0;
         }
         func_001BAA00();
         func_001BAAA0(&position.x);

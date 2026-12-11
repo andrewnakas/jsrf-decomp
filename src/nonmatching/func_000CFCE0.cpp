@@ -1,4 +1,4 @@
-/* fuzzy: 58.7 */
+/* fuzzy: 61.1 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 struct Vector3 {
@@ -147,18 +147,18 @@ void Object_000CFB70::func_000CFCE0()
         if (i < owner->timer - 1) {
             prev = curr;
         } else {
-            vertex->u = u;
             vertex->position.x = curr.x;
             vertex->position.y = curr.y;
             vertex->position.z = curr.z;
+            vertex->u = u;
             vertex->v = 0.0f;
             vertex->colour = colour;
             vertex++;
 
-            vertex->u = u;
             vertex->position.x = curr.x;
             vertex->position.y = curr.y;
             vertex->position.z = curr.z;
+            vertex->u = u;
             vertex->v = 1.0f;
             vertex->colour = colour;
             vertex++;
