@@ -187,7 +187,7 @@ struct Object_00120420 {
     char unknown_4154[4];
     float alpha;
 
-    void func_0012DE40(int mode);
+    int func_0012DE40(int mode);
     void func_00134490();
 };
 

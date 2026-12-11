@@ -44,7 +44,7 @@ struct Game {
 };
 
 extern Game *data_0022FCE0;
-void func_00118780(int value);
+int func_00118780(int value);
 
 // The class whose table is at 0x1D2788: overrides slots 1, 3 of Node; slots 4, 6, 7, 9 hold folded thunks.
 struct Object_001112A0 : Node {

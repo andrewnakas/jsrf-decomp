@@ -24,7 +24,7 @@ struct Object_00022990 {
     char unknown_00[0xe0];
     Entry_0001F340 **entries;
 
-    int func_0001EBE0(unsigned int index, unsigned int key, int extra, int *kind);
+    int func_0001EBE0(unsigned int index, int key, int extra, int *kind);
     void func_0001EDD0(unsigned int index, int range, unsigned int key, Vector3 *position);
     void func_0001EFC0(unsigned int index, int range, unsigned int key, Vector3 *position, Vector3 *direction,
                        int *value);
