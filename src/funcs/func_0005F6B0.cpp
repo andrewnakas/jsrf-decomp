@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
 
@@ -67,10 +66,8 @@ struct Device_00251D6C {
 };
 
 extern Device_00251D6C *data_00251D6C;
-// Retail's bytes come out exactly when data_00251DC0 is a file-static of this unit; units define no data, so it is
-// extern here and the order of a load and a store differs:
-// retail stores the word after the store to +0x170, ours before.
-extern unsigned int data_00251DC0;
+// File-static in retail: only 0x5F6B0, 0x62030, 0x62390, 0x651E0 and 0x653D0 (one source file) refer to it.
+static unsigned int data_00251DC0;
 extern int data_001FB7D0;
 
 // What the entry's buffers hold, by size.

@@ -1,4 +1,3 @@
-/* fuzzy: 98.9 */
 /* sym: ??0Object_000BE1B0@@QAE@PAUNode@@HIPAUParams_000BAC60@@@Z = 0x000BEA80 */
 /* sym: ??1Object_000BE1B0@@UAE@XZ = 0x000BE1B0 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
@@ -96,12 +95,11 @@ struct Entry_000BEA80 {
     char unknown_2c[8];
 };
 
-extern Entry_000BEA80 data_00257CA0;
-extern unsigned int data_00257CD4;
-// Retail's bytes come out exactly when this word is a file-static of this unit (retail reloads it two stores
-// earlier than ours, at 0xBEC12); units define no data, so it is extern here.
-extern int data_00257CD8;
-extern unsigned int data_00257CDC;
+// File-static in retail: only this function refers to data_00257CA0..data_00257CDC.
+static Entry_000BEA80 data_00257CA0;
+static unsigned int data_00257CD4;
+static int data_00257CD8;
+static unsigned int data_00257CDC;
 
 struct Mesh_000BEA80 {
     char unknown_00[0x54];
@@ -283,9 +281,8 @@ Object_000BE1B0::Object_000BE1B0(Node *owner, int id, unsigned int flags, Params
     data_00257CD8 = data_00257CDC < 5 ? data_00257CDC + 1 : 0;
     data_00257CD4 = model - (data_00257CDC << 10);
     Entry_000BEA80 *table = (Entry_000BEA80 *)func_00025700(6, data_00257CD8, 5, 0xf);
-    unsigned int index = data_00257CD4;
     entries = table;
-    data_00257CA0 = table[index];
+    data_00257CA0 = table[data_00257CD4];
     values[0] = data_00257CA0.values[0];
     values[1] = data_00257CA0.values[1];
     values[2] = data_00257CA0.values[2];

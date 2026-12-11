@@ -1,4 +1,3 @@
-/* fuzzy: 96.9 */
 /* sym: ??1Object_00062390@@UAE@XZ = 0x00062390 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
 /* sym: ?func_00011C90@Object_00062390@@UAEXXZ = 0x00062F50 */
@@ -9,10 +8,8 @@
 /* sym: ?func_00011C80_3@Object_00062390@@UAEXH@Z = 0x000B3DE0 */
 /* sym: ?func_00011C90_8@Object_00062390@@UAEXXZ = 0x000AECC0 */
 /* sym: ?func_00011C80_4@Object_00062390@@UAEXH@Z = 0x000B3DE0 */
-// Retail's bytes come out exactly when data_00251DC0 is a file-static of this unit; units define no data, so it is
-// extern here and the order of a load and a store differs:
-// retail reads +0x1554 before the load of the word, ours after.
-extern unsigned int data_00251DC0;
+// File-static in retail: only 0x5F6B0, 0x62030, 0x62390, 0x651E0 and 0x653D0 (one source file) refer to it.
+static unsigned int data_00251DC0;
 
 struct Node {
     virtual ~Node();

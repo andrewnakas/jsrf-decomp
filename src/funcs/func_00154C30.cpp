@@ -1,8 +1,5 @@
-/* fuzzy: 94.2 */
 int __stdcall func_00145560(void *counter);
 unsigned long __cdecl func_00154C10(float value);
-extern unsigned long data_00264FF8;
-extern unsigned long data_00264FFC;
 // The Direct3D device wrapper (table 0x1E0F00): its frame statistics.
 struct Object_001E0F00 {
     void func_00154C30();
@@ -18,8 +15,10 @@ struct Object_001E0F00 {
 // last time (performance counter and its frequency) and starts counting again.
 void Object_001E0F00::func_00154C30()
 {
-    unsigned long add = value_0c;
-    accum += add;
+    // the time of the last count and the frames since; file-static in retail (only this function refers to them)
+    static unsigned long data_00264FF8;
+    static unsigned long data_00264FFC;
+    accum += value_0c;
     if (data_00264FFC++ == 120) {
         unsigned __int64 now;
         func_00145560(&now);

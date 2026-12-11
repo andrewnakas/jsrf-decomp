@@ -1,4 +1,3 @@
-/* fuzzy: 95.7 */
 struct Vector3 {
     float x;
     float y;
@@ -19,7 +18,8 @@ struct Object_000E9E20 {
     int value_18;
 };
 
-extern const Vector3 data_002191E8;
+// File-static in retail: only this function refers to it.
+static const Vector3 data_002191E8 = {133.568f, -42.0f, -784.7275f};
 
 // The object func_000E7F50 builds; this is a handler of the member pointers at 0x2584C8 that slot 0 of
 // Object_000EA3B0 (func_000EA6A0) runs, filled in by the dynamic initializer func_0018C000.

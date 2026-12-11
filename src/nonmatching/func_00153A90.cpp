@@ -1,4 +1,4 @@
-/* fuzzy: 96.7 */
+/* fuzzy: 98.3 */
 struct Viewport {
     long x;
     long y;
@@ -17,7 +17,8 @@ extern float data_00264E88;
 extern float data_00264E8C;
 extern float data_00264E90;
 extern float data_00264E94;
-extern float data_00264E98;
+// File-static in retail: only this function refers to it (one store, at 0x153B5D).
+static float data_00264E98;
 extern float data_0022E6AC;
 extern float data_0022E6B0;
 

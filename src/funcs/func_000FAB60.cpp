@@ -1,4 +1,3 @@
-/* fuzzy: 95.1 */
 /* sym: ??0Object_000FAB60@@QAE@PAUNode@@HIHHHH@Z = 0x000FAB60 */
 /* sym: ??0Object_000FDDC0@@QAE@PAUNode@@HIHHHPBDHH@Z = 0x000FD870 */
 /* sym: ??1Object_000FAB60@@UAE@XZ = 0x000FA500 */
@@ -74,10 +73,8 @@ struct Sprite_000FAB60 {
 };
 
 extern Line_000FA780 *data_0021FBC4[];
-// Retail's bytes come out exactly when data_00258898 is a file-static of this unit; units define no data, so it is
-// extern here and the order of a load and a store differs:
-// three stores (+0xe4, +0x90 and the word) sit after the load of +0x7c in retail, before it in ours.
-extern Line_000FA780 *data_00258898;
+// File-static in retail: only 0xFA780, 0xFA7E0, 0xFA8A0, 0xFAB60 and 0xFADA0 (one source file) refer to it.
+static Line_000FA780 *data_00258898;
 extern int data_0021C510[];
 extern Vector3 data_00220A58;
 
