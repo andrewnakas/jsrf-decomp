@@ -1,4 +1,4 @@
-/* fuzzy: 64.3 */
+/* fuzzy: 64.2 */
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" char *strcat(char *destination, const char *source);
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -25,23 +25,33 @@ struct Part_0002AD60 {
     char *data;
 };
 
-// An event (+0xc0c, one per index).
+// An event (+0xc0c of object 7, one per index).
 struct Event_0002AD60 {
     char *base;
     char unknown_04[0x40];
     unsigned int count44;
-    int count48;
-    char unknown_4c[0x14];
-    int *table60;
+    unsigned int count48;
+    int unknown_4c;
+    int *skip50;
+    char unknown_54[0xc];
+    char **table60;
     unsigned int count64;
-    char unknown_68[0x48];
+    char unknown_68[0x20];
+    int *kinds88;
+    char unknown_8c[0x10];
+    Part_0002AD60 ***parts9c;
+    char unknown_a0[8];
+    Part_0002AD60 **partsA8;
+    char unknown_ac[4];
     unsigned int partCounts[3];
     Part_0002AD60 **parts[3];
     int motionCount;
     char unknown_cc[4];
     char **motions;
-    char unknown_d4[0xc];
-    int *table64;
+    unsigned int idCount;
+    int *ids;
+    char unknown_dc[4];
+    char **table64;
     char *header;
 
     // Retail passes `data` in eax (custom convention, see the conv column); here it is an ordinary parameter.
@@ -55,7 +65,7 @@ void func_0002A2B0(Event_0002AD60 *event /* esi */, char *data);
 void func_0002A500(Event_0002AD60 *event /* esi */, char *data);
 void func_0002A7D0(Event_0002AD60 *event /* ebx */, char *data);
 void func_0002A940(Event_0002AD60 *event /* ebx */, char *data);
-void func_0002AA10(char *data /* eax */);
+void func_0002AA10(Event_0002AD60 *event /* esi */, char *data /* eax */);
 void func_0002AA40(Event_0002AD60 *event /* esi */, char *data);
 void func_0002AAA0(Event_0002AD60 *event /* edi */);
 
@@ -144,9 +154,9 @@ int Object_000265A0::func_0002AD60()
         break;
     case 2: {
         if (event->count64)
-            event->table64 = (int *)operator new(event->count64 * 4);
+            event->table64 = (char **)operator new(event->count64 * 4);
         if (event->count44)
-            event->table60 = (int *)operator new((event->count48 + event->count44) * 4);
+            event->table60 = (char **)operator new((event->count48 + event->count44) * 4);
         if (event->motionCount)
             event->motions = (char **)operator new(event->motionCount * 4);
         memset(event->table64, 0, event->count64 * 4);
@@ -191,7 +201,7 @@ int Object_000265A0::func_0002AD60()
             entry = list + *(int *)(entry + 4);
         }
         data = files[index] + *(int *)(data + 4);
-        func_0002AA10(data);
+        func_0002AA10(event, data);
         data = files[index] + *(int *)(data + 4);
         func_0002AA40(event, data);
         data = files[index] + *(int *)(data + 4);
