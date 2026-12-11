@@ -1,8 +1,8 @@
 struct Motion_0005F060;
 
 int func_0005E7B0(void *target, int first, int second, int third, int fourth);
-void func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
-                   float blendFrame, float weight);
+int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
+                  float blendFrame, float weight);
 
 struct Part_0009D7E0 {
     char unknown_00[8];

@@ -77,8 +77,8 @@ struct Motion_0005F060 {
     short frames;
 };
 
-void func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
-                   float blendFrame, float weight);
+int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
+                  float blendFrame, float weight);
 float __fastcall func_0014C640(int angle);
 unsigned int func_0014C690(float value);
 float func_0014C7F0(float value);
