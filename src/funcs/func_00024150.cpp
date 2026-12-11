@@ -4,7 +4,7 @@
 /* sym: ??0Object_000461B0@@QAE@PAUNode@@HIH@Z = 0x000461B0 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
-void func_00118780(int value);
+int func_00118780(int value);
 
 struct Vector3 {
     float x;

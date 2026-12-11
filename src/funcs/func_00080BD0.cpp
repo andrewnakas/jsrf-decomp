@@ -142,7 +142,7 @@ struct Object_00014280 {
 
 // The object at data_001EB938.
 struct Object_00014A80 {
-    void func_00014CE0(int id, int index, void *position, Vector3 *up, void *target, int kind);
+    int func_00014CE0(int id, int index, void *position, Vector3 *up, void *target, int kind);
     void func_00014E20(int value);
 };
 
@@ -334,7 +334,7 @@ struct Object_000A1C50 : Object_000121E0 {
         }
         return 1;
     }
-    unsigned int func_0007F880()
+    int func_0007F880()
     {
         Parent_00080BD0 *parent = (Parent_00080BD0 *)func_00011BD0();
         if (value_1170 <= 0 && value_1174 <= 0) {

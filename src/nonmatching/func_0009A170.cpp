@@ -17,7 +17,7 @@ void __fastcall func_001BAA50();
 void __fastcall func_001BAC00(Vector3 *out, const Vector3 *in);
 void __fastcall func_001BB2E0(int angle);
 void __fastcall func_001BB380(int angle);
-void __fastcall func_001BB5E0();
+void func_001BB5E0();
 
 // The scene node base class (0x44 bytes).
 struct Node {
@@ -62,11 +62,11 @@ struct Entry_0006DB80 {
     Vector3 position;
 };
 
-struct Object_0006DAE0 {
+struct Object_0006DB80 {
     Entry_0006DB80 *func_0006DB80(int key);
 };
 
-extern Object_0006DAE0 data_00251F78;
+extern Object_0006DB80 data_00251F78;
 
 // The list of trick inputs at +0xa68.
 struct List_0009A170 {

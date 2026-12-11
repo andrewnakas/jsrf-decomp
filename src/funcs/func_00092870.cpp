@@ -13,7 +13,7 @@ void __fastcall func_001BB380(int angle);
 
 // The object at data_001EB938.
 struct Object_00014A80 {
-    void func_00014CE0(int id, int index, void *position, Vector3 *up, void *target, int kind);
+    int func_00014CE0(int id, int index, void *position, Vector3 *up, void *target, int kind);
 };
 
 extern Object_00014A80 data_001EB938;

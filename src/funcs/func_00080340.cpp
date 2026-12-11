@@ -241,7 +241,7 @@ struct Object_000A1C50 : Object_000121E0 {
         }
         return 1;
     }
-    unsigned int func_0007F880()
+    int func_0007F880()
     {
         Parent_00080340 *parent = (Parent_00080340 *)func_00011BD0();
         if (value_1170 <= 0 && value_1174 <= 0) {

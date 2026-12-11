@@ -1,6 +1,6 @@
 /* sym: ??1Object_000780F0@@UAE@XZ = 0x000780F0 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
-void func_00118780(int value);
+int func_00118780(int value);
 void func_001166B0(int value);
 
 struct Game {

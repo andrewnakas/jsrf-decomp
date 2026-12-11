@@ -28,7 +28,7 @@ struct Object_001E3FB0 {
     virtual unsigned long __stdcall func_00165E90();
     virtual long __stdcall func_00176D30(void *argument);
     virtual long __stdcall func_00176F70(void *argument1, void *argument2, void *argument3, void *argument4);
-    virtual long __stdcall func_00176E30(void *argument1, void *argument2);
+    virtual long __stdcall func_00176E30(long offset, unsigned long origin);
     virtual long __stdcall func_00176EC0(void *argument);
     virtual long __stdcall func_001773E0(void *argument);
     virtual long __stdcall func_00177400(void *argument1, void *argument2);

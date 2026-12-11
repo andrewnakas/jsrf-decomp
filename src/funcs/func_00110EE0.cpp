@@ -155,7 +155,7 @@ extern Object_00046670 data_001F93C8;
 int func_000F7BE0(unsigned int stage);
 void func_0004EA50(Info_0004D460 *info);
 void *func_00025700(unsigned int index, int first, int second, int third);
-void func_00118780(int value);
+int func_00118780(int value);
 
 // The class whose table is at 0x1D2788.
 struct Object_001112A0 : Node {

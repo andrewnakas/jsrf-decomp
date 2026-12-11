@@ -39,14 +39,14 @@ struct Slot {
 struct Object_001E1640;
 
 long __stdcall func_0015D450(Object_001E1640 *object, void *destination, unsigned long format, const Format *picture,
-                             unsigned long first, unsigned long second);
+                             unsigned long color, float scale);
 
 struct Object_001E1640 {
     virtual long __stdcall func_00159B70(const void *iid, void **object);
     virtual void __stdcall slot1();
     virtual void __stdcall slot2();
     virtual void __stdcall slot3();
-    virtual Slot *__stdcall func_0015D9E0(unsigned long argument1, unsigned long argument2, unsigned long argument3,
+    virtual Slot *__stdcall func_0015D9E0(unsigned long argument1, float argument2, unsigned long argument3,
                                          unsigned long argument4);
 
     long func_0015D950(const Format *format, unsigned long second, unsigned long third, unsigned long fourth,
@@ -67,7 +67,7 @@ struct Object_001E1640 {
     }
 };
 
-Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, unsigned long argument2,
+Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float argument2,
                                               unsigned long argument3, unsigned long argument4)
 {
     const Format *picture = (const Format *)argument3;

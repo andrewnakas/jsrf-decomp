@@ -123,7 +123,7 @@ struct Object_00124700 : Node {
     char unknown_58[0xa0];
     int pieceMode;
 
-    void func_001247F0(int index);
+    int func_001247F0(int index);
     void func_001248C0();
     void func_00124910();
     void func_00124B20();

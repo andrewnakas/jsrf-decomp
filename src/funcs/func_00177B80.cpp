@@ -69,7 +69,7 @@ struct Object_001E3FE4 {
     virtual unsigned long __stdcall func_00177FE0();
     virtual unsigned long __stdcall func_0017B6A0();
     virtual long __stdcall func_001772C0(void *argument);
-    virtual long __stdcall func_00177870(void *argument1, void *argument2, void *argument3, void *argument4);
+    virtual long __stdcall func_00177870(void *buffer, unsigned long size, unsigned long *read, unsigned long flags);
     virtual long __stdcall func_001773A0(void *argument1, void *argument2);
     virtual long __stdcall func_001773C0(void *argument);
     virtual long __stdcall func_001773E0(void *argument);

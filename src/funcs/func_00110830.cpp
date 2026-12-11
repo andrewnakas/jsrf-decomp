@@ -59,7 +59,7 @@ struct Interface_00251D74 {
 };
 
 struct Object_0006E130 {
-    int func_0006E130(void *data);
+    int func_0006E130(int id);
 };
 
 struct Entry_00110830 {

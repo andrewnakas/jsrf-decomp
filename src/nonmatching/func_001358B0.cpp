@@ -51,7 +51,7 @@ struct Object_00134880 {
 
     int func_00135710(int id, int value, int row);
     int func_00135800(int id, int page, int value, int back, int port);
-    void func_00136350(int port, int id, int value);
+    int func_00136350(int port, int id, int value);
     void func_001358B0(int port);
 };
 

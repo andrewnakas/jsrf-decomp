@@ -50,7 +50,7 @@ struct Object_00118CB0 {
     }
 
     int func_00117F40(int id, unsigned int index);
-    void func_001189D0(int id, unsigned int index, Vector3 *position, int slot);
+    void func_001189D0(unsigned int id, int voice, Vector3 *position, int unused);
     int func_00118A60(int sound, Vector3 *position);
 };
 
