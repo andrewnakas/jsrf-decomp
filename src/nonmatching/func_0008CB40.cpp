@@ -1,0 +1,189 @@
+/* fuzzy: 80.7 */
+struct Vector3 {
+    float x;
+    float y;
+    float z;
+};
+
+struct Entry_000179B0 {
+    int unknown_00;
+    int values_04[2];
+    int index_0c;
+    char unknown_10[0x18];
+    int count_28;
+};
+
+struct Object_00016200 {
+    Entry_000179B0 *func_000179B0(int key);
+};
+
+extern Object_00016200 data_0022FCE8;
+
+float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
+int func_0014C7D0(float x, float z);
+
+struct Path_0008CB40 {
+    int base;
+    int count;
+};
+
+// The player (object 0x2c).
+struct Object_000A1C50 {
+    char unknown_000[0x190];
+    Vector3 vec_190;
+    int value_19c;
+    char unknown_1a0[0xc];
+    Vector3 vec_1ac;
+    char unknown_1b8[0xa20];
+    int onRail_bd8;
+    int hitKind_bdc;
+    int extra_be0;
+    int segment_be4;
+    float distOnSeg_be8;
+    int reverse_bec;
+    Vector3 pos_bf0;
+    Path_0008CB40 *path_bfc;
+    char unknown_c00[0xd4];
+    float speed_cd4;
+
+    void func_0007EDC0(Vector3 *out, int base, int index, int count);
+    int func_00087C70(Vector3 *from, Vector3 *to, Vector3 *unused);
+    int func_0008CB40(Vector3 *out);
+};
+
+// Advances along the current grind rail path in forward or reverse direction by speed_cd4, updating segment_be4,
+// distOnSeg_be8, pos_bf0, and *out, and querying func_00087C70 when running past either end of the rail.
+int Object_000A1C50::func_0008CB40(Vector3 *out)
+{
+    int angle;
+    vec_1ac.x = 0.0f;
+    Vector3 diff;
+    Vector3 from = pos_bf0;
+    Vector3 pts[2];
+    int base;
+    int count;
+    float remain;
+    float segLen;
+    vec_190.x = 0.0f;
+    vec_190.y = 0.0f;
+    vec_190.z = 0.0f;
+    value_19c = 0;
+    vec_1ac.y = 0.0f;
+    vec_1ac.z = 0.0f;
+    if (hitKind_bdc)
+    {
+        base = path_bfc->base;
+        count = path_bfc->count;
+    }
+    else
+    {
+        Entry_000179B0 *entry = data_0022FCE8.func_000179B0(extra_be0);
+        base = entry->values_04[entry->index_0c];
+        count = entry->count_28;
+    }
+    *out = from;
+    int seg = segment_be4;
+    if (reverse_bec)
+    {
+        if (seg > 0)
+        {
+            func_0007EDC0(&pts[0], base, seg - 1, count);
+            func_0007EDC0(&pts[1], base, seg, count);
+            segLen = func_0014C530(&pts[0], &pts[1]);
+            remain = (1.0f - distOnSeg_be8) * segLen + speed_cd4;
+            do
+            {
+                if (remain > segLen)
+                {
+                    remain -= segLen;
+                    seg--;
+                    func_0007EDC0(&pts[0], base, seg - 1, count);
+                    func_0007EDC0(&pts[1], base, seg, count);
+                    segLen = func_0014C530(&pts[0], &pts[1]);
+                }
+                else if (remain < 0.0f)
+                {
+                    seg++;
+                    func_0007EDC0(&pts[0], base, seg - 1, count);
+                    func_0007EDC0(&pts[1], base, seg, count);
+                    segLen = func_0014C530(&pts[0], &pts[1]);
+                    remain += segLen;
+                }
+                if (segLen > 0.0f)
+                {
+                    distOnSeg_be8 = 1.0f - remain / segLen;
+                }
+                else
+                {
+                    distOnSeg_be8 = 1.0f;
+                }
+                segment_be4 = seg;
+                func_0007EDC0(&pts[0], base, seg - 1, count);
+                func_0007EDC0(&pts[1], base, seg, count);
+                out->x = (pts[1].x - pts[0].x) * distOnSeg_be8 + pts[0].x;
+                out->y = (pts[1].y - pts[0].y) * distOnSeg_be8 + pts[0].y;
+                out->z = (pts[1].z - pts[0].z) * distOnSeg_be8 + pts[0].z;
+                diff.x = pts[0].x - pts[1].x;
+                diff.z = pts[0].z - pts[1].z;
+                angle = func_0014C7D0(diff.x, diff.z);
+            } while (remain > segLen || remain < 0.0f);
+        }
+    }
+    else
+    {
+        if (seg < count)
+        {
+            func_0007EDC0(&pts[0], base, seg - 1, count);
+            func_0007EDC0(&pts[1], base, seg, count);
+            segLen = func_0014C530(&pts[0], &pts[1]);
+            remain = distOnSeg_be8 * segLen + speed_cd4;
+            do
+            {
+                if (remain > segLen)
+                {
+                    remain -= segLen;
+                    seg++;
+                    func_0007EDC0(&pts[0], base, seg - 1, count);
+                    func_0007EDC0(&pts[1], base, seg, count);
+                    segLen = func_0014C530(&pts[0], &pts[1]);
+                }
+                else if (remain < 0.0f)
+                {
+                    seg--;
+                    func_0007EDC0(&pts[0], base, seg - 1, count);
+                    func_0007EDC0(&pts[1], base, seg, count);
+                    segLen = func_0014C530(&pts[0], &pts[1]);
+                    remain += segLen;
+                }
+                if (segLen > 0.0f)
+                {
+                    distOnSeg_be8 = remain / segLen;
+                }
+                else
+                {
+                    distOnSeg_be8 = 0.0f;
+                }
+                segment_be4 = seg;
+                func_0007EDC0(&pts[0], base, seg - 1, count);
+                func_0007EDC0(&pts[1], base, seg, count);
+                out->x = (pts[1].x - pts[0].x) * distOnSeg_be8 + pts[0].x;
+                out->y = (pts[1].y - pts[0].y) * distOnSeg_be8 + pts[0].y;
+                out->z = (pts[1].z - pts[0].z) * distOnSeg_be8 + pts[0].z;
+                diff.x = pts[1].x - pts[0].x;
+                diff.z = pts[1].z - pts[0].z;
+                angle = func_0014C7D0(diff.x, diff.z);
+            } while (remain > segLen || remain < 0.0f);
+        }
+    }
+    if ((seg > 0 && seg < count) || func_00087C70(&from, out, (Vector3 *)&angle))
+    {
+        onRail_bd8 = 1;
+        pos_bf0 = *out;
+        return angle;
+    }
+    else
+    {
+        onRail_bd8 = 0;
+        return angle;
+    }
+}
