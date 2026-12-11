@@ -1,4 +1,4 @@
-/* fuzzy: 78.6 */
+/* fuzzy: 87.9 */
 struct Vector3 {
     float x;
     float y;
@@ -86,6 +86,14 @@ struct Object_00022990 {
 
     int func_0001F340(unsigned int index, unsigned int key, Vector3 *position, int *value, Vector3 *direction,
                       int *out, int extra);
+
+    // func_0001F340 for a caller that does not need the value.
+    int pose(unsigned int index, Vector3 *position, Vector3 *direction, int *out, int extra)
+    {
+        int value;
+        return func_0001F340(index, key, position, &value, direction, out, extra);
+    }
+
     void func_000214C0();
 };
 
@@ -98,28 +106,21 @@ void Object_00022990::func_000214C0()
     Vector3 origin = {0.0f, 0.0f, 0.0f};
     Object_00023A90 *object = (Object_00023A90 *)data_0022FCE0->func_000128C0(0x1ddc);
     object->func_00023AC0(1);
-    int value;
     int out;
     Vector3 position;
     Vector3 direction;
-    int kind = func_0001F340(0, key, &position, &value, &direction, &out, 1);
+    int kind = pose(0, &position, &direction, &out, 1);
     object->func_00023A30(&position);
     if (kind == 2 && (flags & 4))
         object->func_00023A90(unknown_f0);
     else
         object->func_00023A90(entries[0]->info->sample(0, (float)(int)key, 0.0f));
-    if (kind == 2 && (flags & 8)) {
+    if (kind == 2 && (flags & 8))
         object->func_00023A60(&target);
-    } else {
-        int value;
-        int out;
-        Vector3 position;
-        Vector3 direction;
-        if (func_0001F340(1, key, &position, &value, &direction, &out, 0))
-            object->func_00023A60(&position);
-        else
-            object->func_00023A60(&origin);
-    }
+    else if (pose(1, &position, &direction, &out, 0))
+        object->func_00023A60(&position);
+    else
+        object->func_00023A60(&origin);
     if (kind == 2 && (flags & 1))
         object->func_00023AA0(unknown_f4);
     else
