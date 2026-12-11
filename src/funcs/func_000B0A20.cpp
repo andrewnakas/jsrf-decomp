@@ -147,7 +147,7 @@ extern "C" void *memset(void *destination, int value, unsigned int size);
 void *func_00025700(unsigned int index, int first, int second, int third);
 int func_0005E790(void *source, int flags);
 int func_000BA890(unsigned int key);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

@@ -86,7 +86,7 @@ struct Model_0006EC80 {
     virtual void Draw(Motion_0005F060 *motion, float time);
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);

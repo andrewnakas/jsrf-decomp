@@ -73,7 +73,7 @@ extern Vector3 data_002166AC;
 extern Vector3 data_002166A0;
 
 void func_001BAA00();
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB330(int angle);
 void func_001BB2B0(float scale);

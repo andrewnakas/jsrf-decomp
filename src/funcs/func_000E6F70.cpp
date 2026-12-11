@@ -13,7 +13,7 @@ struct Matrix_001BA950 {
     float m[16];
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAAE0(float *vector);

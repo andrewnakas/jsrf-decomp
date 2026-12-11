@@ -18,7 +18,7 @@ struct Entry_001FA1F0 {
 extern Entry_001FA1F0 data_001FA1F0[];
 extern Vector3 data_00251DC8;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BA8A0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAC50(int *angles, int order);

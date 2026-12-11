@@ -137,7 +137,7 @@ extern Glyph_00123240 data_00226058[];
 // The texture matrix the glyphs are drawn with.
 extern float data_002266E0[16];
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);
 

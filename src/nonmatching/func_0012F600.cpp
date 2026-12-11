@@ -250,7 +250,7 @@ extern char data_001DE0F0[];
 
 void func_0003D610(float x, float y, float scale, unsigned int color, float width, float height, int text);
 void func_0005DC90(const View_00050860 *view, Path_00050860 *path, float time, View_00050860 *out);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAF70(Vector3 *eye, Vector3 *target, int roll);
 void func_001BB630(float distance);

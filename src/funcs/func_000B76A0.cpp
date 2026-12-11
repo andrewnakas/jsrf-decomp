@@ -10,7 +10,7 @@ struct Game {
 
 extern Game *data_0022FCE0;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BA8A0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

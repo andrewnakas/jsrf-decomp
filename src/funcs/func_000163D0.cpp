@@ -25,7 +25,7 @@ struct Transform_001BABA0 {
     int inputStride;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BAA50();
 void __fastcall func_001BABA0(Transform_001BABA0 *transform, int count);

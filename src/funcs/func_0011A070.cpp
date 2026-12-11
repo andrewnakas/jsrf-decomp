@@ -158,7 +158,7 @@ extern Game *data_0022FCE0;
 extern Device_00251D6C *data_00251D6C;
 extern Vector3 data_00224FF8[];
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *position);

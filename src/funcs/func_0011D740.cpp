@@ -160,7 +160,7 @@ struct Object_0011D420 : Node {
     void func_0011D5A0(int index, float amount);
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

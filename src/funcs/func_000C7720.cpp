@@ -172,7 +172,7 @@ struct Motions_000C7720 {
 };
 
 int func_0005E030(Motion_0005F060 *motion, float *time, float step, int loop);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB2E0(int angle);
 void __fastcall func_001BB330(int angle);

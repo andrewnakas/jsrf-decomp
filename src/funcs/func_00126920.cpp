@@ -76,7 +76,7 @@ extern Device_00251D6C *data_00251D6C;
 extern float data_00258F90;
 extern float data_00258F94;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void func_001BB630(float distance);
 void func_001BB650(float distance);

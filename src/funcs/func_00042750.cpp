@@ -1,5 +1,5 @@
 /* sym: ?func_00047690@Object_000416C0@@UAEXHH@Z = 0x00042750 */
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 
 struct Matrix_001BA950;

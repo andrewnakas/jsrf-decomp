@@ -5,7 +5,7 @@ struct Vector3 {
     float z;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
 void __fastcall func_0014C8B0(Vector3 *out, const Vector3 *first, const Vector3 *second, float factor);

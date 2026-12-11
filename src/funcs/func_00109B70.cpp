@@ -71,7 +71,7 @@ void func_001BB230(float x, float y, float z);
 void __fastcall func_001BAAE0(float *matrix);
 void func_001BB650(float distance);
 void func_001BB670(float angle);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 
 struct Device_00251D6C {

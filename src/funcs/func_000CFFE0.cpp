@@ -9,7 +9,7 @@ void __fastcall func_0014C3B0(Vector3 *, const Vector3 *, const Vector3 *);
 void __fastcall func_0014C410(Vector3 *, const Vector3 *);
 void __fastcall func_0014C730(Vector3 *, Vector3 *, float);
 void __fastcall func_0014CD50(Vector3 *, const Vector3 *);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAC70(Rotation_000D2B90 *);
 void __fastcall func_001BAC00(Vector3 *, const Vector3 *);
 void __fastcall func_001BAA50();

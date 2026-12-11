@@ -60,7 +60,7 @@ extern Object_00046670 data_001F93C8;
 extern char data_0021A250[];
 
 void *func_00025700(unsigned int index, int first, int second, int third);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAC50(int *angles, int order);

@@ -39,7 +39,7 @@ int func_0014C7A0(float cosine);
 void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BA950(Matrix_001BA950 *matrix);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

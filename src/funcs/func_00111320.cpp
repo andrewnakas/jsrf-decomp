@@ -236,7 +236,7 @@ struct Object_001112A0 : Node {
     int value_7c;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);

@@ -27,7 +27,7 @@ struct Info_000B99E0 {
 float __fastcall func_0014C6B0(const Vector3 *vector);
 int func_0014C7D0(float x, float z);
 void func_001BA8A0();
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
 void __fastcall func_001BB330(int angle);

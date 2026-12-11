@@ -9,7 +9,7 @@ struct Vector3 {
 };
 
 void *func_00025700(unsigned int index, int first, int second, int third);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *matrix);
 void __fastcall func_001BAA50();
 

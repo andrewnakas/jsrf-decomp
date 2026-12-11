@@ -159,7 +159,7 @@ struct Object_0011BCA0 : Node {
     void func_0011BF50(int index);
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

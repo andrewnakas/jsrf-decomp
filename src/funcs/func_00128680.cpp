@@ -138,7 +138,7 @@ extern Transform_000704E0 data_00227A74;
 extern Transform_000704E0 data_00227A8C;
 extern Transform_000704E0 data_00227AA4;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);
 

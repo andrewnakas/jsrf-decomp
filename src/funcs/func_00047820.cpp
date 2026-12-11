@@ -1,5 +1,5 @@
 struct Frame_000479D0;
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 
 struct Surface_000476F0;

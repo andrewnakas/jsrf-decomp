@@ -11,7 +11,7 @@ struct Motion_0005F060 {
 
 void *func_00025700(unsigned int index, int first, int second, int third);
 int func_0005E030(Motion_0005F060 *motion, float *time, float speed, int loop);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);

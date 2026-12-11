@@ -60,7 +60,7 @@ struct Object_00050C90 : Node {
     Vector3 position;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAC50(int *angles, int zero);
