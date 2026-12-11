@@ -3,7 +3,6 @@ extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" unsigned int __cdecl strlen(const char *text);
 extern "C" char *strcpy(char *destination, const char *source);
-#pragma intrinsic(memset, memcpy, strlen, strcpy)
 
 struct Object_00043700 {
     int func_00043700();
