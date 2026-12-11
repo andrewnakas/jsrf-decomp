@@ -1,4 +1,4 @@
-/* fuzzy: 68.9 */
+/* fuzzy: 69.5 */
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -167,10 +167,9 @@ long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
         }
         if (after == chunk)
             return 0;
-        Object_00174220::iterator it = list.func_00164150();
         Object_00174220::iterator position = 0;
         Object_00174220::iterator found = 0;
-        for (; it != list.end(); ++it) {
+        for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
             if (*it == after)
                 position = it;
             else if (*it == chunk)

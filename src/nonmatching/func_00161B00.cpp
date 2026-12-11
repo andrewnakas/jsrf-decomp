@@ -1,4 +1,4 @@
-/* fuzzy: 55.2 */
+/* fuzzy: 70.4 */
 struct Device {
     virtual void slot0();
     virtual unsigned long __stdcall slot1();
@@ -72,13 +72,13 @@ long __stdcall MGameInput8::func_00161B00(void *argument)
             return 0x800401f1;
         Layout *layout = (Layout *)argument;
         if (layout && layout->size == sizeof(Layout)) {
+            long result = 0;
             unknown_48 = (unsigned long)layout;
             registered.func_001615F0(layout->count, 0);
             for (Device **at = devices.first; at != devices.last; ++at) {
                 if (*at)
                     (*at)->slot1();
             }
-            long result = 0;
             for (unsigned long i = 0; i < layout->count; ++i) {
                 result = func_0015FE60(&layout->entries[i], (Object_001E19E0 **)&registered.first[i]);
                 if (result < 0) {

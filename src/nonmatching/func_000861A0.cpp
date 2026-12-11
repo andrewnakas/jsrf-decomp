@@ -1,4 +1,4 @@
-/* fuzzy: 69.7 */
+/* fuzzy: 72.4 */
 struct Vector3 {
     float x;
     float y;
@@ -28,11 +28,13 @@ struct Model_00018260 {
 };
 
 struct Hit_000856D0;
+struct Hits_000C4C60;
+struct Contact_000C4A90;
 
 struct Object_00016200 {
     int func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3 *to, float radius, Hit_00018260 *hit, int mask,
                       int argument, int flags);
-    int func_000194B0(Hit_00018260 *hit, Hit_000856D0 **nearest);
+    int func_000194B0(Hits_000C4C60 *hits, Contact_000C4A90 **nearest);
 };
 
 extern Object_00016200 data_0022FCE8;
@@ -73,13 +75,13 @@ struct Object_00086060 {
 // its length the value at 0x8c. Then the new point becomes the last one.
 void Object_00086060::func_000861A0()
 {
-    Hit_000856D0 *nearest = 0;
+    Contact_000C4A90 *nearest = 0;
     Hit_00018260 hit;
     if ((model.count > 0 || model.unknown_14 > 0) &&
         data_0022FCE8.func_0001BE50(&model, &first, &second, 3.5f, &hit, 0xffff, 0, -1))
     {
-        int missed = !data_0022FCE8.func_000194B0(&hit, &nearest);
-        func_000856D0(nearest, missed);
+        int missed = !data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest);
+        func_000856D0((Hit_000856D0 *)nearest, missed);
         if (flags & 4)
         {
             flags &= ~4;
@@ -91,7 +93,7 @@ void Object_00086060::func_000861A0()
         func_0014C4C0(&velocity, &second, &first);
         unknown_08c = func_0014C460(&velocity, &velocity);
     }
-    model.unknown_0c = 0;
-    first = second;
     model.unknown_1c = 0;
+    first = second;
+    model.unknown_0c = 0;
 }
