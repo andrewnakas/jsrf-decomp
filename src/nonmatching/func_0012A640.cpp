@@ -1,4 +1,4 @@
-/* fuzzy: 89.8 */
+/* fuzzy: 90.3 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -467,8 +467,8 @@ void Object_00127E60::func_0012A640()
                 menu->models[i]->effect->slot13(0);
                 data_00251D6C->slot33(0.0f);
                 break;
-            case 80:
-            case 81:
+            case 84:
+            case 85:
             case 93: {
                 func_001BA9C0();
                 float offset;
@@ -512,14 +512,14 @@ void Object_00127E60::func_0012A640()
                 menu->models[i]->slot5(0, 0);
                 data_00251D6C->slot33(0.0f);
                 break;
-            case 60:
-            case 62:
             case 64:
             case 66:
+            case 68:
             case 70:
-            case 72:
             case 74:
             case 76:
+            case 78:
+            case 80:
                 func_001BA9C0();
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
@@ -550,16 +550,16 @@ void Object_00127E60::func_0012A640()
             case 35:
             case 38:
             case 42:
-            case 61:
-            case 63:
             case 65:
             case 67:
+            case 69:
             case 71:
-            case 73:
             case 75:
             case 77:
-            case 78:
             case 79:
+            case 81:
+            case 82:
+            case 83:
                 func_001BA9C0();
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);

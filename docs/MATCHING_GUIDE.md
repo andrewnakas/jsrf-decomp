@@ -496,7 +496,19 @@ the unit that proves it.
   (`func_000EC990`).
 - `!(a < b)` on floats gives `test ah, 5; jnp`, `a >= b` gives `test ah, 1; jne` (`func_000993D0`).
 - `if (x) f(k, 1); else f(k, 0);` gives two pushes of constants; `f(k, x ? 1 : 0)` gives `setne`
-  (`func_00098100`).
+  (`func_00098100`). The two calls are merged into one: the shared argument work sits before the test and
+  only the constant is pushed in the arms. The arm written first falls through: `je; push 1; jmp; push 0` is
+  `if (x) f(1); else f(0);` (`func_000585E0`), so retail's `jne; push 0; jmp; push 1` is
+  `if (!x) f(0); else f(1);`. A `bool` parameter, `x != 0` and `x ? 1 : 0` all give `setne`.
+- VC7 lays out switch case bodies in source order. To check a switch with a jump table, rank its targets by
+  address in retail (the `dd` lines `xbx asm` prints) and in our object file and compare the two rank lists in
+  table order: a case in a different place has its body in a different place in the source
+  (`func_000585E0`, `func_000F9090`), and a whole run shifted by one is a wrong set of case labels
+  (`func_00129180`).
+- Separate case labels with identical bodies (`case 1: A; break; case 2: A; break;`) are merged into one block
+  that both labels reach: a `sub; dec; dec` chain into one block in `func_000585E0`, repeated targets in a jump
+  table. Grouped labels (`case 1: case 2: A`) give a range compare instead. A dword table with repeated targets
+  therefore means separate labels.
 - `size = size + (a + b)` keeps retail's order of additions; `size += a + b` is reassociated
   (`func_001063A0`).
 - MSVC cross-jumps identical tails only when each arm carries the full copy (`func_000A0610`,

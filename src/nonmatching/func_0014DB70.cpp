@@ -1,4 +1,4 @@
-/* fuzzy: 52.4 */
+/* fuzzy: 57.4 */
 struct Vector3 {
     float x;
     float y;
@@ -119,153 +119,153 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
     Vector3 *block = (Vector3 *)&data_00264C60;
     const Matrix *top;
 
-    if (second) {
-        func_001905F0(reg, (const void *)second, third);
-        return 0;
-    }
-    if (third & 0xF) {
-        switch (third) {
-        case 1:
-            data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 0);
-            func_001905F0(reg, func_0014DA30(&data_00264C60, *data_002650D8->stack), 4);
-            return 0;
-        case 2:
-            data_002650D8->func_00154360(&data_00264C60);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        case 3:
-            data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 1);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        case 4:
-            data_002650D8->func_001542A0(6, (unsigned long)&data_00264C60, 1);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        case 5:
-            data_002650D8->func_001542A0(7, (unsigned long)&data_00264C60, 1);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        case 6:
-            data_002650D8->func_001542A0(8, (unsigned long)&data_00264C60, 1);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        case 7:
-            data_002650D8->func_001542A0(9, (unsigned long)&data_00264C60, 1);
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
+    if (!second) {
+        if (third & 0xF) {
+            switch (third) {
+            case 1:
+                data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 0);
+                func_001905F0(reg, func_0014DA30(&data_00264C60, *data_002650D8->stack), 4);
+                return 0;
+            case 2:
+                data_002650D8->func_00154360(&data_00264C60);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            case 3:
+                data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 1);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            case 4:
+                data_002650D8->func_001542A0(6, (unsigned long)&data_00264C60, 1);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            case 5:
+                data_002650D8->func_001542A0(7, (unsigned long)&data_00264C60, 1);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            case 6:
+                data_002650D8->func_001542A0(8, (unsigned long)&data_00264C60, 1);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            case 7:
+                data_002650D8->func_001542A0(9, (unsigned long)&data_00264C60, 1);
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            }
+            return 0x80070057;
+        }
+        if (third & 0xF0) {
+            switch (third) {
+            case 0x20:
+                func_001905F0(reg, data_00264D28, 1);
+                func_001905F0(reg + 1, data_00264D38, 1);
+                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
+                func_001905F0(reg + 2, block, 1);
+                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
+                func_001905F0(reg + 3, block, 1);
+                return 0;
+            case 0x50:
+                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
+                func_001905F0(reg, block, 1);
+                return 0;
+            case 0x60:
+                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
+                func_001905F0(reg, block, 1);
+                return 0;
+            case 0x70:
+                func_001905F0(reg, data_00264D28, 1);
+                return 0;
+            case 0x80:
+                func_001905F0(reg, data_00264D38, 1);
+                return 0;
+            case 0x30:
+                func_001905F0(reg, &data_00264D08, 1);
+                return 0;
+            case 0x40:
+                func_001905F0(reg, &data_00264D18, 1);
+                return 0;
+            case 0x10:
+                func_001905F0(reg, data_00264D28, 1);
+                func_001905F0(reg + 1, data_00264D38, 1);
+                func_001905F0(reg + 2, &data_00264D08, 1);
+                func_001905F0(reg + 3, &data_00264D18, 1);
+                return 0;
+            }
+            return 0x80070057;
+        }
+        if (third & 0xF00) {
+            if (third == 0x100) {
+                func_001905F0(reg, data_00264D48, 5);
+                return 0;
+            }
+            if (third == 0x200) {
+                Entry_50 *entry = data_00264D48;
+                func_00186990(&block[0], data_00264D38, entry->material.ambient, entry->material.emissive);
+                func_00186950((Vector3 *)data_00264C60.m[1], (const Vector3 *)entry->material.diffuse, &data_00264CA4);
+                data_00264C60.m[1][3] = *(const unsigned long *)&entry->material.diffuse[3];
+                func_00186950((Vector3 *)data_00264C60.m[2], (const Vector3 *)entry->material.specular, &data_00264CB4);
+                data_00264C60.m[3][0] = *(const unsigned long *)&entry->material.power;
+                data_00264C60.m[3][1] = entry->used;
+                data_00264C60.m[3][2] = entry->unknown_48;
+                data_00264C60.m[3][3] = 0;
+                func_001905F0(reg, &data_00264C60, 4);
+                return 0;
+            }
+            return 0x80070057;
+        }
+        if (third & 0xF000) {
+            switch (third) {
+            case 0x1000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][0];
+                data_00264C60.m[0][1] = top->m[1][0];
+                data_00264C60.m[0][2] = top->m[2][0];
+                data_00264C60.m[0][3] = top->m[3][0];
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            case 0x2000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][1];
+                data_00264C60.m[0][1] = top->m[1][1];
+                data_00264C60.m[0][2] = top->m[2][1];
+                data_00264C60.m[0][3] = top->m[3][1];
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            case 0x3000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][2];
+                data_00264C60.m[0][1] = top->m[1][2];
+                data_00264C60.m[0][2] = top->m[2][2];
+                data_00264C60.m[0][3] = top->m[3][2];
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            case 0x4000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][0];
+                data_00264C60.m[0][1] = top->m[1][0];
+                data_00264C60.m[0][2] = top->m[2][0];
+                func_0014C410(block, block);
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            case 0x5000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][1];
+                data_00264C60.m[0][1] = top->m[1][1];
+                data_00264C60.m[0][2] = top->m[2][1];
+                func_0014C410(block, block);
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            case 0x6000:
+                top = *data_002650D8->stack;
+                data_00264C60.m[0][0] = top->m[0][2];
+                data_00264C60.m[0][1] = top->m[1][2];
+                data_00264C60.m[0][2] = top->m[2][2];
+                func_0014C410(block, block);
+                func_001905F0(reg, &data_00264C60, 1);
+                return 0;
+            }
         }
         return 0x80070057;
     }
-    if (third & 0xF0) {
-        switch (third) {
-        case 0x10:
-            func_001905F0(reg, data_00264D28, 1);
-            func_001905F0(reg + 1, data_00264D38, 1);
-            func_001905F0(reg + 2, &data_00264D08, 1);
-            func_001905F0(reg + 3, &data_00264D18, 1);
-            return 0;
-        case 0x20:
-            func_001905F0(reg, data_00264D28, 1);
-            func_001905F0(reg + 1, data_00264D38, 1);
-            func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
-            func_001905F0(reg + 2, block, 1);
-            func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
-            func_001905F0(reg + 3, block, 1);
-            return 0;
-        case 0x30:
-            func_001905F0(reg, &data_00264D08, 1);
-            return 0;
-        case 0x40:
-            func_001905F0(reg, &data_00264D18, 1);
-            return 0;
-        case 0x50:
-            func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
-            func_001905F0(reg, block, 1);
-            return 0;
-        case 0x60:
-            func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
-            func_001905F0(reg, block, 1);
-            return 0;
-        case 0x70:
-            func_001905F0(reg, data_00264D28, 1);
-            return 0;
-        case 0x80:
-            func_001905F0(reg, data_00264D38, 1);
-            return 0;
-        }
-        return 0x80070057;
-    }
-    if (third & 0xF00) {
-        if (third == 0x100) {
-            func_001905F0(reg, data_00264D48, 5);
-            return 0;
-        }
-        if (third == 0x200) {
-            Entry_50 *entry = data_00264D48;
-            func_00186990(&block[0], data_00264D38, entry->material.ambient, entry->material.emissive);
-            func_00186950((Vector3 *)data_00264C60.m[1], (const Vector3 *)entry->material.diffuse, &data_00264CA4);
-            data_00264C60.m[1][3] = *(const unsigned long *)&entry->material.diffuse[3];
-            func_00186950((Vector3 *)data_00264C60.m[2], (const Vector3 *)entry->material.specular, &data_00264CB4);
-            data_00264C60.m[3][0] = *(const unsigned long *)&entry->material.power;
-            data_00264C60.m[3][1] = entry->used;
-            data_00264C60.m[3][2] = entry->unknown_48;
-            data_00264C60.m[3][3] = 0;
-            func_001905F0(reg, &data_00264C60, 4);
-            return 0;
-        }
-        return 0x80070057;
-    }
-    if (third & 0xF000) {
-        switch (third) {
-        case 0x1000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][0];
-            data_00264C60.m[0][1] = top->m[1][0];
-            data_00264C60.m[0][2] = top->m[2][0];
-            data_00264C60.m[0][3] = top->m[3][0];
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        case 0x2000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][1];
-            data_00264C60.m[0][1] = top->m[1][1];
-            data_00264C60.m[0][2] = top->m[2][1];
-            data_00264C60.m[0][3] = top->m[3][1];
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        case 0x3000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][2];
-            data_00264C60.m[0][1] = top->m[1][2];
-            data_00264C60.m[0][2] = top->m[2][2];
-            data_00264C60.m[0][3] = top->m[3][2];
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        case 0x4000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][0];
-            data_00264C60.m[0][1] = top->m[1][0];
-            data_00264C60.m[0][2] = top->m[2][0];
-            func_0014C410(block, block);
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        case 0x5000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][1];
-            data_00264C60.m[0][1] = top->m[1][1];
-            data_00264C60.m[0][2] = top->m[2][1];
-            func_0014C410(block, block);
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        case 0x6000:
-            top = *data_002650D8->stack;
-            data_00264C60.m[0][0] = top->m[0][2];
-            data_00264C60.m[0][1] = top->m[1][2];
-            data_00264C60.m[0][2] = top->m[2][2];
-            func_0014C410(block, block);
-            func_001905F0(reg, &data_00264C60, 1);
-            return 0;
-        }
-    }
-    return 0x80070057;
+    func_001905F0(reg, (const void *)second, third);
+    return 0;
 }
