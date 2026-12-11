@@ -1,4 +1,4 @@
-/* fuzzy: 54.1 */
+/* fuzzy: 71.3 */
 struct Vector3 {
     float x;
     float y;
@@ -205,21 +205,10 @@ struct Object_000A1C50 {
 // faces the same way and the new point is on the old wall's back. Last the matrix, +0x184 and the points are stored.
 int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
 {
-    Vector3 step;
     Vector3 position;
-    Vector3 up;
-    Contact_000C4A90 *nearest;
     Vector3 origin;
-    Vector3 side;
     Vector3 point;
     Vector3 to[5];
-    Vector3 foot;
-    Vector3 back;
-    Vector3 low[5];
-    Vector3 high[5];
-    Hit_00018260 hit;
-    Vector3 moved[5];
-    Move_0007F110 floors;
     Move_0007F110 move;
     unsigned int count = 0;
     int state = 0;
@@ -269,6 +258,12 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
         count = func_00088620(&points_13c[4], &to[4], 0, move.walls, count, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
         if (count > 0) {
+            Vector3 step;
+            Vector3 up;
+            Vector3 low[5];
+            Vector3 high[5];
+            Vector3 moved[5];
+            Move_0007F110 floors;
             unsigned int more;
             func_00089950(&step, &move, count, 0);
             func_0014C300(&moved[0], &to[0], &step);
@@ -365,6 +360,11 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
         int turn = func_0004A7F0(angle_cc0, heading);
         int limit = settings_2a0->limit;
         if (turn < limit && turn > -limit) {
+            Vector3 side;
+            Vector3 foot;
+            Vector3 back;
+            Hit_00018260 hit;
+            Contact_000C4A90 *nearest;
             Vector3 left;
             func_0014C7D0(move.walls[0].plane.point.x, move.walls[0].plane.point.z);
             func_001BAA00();

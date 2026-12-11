@@ -1,4 +1,4 @@
-/* fuzzy: 33.5 */
+/* fuzzy: 38.8 */
 struct Vector3 {
     float x;
     float y;
@@ -106,11 +106,11 @@ struct Object_000A1C50 {
 unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count,
                                            int mask, float radius)
 {
-    Hit_00018260 hits;
-    Triangle_0006F8C0 plane;
     unsigned int i;
     unsigned int j;
     for (int t = 0; t < 5; t++) {
+        Hit_00018260 hits;
+        Triangle_0006F8C0 plane;
         if (!data_0022FCE8.func_0001BE50(&model_1e0, &from[t], &to[t], radius, &hits, mask, 0, -1)) {
             continue;
         }
