@@ -509,6 +509,9 @@ the unit that proves it.
   that both labels reach: a `sub; dec; dec` chain into one block in `func_000585E0`, repeated targets in a jump
   table. Grouped labels (`case 1: case 2: A`) give a range compare instead. A dword table with repeated targets
   therefore means separate labels.
+  Retail does not always merge them: in `func_0002F7F0` retail keeps case 3 apart from 11..14 and 5/16 apart
+  from 6..10 although the bodies do the same work; ours merges them, and grouped labels do not give retail's
+  code either (62.5 -> 45.2). Still open.
 - `size = size + (a + b)` keeps retail's order of additions; `size += a + b` is reassociated
   (`func_001063A0`).
 - MSVC cross-jumps identical tails only when each arm carries the full copy (`func_000A0610`,
@@ -692,3 +695,12 @@ How many `ret` blocks retail has, and what they load into `eax`, also comes from
    stores and the `return`, gave retail's single tail. The reverse also happens: in `func_00021830` an early
    flat `return 1;` is cross-jumped into a later identical `return 1` block that sits after a late push, so the
    early exit loses its own epilogue and the push moves back to the entry (still open).
+4. **Call tails merge into the function's own end, not into each other.** VC7 cross-jumps a
+   `f(...); return;` arm into the function's final fall-through `f(...); }`, but not into another `return` arm.
+   In `func_00082FB0` four identical `func_0007F140(out, move); return;` arms, with the three-wall code as the
+   function's last statement, each keep their own call and `pop ...; add esp; ret 8`, as retail does; with the
+   same call as the final statement the earlier arms became `jmp`s into it. So retail's repeated
+   `call f; pop ...; ret` blocks mean the function does not end in that call; a `return` in each case (not a
+   `break` to one shared call after the switch) gives them. In `func_0014EE50` a switch with a `return` per
+   case keeps its three calls apart, but the same switch as the function's last statement still has its calls
+   merged.
