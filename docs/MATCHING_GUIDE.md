@@ -587,3 +587,39 @@ only under these rules (lane 1, round 99; small models compiled with `xbx cc`):
 
 Reusing a dead variable for a second value also gives a shared slot (`func_0009B4E0` reuses `targetPos`), but
 only do that when it reads as the same variable; moving a local into the block that uses it is the usual fix.
+
+### Constants kept in registers
+
+Retail often loads a constant once (`mov ebp, 4`, `xor ebx, ebx`) and then stores or compares the register;
+ours may use immediates, or the reverse. MSVC 7.0 treats each constant as one web whose definition goes at the
+nearest common dominator of its uses, and caches it under these rules (lane 1, round 102; small models compiled
+with `xbx cc`):
+
+1. **Use counts.** Stores `[mem] = K` and compares `cmp x, K` count alike, and the type does not matter: an
+   `int`, `unsigned`, `long`, `bool` or pointer 0 is one web. Straight-line code with no call between the uses:
+   3 uses give a scratch register (`mov ecx, 4`), 2 stay immediates. Across calls (a callee-saved register is
+   needed): 5 uses are always cached (all 32 store/compare mixes of five), 3 never, 4 is borderline (some
+   orders yes, the same with a trailing call no). In a loop body that makes calls, 3 uses are enough.
+2. **Position of the uses.** Uses that sit only in sibling switch cases or else-if arms are never cached,
+   however many (6 and 8 cases each doing `state = 4`). One use in a block that dominates them turns the web on:
+   the bound check `cmp eax, N` of an N+1-case switch, a compare before the switch, or an assignment in the
+   head. Uses inside a single arm are counted normally.
+3. **Push arguments** never use the cached register: `push 4` stays an immediate.
+4. **Named locals** change nothing: `int k = 4;` used in place of the literal is copy-propagated, and the
+   counts above apply to its uses.
+5. **Zero pinning.** Once 0 is cached, `if (mem)` and `if (mem == 0)` become `cmp x, reg` and count as
+   dominating uses, so an early `if (member) return 0;` hoists `xor reg, reg` to the entry and stops
+   shrink-wrapping. A test of a call result (`if (f())`) is `test eax, eax` and does not anchor the web, and
+   compares with 0 alone never cache 0 (they stay `test`).
+6. **Float stores.** Float constants stored to address-taken stack locals are never cached, 0.0f included
+   (separate stores, chained `x = y = z = 0`, inline member, default constructor, aggregate init and memset all
+   give one immediate per store). Float stores through pointer parameters are cached, and int-typed stores to
+   the same locals are too. So retail's `xor ebx, ebx; mov [esp+N], ebx` three times into a float local is not
+   a plain float store of zero.
+
+In large functions the constant competes with variables for `ebx`/`ebp`/`esi`/`edi`, and that contest follows
+spill decisions more than the constant's own uses. `func_00133450`: writing `badgeColor = alpha | 0xff00;`
+before the independent `color = ...` stops ours spilling `hundreds` and caching 0 in `ebp`, and gives retail's
+`hundreds` in `ebx`, `tens` in `ebp` and `xor ebx, ebx` for the explicit `hundreds = 0` (68.6 -> 71.5, #614);
+reordering the declarations of the same locals changes nothing. When the uses already match retail's in count
+and position, try statement order of independent computations before anything else.
