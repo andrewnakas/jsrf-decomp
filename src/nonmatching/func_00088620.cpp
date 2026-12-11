@@ -1,4 +1,4 @@
-/* fuzzy: 35.7 */
+/* fuzzy: 49.6 */
 struct Vector3 {
     float x;
     float y;
@@ -108,8 +108,8 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
     unsigned int i;
     unsigned int j;
     if (data_0022FCE8.func_0001BE50(&model_1e0, from, to, radius, &hits, mask, argument, -1)) {
-        for (i = 0; i < hits.faceCount; i++) {
-            Face_000C9860 *face = &hits.faces[i];
+        Face_000C9860 *face = hits.faces;
+        for (i = 0; i < hits.faceCount; i++, face++) {
             if (face->distance > 0.0f) {
                 func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
                 for (j = 0; j < count; j++) {
@@ -118,13 +118,13 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
                             unsigned int n = walls[j].count;
                             unsigned int m;
                             for (m = 0; m < walls[j].count; m++) {
-                                if (walls[j].points[m].x == hits.faces[i].corners[k].x && walls[j].points[m].y == hits.faces[i].corners[k].y &&
-                                    walls[j].points[m].z == hits.faces[i].corners[k].z) {
+                                if (walls[j].points[m].x == face->corners[k].x && walls[j].points[m].y == face->corners[k].y &&
+                                    walls[j].points[m].z == face->corners[k].z) {
                                     break;
                                 }
                             }
                             if (m >= n && n < 20) {
-                                walls[j].points[n] = hits.faces[i].corners[k];
+                                walls[j].points[n] = face->corners[k];
                                 walls[j].count++;
                             }
                         }

@@ -1,4 +1,4 @@
-/* fuzzy: 55.0 */
+/* fuzzy: 62.5 */
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 /* sym: ??0Object_0003D790@@QAE@XZ = 0x0003D790 */
 /* sym: ??0Object_00069F00@@QAE@XZ = 0x00069A30 */
@@ -107,13 +107,12 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
     for (unsigned int i = 0; i < table->count; i++) {
         Table_0002F7F0 *sub;
         Entry_0002F7F0 *item;
-        unsigned int j;
         switch (i) {
         case 0:
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 3; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 3; j++) {
                     if (item->size)
                         record->textures[j] = data_00252790.func_0006E1C0((char *)sub + item->data);
                     item = (Entry_0002F7F0 *)((char *)sub + item->next);
@@ -124,7 +123,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 10; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 10; j++) {
                     if (item->size)
                         record->others[j] = data_00252790.func_0006E1C0((char *)sub + item->data);
                     record->otherCount++;
@@ -136,7 +135,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 18; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 18; j++) {
                     if (item->size) {
                         record->blocks[j] = operator new(item->size);
                         memcpy(record->blocks[j], (char *)sub + item->data, item->size);
@@ -149,7 +148,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 18; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 18; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
@@ -256,7 +255,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 1; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         record->shadowBlock[j] = operator new(item->size);
                         memcpy(record->shadowBlock[j], (char *)sub + item->data, item->size);
@@ -269,7 +268,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 1; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
@@ -277,10 +276,12 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
                         loading->shadow[j] = new Object_0003D790;
                         loading->models[j]->flags &= ~0x8;
                         loading->models[j]->flags |= 0x8;
-                        if (j == 0) {
+                        switch (j) {
+                        case 0:
                             loading->shadow[j]->func_00048190(data_00251D6C, data_00251D74, frame);
                             loading->shadow[j]->unknown_60 = loading->shadowBlock[j];
                             loading->shadow[j]->unknown_44 = func_0004EAA0(j);
+                            break;
                         }
                     }
                     item = (Entry_0002F7F0 *)((char *)sub + item->next);
@@ -291,7 +292,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 1; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         record->lineBlock[j] = operator new(item->size);
                         memcpy(record->lineBlock[j], (char *)sub + item->data, item->size);
@@ -304,7 +305,7 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             if (entry->size) {
                 sub = (Table_0002F7F0 *)((char *)table + entry->data);
                 item = &sub->first;
-                for (j = 0; j < sub->count && j < 1; j++) {
+                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
@@ -312,11 +313,13 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
                         loading->line[j] = new Object_00069F00;
                         loading->models[j]->flags &= ~0x8;
                         loading->models[j]->flags |= 0x8;
-                        if (j == 0) {
+                        switch (j) {
+                        case 0:
                             loading->line[j]->flags &= ~0x2;
                             loading->line[j]->flags |= 0x2;
                             loading->line[j]->func_00048190(data_00251D6C, data_00251D74, frame);
                             loading->line[j]->unknown_60 = record->lineBlock[j];
+                            break;
                         }
                     }
                     item = (Entry_0002F7F0 *)((char *)sub + item->next);

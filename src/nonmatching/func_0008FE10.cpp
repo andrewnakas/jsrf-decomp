@@ -1,4 +1,4 @@
-/* fuzzy: 76.2 */
+/* fuzzy: 93.6 */
 struct Vector3 {
     float x;
     float y;
@@ -165,15 +165,13 @@ int Object_000A1C50::func_0008FE10(int *result)
         float length;
         float rest;
         int previous;
+        Vector3 p[2];
+        Vector3 q[2];
         if (reverse_afc) {
             if (index > 0) {
-                Vector3 p0;
-                Vector3 p1;
-                Vector3 q0;
-                Vector3 q1;
-                func_0007EDC0(&p0, (int)points, index - 1, count);
-                func_0007EDC0(&p1, (int)points, index, count);
-                length = func_0014C530(&p0, &p1);
+                func_0007EDC0(&p[0], (int)points, index - 1, count);
+                func_0007EDC0(&p[1], (int)points, index, count);
+                length = func_0014C530(&p[0], &p[1]);
                 rest = (1.0f - fraction_af8) * length + speed_cd4;
                 previous = index - 1;
                 do {
@@ -181,15 +179,15 @@ int Object_000A1C50::func_0008FE10(int *result)
                         rest -= length;
                         index--;
                         previous--;
-                        func_0007EDC0(&p0, (int)points, previous, count);
-                        func_0007EDC0(&p1, (int)points, index, count);
-                        length = func_0014C530(&p0, &p1);
+                        func_0007EDC0(&p[0], (int)points, previous, count);
+                        func_0007EDC0(&p[1], (int)points, index, count);
+                        length = func_0014C530(&p[0], &p[1]);
                     } else if (rest < 0.0f) {
                         index++;
                         previous++;
-                        func_0007EDC0(&p0, (int)points, previous, count);
-                        func_0007EDC0(&p1, (int)points, index, count);
-                        length = func_0014C530(&p0, &p1);
+                        func_0007EDC0(&p[0], (int)points, previous, count);
+                        func_0007EDC0(&p[1], (int)points, index, count);
+                        length = func_0014C530(&p[0], &p[1]);
                         rest += length;
                     }
                     if (length > 0.0f) {
@@ -198,19 +196,19 @@ int Object_000A1C50::func_0008FE10(int *result)
                         fraction_af8 = 1.0f;
                     }
                     index_af4 = index;
-                    func_0007EDC0(&p0, (int)points, previous, count);
-                    func_0007EDC0(&p1, (int)points, index, count);
-                    position.x = (p1.x - p0.x) * fraction_af8 + p0.x;
-                    position.y = (p1.y - p0.y) * fraction_af8 + p0.y;
-                    position.z = (p1.z - p0.z) * fraction_af8 + p0.z;
-                    direction_b28.x = p0.x - p1.x;
-                    direction_b28.y = p0.y - p1.y;
-                    direction_b28.z = p0.z - p1.z;
-                    func_0007EF10(&q0, points, previous, count);
-                    func_0007EF10(&q1, points, index, count);
-                    point_b1c.x = (q1.x - q0.x) * fraction_af8 + q0.x;
-                    point_b1c.y = (q1.y - q0.y) * fraction_af8 + q0.y;
-                    point_b1c.z = (q1.z - q0.z) * fraction_af8 + q0.z;
+                    func_0007EDC0(&p[0], (int)points, previous, count);
+                    func_0007EDC0(&p[1], (int)points, index, count);
+                    position.x = (p[1].x - p[0].x) * fraction_af8 + p[0].x;
+                    position.y = (p[1].y - p[0].y) * fraction_af8 + p[0].y;
+                    position.z = (p[1].z - p[0].z) * fraction_af8 + p[0].z;
+                    direction_b28.x = p[0].x - p[1].x;
+                    direction_b28.y = p[0].y - p[1].y;
+                    direction_b28.z = p[0].z - p[1].z;
+                    func_0007EF10(&q[0], points, previous, count);
+                    func_0007EF10(&q[1], points, index, count);
+                    point_b1c.x = (q[1].x - q[0].x) * fraction_af8 + q[0].x;
+                    point_b1c.y = (q[1].y - q[0].y) * fraction_af8 + q[0].y;
+                    point_b1c.z = (q[1].z - q[0].z) * fraction_af8 + q[0].z;
                     func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 1);
                     value_1120 = func_0007EF80(&direction_b28);
                 } while (rest > length || rest < 0.0f);
@@ -219,13 +217,9 @@ int Object_000A1C50::func_0008FE10(int *result)
                 }
             }
         } else if (index < count) {
-            Vector3 p0;
-            Vector3 p1;
-            Vector3 q0;
-            Vector3 q1;
-            func_0007EDC0(&p0, (int)points, index - 1, count);
-            func_0007EDC0(&p1, (int)points, index, count);
-            length = func_0014C530(&p0, &p1);
+            func_0007EDC0(&p[0], (int)points, index - 1, count);
+            func_0007EDC0(&p[1], (int)points, index, count);
+            length = func_0014C530(&p[0], &p[1]);
             rest = length * fraction_af8 + speed_cd4;
             previous = index - 1;
             do {
@@ -233,15 +227,15 @@ int Object_000A1C50::func_0008FE10(int *result)
                     rest -= length;
                     index++;
                     previous++;
-                    func_0007EDC0(&p0, (int)points, previous, count);
-                    func_0007EDC0(&p1, (int)points, index, count);
-                    length = func_0014C530(&p0, &p1);
+                    func_0007EDC0(&p[0], (int)points, previous, count);
+                    func_0007EDC0(&p[1], (int)points, index, count);
+                    length = func_0014C530(&p[0], &p[1]);
                 } else if (rest < 0.0f) {
                     index--;
                     previous--;
-                    func_0007EDC0(&p0, (int)points, previous, count);
-                    func_0007EDC0(&p1, (int)points, index, count);
-                    length = func_0014C530(&p0, &p1);
+                    func_0007EDC0(&p[0], (int)points, previous, count);
+                    func_0007EDC0(&p[1], (int)points, index, count);
+                    length = func_0014C530(&p[0], &p[1]);
                     rest += length;
                 }
                 if (length > 0.0f) {
@@ -250,22 +244,22 @@ int Object_000A1C50::func_0008FE10(int *result)
                     fraction_af8 = 0.0f;
                 }
                 index_af4 = index;
-                func_0007EDC0(&p0, (int)points, previous, count);
-                func_0007EDC0(&p1, (int)points, index, count);
-                float dx = p1.x - p0.x;
-                position.x = dx * fraction_af8 + p0.x;
-                float dy = p1.y - p0.y;
-                position.y = dy * fraction_af8 + p0.y;
-                float dz = p1.z - p0.z;
-                position.z = dz * fraction_af8 + p0.z;
+                func_0007EDC0(&p[0], (int)points, previous, count);
+                func_0007EDC0(&p[1], (int)points, index, count);
+                float dx = p[1].x - p[0].x;
+                position.x = dx * fraction_af8 + p[0].x;
+                float dy = p[1].y - p[0].y;
+                position.y = dy * fraction_af8 + p[0].y;
+                float dz = p[1].z - p[0].z;
+                position.z = dz * fraction_af8 + p[0].z;
                 direction_b28.x = dx;
                 direction_b28.y = dy;
                 direction_b28.z = dz;
-                func_0007EF10(&q0, points, previous, count);
-                func_0007EF10(&q1, points, index, count);
-                point_b1c.x = (q1.x - q0.x) * fraction_af8 + q0.x;
-                point_b1c.y = (q1.y - q0.y) * fraction_af8 + q0.y;
-                point_b1c.z = (q1.z - q0.z) * fraction_af8 + q0.z;
+                func_0007EF10(&q[0], points, previous, count);
+                func_0007EF10(&q[1], points, index, count);
+                point_b1c.x = (q[1].x - q[0].x) * fraction_af8 + q[0].x;
+                point_b1c.y = (q[1].y - q[0].y) * fraction_af8 + q[0].y;
+                point_b1c.z = (q[1].z - q[0].z) * fraction_af8 + q[0].z;
                 func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 0);
                 value_1120 = func_0007EF80(&direction_b28);
             } while (rest > length || rest < 0.0f);
