@@ -426,6 +426,39 @@ code and its call sites.
   ignores it, and cite a call site. Never invent a parameter that no caller passes.
 - The decorated name makes this a contract: one address, one decorated name, across all units.
 
+### File-static data and riders
+
+Owner rulings, 2026-12-11. Retail was built with link-time code generation from multi-function source files,
+so a function can see what its own file defines: data no other file can reach, and the bodies of its
+neighbours. Both may be written into a unit, under these conditions. Steering forms stay banned.
+
+**File-static data.** A unit may define `static` data instead of an `extern` declaration (at file scope, or
+as a function-local static when one function uses it):
+
+- Retail must show that the data is referenced only by this unit's function, or only by the functions of one
+  source file group: functions the evidence ties to one file (contiguous, sharing the same file-only data).
+  Then each unit of the group defines its own `static` copy; the matcher places each at the same address.
+- The PR cites the evidence: every instruction in the whole executable (all code sections) whose address or
+  displacement falls inside the data's bytes, with the function each sits in, and that no data section holds
+  a pointer to it. A global reached from another file stays `extern`.
+- Keep the name `data_XXXXXXXX`; the matcher checks that the static sits at that address. Uninitialised data
+  is compared with retail's zeros; an initialiser must equal retail's bytes there.
+- Why it shows in the code: the address of a static whose address is never taken cannot be reached through a
+  pointer, so the compiler may move its loads and stores past stores through pointers. When retail does that
+  with a global, the global is file-static.
+
+**Riders.** A unit may include the body of a function it calls (a callee from the same source file) when
+retail's code shows the caller was compiled seeing the callee (link-time code generation or inlining):
+
+- The rider is named `func_XXXXXXXX` for the callee's address and that function has its own unit in
+  `src/funcs/` already (or in the same PR). The rider's code must compile byte-identical to it: the matcher
+  places the rider at the callee's address and compares it with retail there, so any difference fails the
+  caller's unit.
+- The PR cites the callee's matched unit and the `xbx match --strict` note `rides along at 0x...`.
+- The caller's unit gets no credit for the rider's bytes; the callee's own unit keeps them.
+- A rider is the callee's real source, not a variant written to steer the caller. A body that differs from the
+  callee's matched unit is not a rider.
+
 ### Case values
 
 An empty `case` is allowed only when the binary pins its value: the table or the compare sequence shows that a

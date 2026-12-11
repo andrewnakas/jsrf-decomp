@@ -16,9 +16,12 @@
    `pack`, `__declspec` other than `noreturn` / `novtable` / `align`, `__FILE__` / `__DATE__` / `__TIME__`,
    non-ASCII bytes, includes outside `include/`, or numbers written where an address is meant (the full list
    is in AGENTS.md).
-   No data of the unit's own: no global data, no dynamic initialisers, no out-of-line copies of inline
+   No global data of the unit's own: no global data, no dynamic initialisers, no out-of-line copies of inline
    functions. String and float literals, classes with virtual functions, the calling-convention keywords and
-   inline helpers that the compiler really inlines are fine.
+   inline helpers that the compiler really inlines are fine. Owner rulings allow file-static data that retail
+   shows only this unit's function (or its source file group) uses, and a rider: a same-file callee's body that
+   compiles byte-identical to the callee's matched unit. Each needs the evidence named in
+   docs/MATCHING_GUIDE.md ("File-static data and riders") in the PR.
 5. Names carry addresses. The unit's function is named `func_XXXXXXXX`; every other function or global it
    refers to is named `func_XXXXXXXX` or `data_XXXXXXXX` after its own retail address. `/* sym: */` lines are
    only for C++ special members (decorated names that start with `??`) and for virtual overrides, which keep the
