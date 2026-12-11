@@ -104,7 +104,7 @@ struct StageObjects_00037550 {
     StageObjects_00037550 *next;
 };
 
-void func_000BAA30(StageObjects_00037550 *objects, int index, void *data);
+void func_000BAA30(StageObjects_00037550 *objects, unsigned int index, void *data);
 
 // Object 7.
 struct Object_000265A0 {

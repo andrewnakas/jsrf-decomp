@@ -11,7 +11,7 @@ struct Object_0004ABA0 {
     char unknown_00[0x48];
     unsigned int unknown_48;
 
-    void func_00051780(int restart);
+    int func_00051780(int restart);
 };
 
 // Starts object 9 again when `restart` is set, or carries it on when its word at +0x48 is at least 2; says whether it

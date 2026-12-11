@@ -83,7 +83,7 @@ struct Pose_000E1240 {
 };
 
 int func_0005E030(Motion_0005F060 *motion, float *time, float speed, int loop);
-void func_0005E110(Motion_000E1240 *motion, float time, int flags, Pose_000E1240 *out);
+int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_000E1240 *out);
 
 struct Node {
     Node(Node *owner, int id, unsigned int flags);

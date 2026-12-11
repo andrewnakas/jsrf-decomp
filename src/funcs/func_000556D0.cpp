@@ -12,7 +12,7 @@ struct Object_0004ABA0 {
     char unknown_00[0x48];
     unsigned int unknown_48;
 
-    void func_00051780(int restart);
+    int func_00051780(int restart);
 };
 
 void func_0004E930(int first, int second, int third);

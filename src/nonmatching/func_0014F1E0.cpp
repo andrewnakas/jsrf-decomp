@@ -2,12 +2,18 @@
 /* const: 0x1f0300 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
-// A texture file's description: its data (a file for kind 0x2000000, otherwise the texels), the size (width in
-// the low 16 bits, height in the high 16 bits), the format word (kind in bits 24-27, layout flags, format in
+// A texture description: its data (a file for kind 0x2000000, otherwise the texels), the size (width in the low
+// 16 bits, height or depth in the high 16 bits), the format word (kind in bits 24-27, layout flags, format in
 // the low nibble) and the level count.
 struct TextureDesc {
     void *data;
-    unsigned long size;
+    union {
+        unsigned long size;
+        struct {
+            unsigned short width;
+            unsigned short height;
+        };
+    };
     unsigned long format;
     unsigned long levels;
 };
