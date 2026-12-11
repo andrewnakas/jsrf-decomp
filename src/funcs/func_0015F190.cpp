@@ -1,4 +1,6 @@
 /* sym: ??0Object_001E1798@@QAE@XZ = 0x0015F190 */
+struct Vector3;
+
 // What the classes whose tables are at 0x1E1798 and 0x1E17BC have in common: the keys and the references. The
 // constructors 0x15F190 and 0x15F1C0 clear them before they store the table pointer.
 struct KeyState {
@@ -20,7 +22,7 @@ struct Object_001E1798 : KeyState {
     virtual void __stdcall func_0015F4A0(int index);  // slot 5
     virtual void __stdcall func_0015F450(unsigned int data, unsigned int stride, int count);  // slot 6
     virtual void __stdcall func_0015F4C0(void *out, float time);  // slot 7
-    virtual long __stdcall func_0015F4E0(unsigned long first, unsigned long second);  // slot 8
+    virtual void __stdcall func_0015F4E0(Vector3 *out, float time);  // slot 8
 
     Object_001E1798();
 };
