@@ -1,4 +1,4 @@
-/* fuzzy: 85.7 */
+/* fuzzy: 91.8 */
 struct Game {
     void func_000127C0(int index, int value);
 };
@@ -150,15 +150,19 @@ void Object_001379E0::func_001395F0()
             }
             break;
         }
+        data_0022FCE0->func_000127C0(0x1c0, shown[0]);
+        data_0022FCE0->func_000127C0(0x1c1, shown[1]);
+        data_0022FCE0->func_000127C0(0x1c2, shown[2]);
+        data_0022FCE0->func_000127C0(0x1c3, shown[3]);
     } else {
         for (i = 0; i < 4; i++) {
             if (counts[i] == 1) {
                 shown[i] = 1;
             }
         }
+        data_0022FCE0->func_000127C0(0x1c0, shown[0]);
+        data_0022FCE0->func_000127C0(0x1c1, shown[1]);
+        data_0022FCE0->func_000127C0(0x1c2, shown[2]);
+        data_0022FCE0->func_000127C0(0x1c3, shown[3]);
     }
-    data_0022FCE0->func_000127C0(0x1c0, shown[0]);
-    data_0022FCE0->func_000127C0(0x1c1, shown[1]);
-    data_0022FCE0->func_000127C0(0x1c2, shown[2]);
-    data_0022FCE0->func_000127C0(0x1c3, shown[3]);
 }
