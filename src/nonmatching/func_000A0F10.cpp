@@ -62,6 +62,14 @@ struct Settings_000A0F10 {
     float maxBackSpeed;
 };
 
+struct Object_0007F570 {
+    int func_0007F570();
+};
+
+struct Object_0007FAF0 {
+    void func_0007FAF0();
+};
+
 // The player (object 0x2c).
 struct Object_000A1C50 {
     char unknown_000[0x118];
@@ -128,14 +136,12 @@ struct Object_000A1C50 {
     char unknown_116c[4];
     int value_1170;
 
-    int func_0007F570();
     float func_0007F820();
     int func_0007F850();
     int func_0007F880();
     void func_0007F8B0(int turn, float share);
     int func_0007F9E0();
     int func_0007FAA0();
-    void func_0007FAF0();
     int func_0007FB10();
     int func_0007FB80();
     unsigned int func_0007FCC0();
@@ -178,7 +184,7 @@ void Object_000A1C50::func_000A0F10()
     }
     Entry_0006DB80 *target = data_00251F78.func_0006DB80(key_e64);
     if (value_e60 > 0 && target) {
-        if (func_0007F9E0() && !value_128 && !func_0007F570()) {
+        if (func_0007F9E0() && !value_128 && !((Object_0007F570 *)this)->func_0007F570()) {
             func_000A0E20();
             value_e60 = 0;
             idle_a80 = 0;
@@ -252,7 +258,7 @@ void Object_000A1C50::func_000A0F10()
         } else {
             rate = (1.0f - (speed < 0.0f ? -speed : speed) / row->limit) * row->scale + row->base;
         }
-        if (func_0007F570() ? value_e70 && !value_118 && value_e6c != 0x11
+        if (((Object_0007F570 *)this)->func_0007F570() ? value_e70 && !value_118 && value_e6c != 0x11
                             : !value_e60 && (func_0007F880() & 0x80000)) {
             value_120 = 0;
             value_124 = 0;
@@ -284,7 +290,7 @@ void Object_000A1C50::func_000A0F10()
             if (!value_118) {
                 kind_11c = 0x83;
             }
-            func_0007FAF0();
+            ((Object_0007FAF0 *)this)->func_0007FAF0();
             func_000A0DA0();
             if (func_0007FB10() || func_0007FAA0() || value_a5c) {
                 value_e74 = 0;
@@ -396,7 +402,7 @@ void Object_000A1C50::func_000A0F10()
             kind_11c = 0x83;
         }
         func_000A0DA0();
-        func_0007FAF0();
+        ((Object_0007FAF0 *)this)->func_0007FAF0();
         if (value_464) {
             int wanted = func_0008A1D0(value_cc0);
             int turn = func_0004A7F0(wanted, value_cc0);
