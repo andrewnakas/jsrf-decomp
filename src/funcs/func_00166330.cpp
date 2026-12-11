@@ -25,6 +25,9 @@ struct Description {
 struct Values;
 struct Info;
 
+// The device slot 8 reads (its slot 22 gives a value and range for each entry).
+struct Source;
+
 // The number of live objects of the library's input classes.
 extern long data_0026517C;
 
@@ -39,7 +42,7 @@ struct Object_001E202C {
     virtual long __stdcall func_00165F70(Values *values);
     virtual long __stdcall func_00165FD0(Info *info);
     virtual long __stdcall func_00166020(Description *description);
-    virtual long __stdcall func_00166060(void *argument);
+    virtual long __stdcall func_00166060(Source *source);
     virtual long __stdcall func_001663E0(void *argument);
     virtual long __stdcall func_00166240(int value);
     virtual long __stdcall func_00166270(int *value);
