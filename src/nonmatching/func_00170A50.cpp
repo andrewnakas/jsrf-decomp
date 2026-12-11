@@ -1,4 +1,4 @@
-/* fuzzy: 72.1 */
+/* fuzzy: 74.1 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 
 struct SoundBuffer;
@@ -111,54 +111,54 @@ struct Object_001E3C08 {
 // record of the current half done and clears the lock and flag 4. 0x800401F0 without a buffer.
 long __stdcall Object_001E3C08::func_00170A50()
 {
-    long result = 0;
+    long result;
     if (buffer) {
-        if (caps & 4) {
-            result = source->slot15(0);
+        if (!(caps & 4))
+            return 0;
+        result = source->slot15(0);
+        if (result >= 0) {
+            if (bytesRead < pendingSize) {
+                unsigned long flags = 0x22;
+                if (slot23(0) == 1) {
+                    if (caps & 2) {
+                        flags = 0x26;
+                    } else {
+                        unsigned long status;
+                        func_0019F1D8(buffer, &status);
+                        if ((caps & 1) && !(status & 1))
+                            caps |= 0x10;
+                        flags = 2;
+                    }
+                    flags |= 0x10;
+                }
+                pendingSize -= bytesRead;
+                unsigned long offset = lockSize - pendingSize;
+                unsigned char *pointer = lockPtr + offset;
+                if (offset % format->blockAlign) {
+                    Information information;
+                    memset(&information, 0, sizeof(information));
+                    information.size = sizeof(information);
+                    information.flags = 0x20;
+                    source->slot11(&information);
+                    while (offset < lockSize && offset % format->blockAlign) {
+                        *pointer = information.fill;
+                        offset++;
+                        pointer++;
+                        pendingSize--;
+                    }
+                }
+                if (pendingSize) {
+                    result = source->slot4(pointer, pendingSize, &bytesRead, flags);
+                    if (result == 0x8000000A)
+                        return 0;
+                }
+            }
+            result = func_0019E4F2(buffer, lockPtr, lockSize, 0, 0);
             if (result >= 0) {
-                if (bytesRead < pendingSize) {
-                    unsigned long flags = 0x22;
-                    if (slot23(0) == 1) {
-                        if (caps & 2) {
-                            flags = 0x26;
-                        } else {
-                            unsigned long status;
-                            func_0019F1D8(buffer, &status);
-                            if ((caps & 1) && !(status & 1))
-                                caps |= 0x10;
-                            flags = 2;
-                        }
-                        flags |= 0x10;
-                    }
-                    pendingSize -= bytesRead;
-                    unsigned long offset = lockSize - pendingSize;
-                    unsigned char *pointer = lockPtr + offset;
-                    if (offset % format->blockAlign) {
-                        Information information;
-                        memset(&information, 0, sizeof(information));
-                        information.size = sizeof(information);
-                        information.flags = 0x20;
-                        source->slot11(&information);
-                        while (offset < lockSize && offset % format->blockAlign) {
-                            *pointer = information.fill;
-                            offset++;
-                            pointer++;
-                            pendingSize--;
-                        }
-                    }
-                    if (pendingSize) {
-                        result = source->slot4(pointer, pendingSize, &bytesRead, flags);
-                        if (result == 0x8000000A)
-                            return 0;
-                    }
-                }
-                result = func_0019E4F2(buffer, lockPtr, lockSize, 0, 0);
-                if (result >= 0) {
-                    lockPtr = 0;
-                    lockSize = 0;
-                    records[currentSlot].done = 1;
-                    caps &= ~4;
-                }
+                lockPtr = 0;
+                lockSize = 0;
+                records[currentSlot].done = 1;
+                caps &= ~4;
             }
         }
     } else {
