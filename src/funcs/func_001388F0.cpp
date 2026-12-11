@@ -1,4 +1,3 @@
-/* fuzzy: 78.3 */
 struct Device_00251D6C {
     virtual void __stdcall slot0();
     virtual void __stdcall slot1();
@@ -153,10 +152,11 @@ void Object_001379E0::func_001388F0(float depth)
     numbers[3] = 0xffffffff;
     numbers[4] = 0xffffffff;
     numbers[5] = 0xffffffff;
-    numbers[0] = first;
     if (value_50 == 0) {
+        numbers[0] = first;
         numbers[1] = second;
     } else {
+        numbers[0] = first;
         numbers[1] = 4;
         numbers[2] = first;
         numbers[3] = second;
