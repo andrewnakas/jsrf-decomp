@@ -1,4 +1,3 @@
-/* fuzzy: 88.7 */
 // The texture the graffiti is drawn into (at +0xb60): slot 4 locks it, slot 5 unlocks it.
 struct Texture_0012EEF0 {
     virtual long __stdcall slot0();
@@ -24,8 +23,8 @@ struct Object_00120420 {
     Piece_0012EEF0 records[5][15];
 
     void func_0012CB40(int kind, int value);
-    int func_0012D120(int kind, int drive, const unsigned short *title);
-    int func_0012EEF0(int drive, const unsigned short *title);
+    int func_0012D120(char drive, int kind, int value);
+    int func_0012EEF0(int kind, int value);
 };
 
 // The size of a layout's picture (12 bytes): columns, rows and the row length in the loaded block.
@@ -44,23 +43,24 @@ extern Layout_0012EDC0 data_0022855C[];
 extern Corner_00120F40 data_00225B74[];
 extern unsigned int data_002284B8[];
 extern unsigned char data_0025B0D8[];
-extern void *data_0025B110;
-extern void *data_0025B114;
+// File-static in retail: only the functions 0x12CC40-0x12EEF0 (one source file) refer to data_0025B108..data_0025B114.
+static void *data_0025B110;
+static void *data_0025B114;
 extern void *data_00258F74;
 extern void *data_00258F78;
 extern void *data_00258F7C;
 extern void *data_00258F80;
 extern void *data_00258F84;
 
-// Loads the graffiti save `title` on `drive` (func_0012CB40, then func_0012D120 with kind 0x55): when that fails,
+// Loads save `value` of page `kind` from drive U: (func_0012CB40, then func_0012D120): when that fails,
 // marks every piece of the five records at +0x3278 empty and gives 0. When the save is for this layout (first
 // header byte), copies its picture (data_0025B114, the layout's size from data_0022855C) into the texture at +0xb60
 // at the layout's corner (1024 pixels a row) and its data_002284B8[layout] words (data_0025B110) into the layout's
 // buffer (data_00258F74..data_00258F84) and gives 1; else 0.
-int Object_00120420::func_0012EEF0(int drive, const unsigned short *title)
+int Object_00120420::func_0012EEF0(int kind, int value)
 {
-    func_0012CB40(drive, (int)title);
-    if (!func_0012D120(0x55, drive, title)) {
+    func_0012CB40(kind, value);
+    if (!func_0012D120('U', kind, value)) {
         for (int i = 0; i < 15; i++) {
             records[0][i].id = -1;
             records[1][i].id = -1;
@@ -84,36 +84,30 @@ int Object_00120420::func_0012EEF0(int drive, const unsigned short *title)
         }
     }
     texture->slot5();
-    unsigned short *words;
     switch (layout) {
     case 0:
-        words = (unsigned short *)data_0025B110;
         for (unsigned int i = 0; i < data_002284B8[layout]; i++) {
-            ((unsigned short *)data_00258F74)[i] = words[i];
+            ((unsigned short *)data_00258F74)[i] = ((unsigned short *)data_0025B110)[i];
         }
         break;
     case 1:
-        words = (unsigned short *)data_0025B110;
         for (unsigned int i = 0; i < data_002284B8[layout]; i++) {
-            ((unsigned short *)data_00258F78)[i] = words[i];
+            ((unsigned short *)data_00258F78)[i] = ((unsigned short *)data_0025B110)[i];
         }
         break;
     case 2:
-        words = (unsigned short *)data_0025B110;
         for (unsigned int i = 0; i < data_002284B8[layout]; i++) {
-            ((unsigned short *)data_00258F7C)[i] = words[i];
+            ((unsigned short *)data_00258F7C)[i] = ((unsigned short *)data_0025B110)[i];
         }
         break;
     case 3:
-        words = (unsigned short *)data_0025B110;
         for (unsigned int i = 0; i < data_002284B8[layout]; i++) {
-            ((unsigned short *)data_00258F80)[i] = words[i];
+            ((unsigned short *)data_00258F80)[i] = ((unsigned short *)data_0025B110)[i];
         }
         break;
     case 4:
-        words = (unsigned short *)data_0025B110;
         for (unsigned int i = 0; i < data_002284B8[layout]; i++) {
-            ((unsigned short *)data_00258F84)[i] = words[i];
+            ((unsigned short *)data_00258F84)[i] = ((unsigned short *)data_0025B110)[i];
         }
         break;
     }

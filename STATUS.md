@@ -34,7 +34,7 @@
   as COMDATs) are placed and proven inside the unit that carries them. `config/covered.csv` lists them so the
   progress report counts them; the match gate refuses the file if it lists one no proven unit carries. A
   maintainer refreshes it with `xbx covers --write`.
-- 412 functions (33 of them `game`) have a non-empty `conv`: link-time code generation gave them a custom
+- 400 functions (23 of them `game`) have a non-empty `conv`: link-time code generation gave them a custom
   calling convention. Lanes skip them for now (AGENTS.md).
 
 ## What is in `.text`
@@ -113,3 +113,4 @@ that comes from aligned locals under the pinned flags and needs no per-file flag
 | 2026-11-19 | Library code inside `.text` identified from the executable and tagged: the headline went from 8,101 functions to 7,234. Three function-table rows corrected. Runtime names the compiler emits added to `config/symbols.csv`. |
 | 2026-12-08 | Hand-written assembly moved out of the headline (owner ruling): 120 functions, 88 from `engine` and 32 from the game's `MMATRIX` section. 118 use SSE or MMX instructions, which the pinned flags never emit; `0x1BA9B0` and `0x1BAC50` have code after `ret` and pass arguments in registers. They are owner `asm`, listed by range in `xbx.toml`. |
 | 2026-12-10 | 25 more `engine` functions (555 bytes) moved to owner `asm` under the same ruling: x87 `fpatan`, `fcmov`, `fyl2x`/`f2xm1`/`fscale`, `cmov`, SSE `cvtss2si`, float-to-int by `fistp` into a fixed `.data` slot, `push ebx, esi, edi, ebp`, code after `ret`, and seven 11-byte `jmp; lea esp, [esp+0]; jmp` padding rows. Listed one per function in `xbx.toml`. |
+| 2026-12-11 | Owner rulings: a unit may define file-static data and may carry a same-file callee's body (a rider) that compiles to the callee's matched bytes (AGENTS.md, MATCHING_GUIDE "Rulings"). Tools pinned at `075f7ba`, which verifies both; the probe no longer reads `lea ebx, [ebx+0]` padding as an argument, so 12 rows (10 `game`) lose a false `ebx` conv. |

@@ -664,7 +664,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0003ae20,120,game,func,.text,,,
 0003aea0,43,game,func,.text,,,
 0003aed0,1262,game,func,.text,,,00077400
-0003b3c0,81,game,func,.text,ebx,,
+0003b3c0,81,game,func,.text,,,
 0003b420,382,game,func,.text,,,0003aed0
 0003b5a0,153,game,func,.text,,,0003aed0
 0003b640,49,game,func,.text,,,0003aed0
@@ -1289,7 +1289,7 @@ addr,size,owner,kind,section,conv,parent,calls
 000657e0,26,game,func,.text,,,0014b910
 00065800,268,game,func,.text,,,0014b800 0014bcb0 0014c100 0014c800
 00065910,47,game,func,.text,,,0004a900
-00065940,127,game,func,.text,ebx,,0005f590
+00065940,127,game,func,.text,,,0005f590
 000659c0,699,game,func,.text,,,0004a7a0 0005f590 0014c820
 00065c80,33,game,func,.text,,,
 00065cb0,416,game,func,.text,,,0004a8f0 0014be70
@@ -1378,7 +1378,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0006a3c0,847,game,func,.text,,,00048100 0004a8f0 0006e1c0 0006e970
 0006a710,13,game,func,.text,,,
 0006a720,4,game,func,.text,,,
-0006a730,57,game,func,.text,ebx,,0006e0b0 0006e0d0
+0006a730,57,game,func,.text,,,0006e0b0 0006e0d0
 0006a770,74,game,func,.text,,,0005e030
 0006a7c0,266,game,func,.text,,,001ba9c0 001baa50 001badb0
 0006a8d0,144,game,func,.text,,,
@@ -2492,7 +2492,7 @@ addr,size,owner,kind,section,conv,parent,calls
 000bac20,11,game,func,.text,,,00011000
 000bac30,39,game,func,.text,,,000b9e70
 000bac60,236,game,func,.text,,,000128e0 0004a8f0 000b4330
-000bad50,45,game,func,.text,ebx,,
+000bad50,45,game,func,.text,,,
 000bad80,40,game,func,.text,,,000128c0 000b40f0
 000badb0,70,game,func,.text,,,000128c0 000b4150
 000bae00,11,game,func,.text,,,00011000
@@ -3520,10 +3520,10 @@ addr,size,owner,kind,section,conv,parent,calls
 000eb750,224,game,func,.text,,,000c1160 000c1810
 000eb830,58,game,func,.text,,,
 000eb870,170,game,func,.text,,,0001d810
-000eb920,43,game,func,.text,ebx,,0001b400
+000eb920,43,game,func,.text,,,0001b400
 000eb950,329,game,func,.text,,,000179b0 00017df0 000480c0 001ba9c0 001baa50 001bab20 001bac00
 000ebaa0,166,game,func,.text,,,0003ee90
-000ebb50,43,game,func,.text,ebx,,0003f280
+000ebb50,43,game,func,.text,,,0003f280
 000ebb80,99,game,func,.text,,,000480c0 000c1ea0 001ba9c0 001baa50
 000ebbf0,103,game,func,.text,,,000c1d40
 000ebc60,133,game,func,.text,,,
@@ -3767,7 +3767,7 @@ addr,size,owner,kind,section,conv,parent,calls
 000f8130,128,game,func,.text,,,0003d5d0
 000f81b0,417,game,func,.text,,,
 000f8360,822,game,func,.text,,,000127c0 000f81b0 000f8360
-000f86a0,86,game,func,.text,ebx,,000f8360
+000f86a0,86,game,func,.text,,,000f8360
 000f8700,204,game,func,.text,,,000127e0 000f81b0
 000f87d0,178,game,func,.text,,,00043700 000fe650
 000f8890,152,game,func,.text,,,00039fd0 00043700 001087d0 0017c6eb
@@ -4476,7 +4476,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0012f2f0,468,game,func,.text,,,000128c0 00070960
 0012f4d0,296,game,func,.text,,,0003d610
 0012f600,3244,game,func,.text,,,000128c0 0003d610 00043700 000466d0 00046740 00046920 00046940 00046a30 00047f40 0005dc90 0012de40 0012f4d0 00134490 0017c3e8 001ba9c0 001baa50 001baf70 001bb630 001bb650 001bb670
-001302b0,64,game,func,.text,ebx,,
+001302b0,64,game,func,.text,,,
 001302f0,248,game,func,.text,,,00070960 001302b0
 001303f0,911,game,func,.text,,,0006e130 0006e360 0006e4e0
 00130780,62,game,func,.text,,,
@@ -4575,14 +4575,14 @@ addr,size,owner,kind,section,conv,parent,calls
 00138070,68,game,func,.text,,,
 001380c0,54,game,func,.text,,,
 00138100,387,game,func,.text,,,
-00138290,684,game,func,.text,ebx,,
+00138290,684,game,func,.text,,,
 00138540,221,game,func,.text,,,001ba9c0 001baa50 001bb2b0 001bb630 001bb650 001bb670
 00138620,374,game,func,.text,,,0003d610 00043700
 001387a0,327,game,func,.text,,,
 001388f0,511,game,func,.text,,,00025700 0006e130
 00138af0,393,game,func,.text,,,00025700 0006e130
 00138c80,312,game,func,.text,,,
-00138dc0,316,game,func,.text,ebx,,
+00138dc0,316,game,func,.text,,,
 00138f00,591,game,func,.text,,,00025700 00043700 0006e130 0017cb21
 00139150,257,game,func,.text,,,
 00139260,459,game,func,.text,,,00025700 0003d610 00043700 0006e130
@@ -4961,7 +4961,7 @@ addr,size,owner,kind,section,conv,parent,calls
 001431f0,70,lib:adx,func,.text,,,
 00143240,50,lib:adx,func,.text,,,0017ce68
 00143280,55,lib:adx,func,.text,,,00145560 00145571 0017c3e8
-001432c0,33,lib:adx,func,.text,ebx,,
+001432c0,33,lib:adx,func,.text,,,
 001432f0,33,lib:adx,func,.text,,,
 00143320,86,lib:adx,func,.text,,,
 00143380,21,lib:adx,func,.text,,,
@@ -4976,7 +4976,7 @@ addr,size,owner,kind,section,conv,parent,calls
 001434d0,19,lib:adx,func,.text,,,
 001434f0,18,lib:adx,func,.text,,,
 00143510,34,lib:adx,func,.text,,,00145585
-00143540,148,lib:adx,func,.text,ebx,,001480e1 00148223
+00143540,148,lib:adx,func,.text,,,001480e1 00148223
 001435e0,30,lib:adx,func,.text,,,00143540
 00143600,21,lib:adx,func,.text,,,00143540
 00143620,25,lib:adx,func,.text,,,00143540

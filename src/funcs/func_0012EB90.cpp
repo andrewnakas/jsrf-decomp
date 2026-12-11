@@ -1,4 +1,3 @@
-/* fuzzy: 96.9 */
 struct Texture_0012EDC0 {
     virtual long __stdcall slot0();
     virtual long __stdcall slot1();
@@ -50,7 +49,8 @@ struct Object_00120420 {
     int func_0012EB90(int kind, int value);
 };
 
-extern void *data_0025B114;
+// File-static in retail: only the functions 0x12CC40-0x12EEF0 (one source file) refer to data_0025B108..data_0025B114.
+static void *data_0025B114;
 extern unsigned int data_002284B8[];
 
 // Loads a saved graffiti entry via func_0012CB40 and func_0012D6C0('U', kind, value): copies the
@@ -65,9 +65,8 @@ int Object_00120420::func_0012EB90(int kind, int value)
     void *bits;
     texture->slot4(&bits, 0, 0);
     unsigned int *pixels = (unsigned int *)bits;
-    unsigned int *src = (unsigned int *)data_0025B114;
     for (unsigned int i = 0; i < data_002284B8[layout]; i++)
-        pixels[i] = src[i];
+        pixels[i] = ((unsigned int *)data_0025B114)[i];
     texture->slot5();
 
     int slot = slots[value];

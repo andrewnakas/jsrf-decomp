@@ -1,4 +1,3 @@
-/* fuzzy: 91.8 */
 struct Device_00251D6C {
     virtual void __stdcall slot0();
     virtual void __stdcall slot1();
@@ -197,9 +196,10 @@ extern int data_001FA1D0;
 extern int data_00251D44;
 extern int data_00251D48;
 extern int data_00251D54;
-extern unsigned int data_00227550;
 extern int data_00258F88;
-extern float data_00258F8C;
+// File-static in retail (only this function refers to these two): the highlight level and the motion frame.
+static unsigned int data_00227550 = 0xff;
+static float data_00258F8C;
 extern Offset_00125DF0 data_00227528[];
 extern Offset_00125DF0 data_00227558[];
 extern Offset_00125DF0 data_00227638[];
