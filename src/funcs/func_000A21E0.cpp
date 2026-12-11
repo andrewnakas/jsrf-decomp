@@ -13,11 +13,12 @@ struct Object_000A1C50 {
     char unknown_c78[0x2c];
     Vector3 position;
 
-    void func_000A21E0();
+    int func_000A21E0();
 };
 
-// Asks func_00119540 for entry 4 of the object's group at 0xc70, at the object's position.
-void Object_000A1C50::func_000A21E0()
+// Calls func_00119540 for entry 4 of the object's group at 0xc70, at the object's position, and returns its result
+// (the handle 0x80BD0 keeps at +0xc8c).
+int Object_000A1C50::func_000A21E0()
 {
-    func_00119540(group_c70, 4, &position);
+    return func_00119540(group_c70, 4, &position);
 }
