@@ -1,3 +1,4 @@
+struct Frame_000479D0;
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
@@ -28,7 +29,7 @@ void __stdcall func_0006E970(Header_0006E970 *header, Entry_0006E970 *entry);
 struct Object_00047470 {
     Object_00047470();
     virtual ~Object_00047470();
-    virtual void func_00048190(void *first, void *second, Entry_0006E970 *entry);
+    virtual void func_00048190(void *first, void *second, Frame_000479D0 *frame);
 
     char unknown_04[0xc];
     int mode;
@@ -108,9 +109,9 @@ void Object_0006A720::func_0006B390(unsigned int index, void *data)
                     slots[slot].model->flags |= 0x20;
                 }
                 if (mode == 0) {
-                    slots[slot].model->func_00048190(data_00251D6C, data_00251D74, entry);
+                    slots[slot].model->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)entry);
                 } else {
-                    slots[slot].model->func_00048190(data_00251D6C, data_00251D74, entry);
+                    slots[slot].model->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)entry);
                 }
                 slots[slot].model->idBlock = slots[slot].idBlock;
                 if (kind == 2 || kind == 4) {

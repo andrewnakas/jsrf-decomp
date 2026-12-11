@@ -1,3 +1,4 @@
+struct Frame_000479D0;
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
@@ -20,7 +21,7 @@ extern Object_0006E130 data_00252790;
 struct Object_00047470 {
     Object_00047470();
     virtual ~Object_00047470();
-    virtual void func_00048190(Device_00251D6C *device, Interface_00251D74 *direct3d, Entry_0006E970 *entry);
+    virtual void func_00048190(void *first, void *second, Frame_000479D0 *frame);
 
     char unknown_04[0xc];
     int mode;
@@ -86,7 +87,7 @@ void Object_0006A720::func_0006A3C0(void *data)
                             models[pair][j]->flags &= ~2;
                             models[pair][j]->flags &= ~8;
                             models[pair][j]->flags |= 8;
-                            models[pair][j]->func_00048190(data_00251D6C, data_00251D74, entry);
+                            models[pair][j]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)entry);
                             models[pair][j]->idBlock = blocks[pair][j];
                             models[pair][j]->mode = 0;
                         }

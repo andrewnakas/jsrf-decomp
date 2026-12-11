@@ -202,7 +202,7 @@ struct Object_00047470 {
     virtual void slot2();
     virtual void slot3();
     virtual void slot4();
-    virtual void func_00047690(void *data, int argument);
+    virtual void func_00047690(int first, int second);
     virtual void slot6(Object_00047470 *model);
 
     char unknown_04[8];
@@ -410,7 +410,7 @@ void Object_000A1C50::func_00081860(int pass)
             models_f20[model_f88]->colour[2] = colour_e10[2];
             models_f20[model_f88]->colour[3] = colour_e10[3];
             models_f20[model_f88]->value_5c = value_f84;
-            models_f20[model_f88]->func_00047690(motion_e7c, 0);
+            models_f20[model_f88]->func_00047690((int)motion_e7c, 0);
             models_f20[model_f88]->fade = 1.0f;
             func_0007EA80(models_f20[model_f88]->frame, 0xffffffff);
 
