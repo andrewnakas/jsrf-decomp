@@ -1,4 +1,3 @@
-/* fuzzy: 81.7 */
 struct Signal {
     virtual void slot0();
     virtual void slot1();
@@ -16,18 +15,24 @@ struct Worker {
     char unknown_20[0x1c];
     Signal *signal;
     long __stdcall func_0017B250(unsigned long *index);
+
+    // The next signalled index, or 0 when the wait fails.
+    unsigned long next()
+    {
+        unsigned long index;
+        if (func_0017B250(&index) < 0)
+            return 0;
+        return index;
+    }
 };
 
 // Thread entry: dispatches signalled client indices until the callback or wait asks it to stop.
-unsigned long __stdcall func_0017B390(Worker *worker)
+unsigned long __stdcall func_0017B390(void *parameter)
 {
+    Worker *worker = (Worker *)parameter;
     unsigned long value = 1;
     while (value) {
-        unsigned long index;
-        long result = worker->func_0017B250(&index);
-        if (result < 0)
-            break;
-        value = index;
+        value = worker->next();
         if (value == 0)
             break;
         if (value == 1)
