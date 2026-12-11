@@ -16,7 +16,7 @@ struct Motion_000E1240 {
     short frames;
 };
 
-void func_0005E110(Motion_000E1240 *motion, float time, int flags, Pose_000E1240 *out);
+int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_000E1240 *out);
 unsigned int func_0014C690(float value);
 
 struct Object_00046670 {

@@ -21,7 +21,7 @@ struct Pose_000E1240 {
     Vector3 unknown_18;
 };
 
-void func_0005E110(Motion_000E1240 *motion, float time, int flags, Pose_000E1240 *out);
+int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_000E1240 *out);
 
 struct Mesh_00017F60;
 
