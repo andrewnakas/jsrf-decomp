@@ -75,7 +75,7 @@ struct Object_00067980 {
     void func_000673D0(int kind, int enable);
     void func_00067730(int mode);
     void func_00067860(int mode);
-    void func_00067A40(int mode);
+    int func_00067A40(int mode);
     void func_00068250();
 
     char unknown_000[0x98];

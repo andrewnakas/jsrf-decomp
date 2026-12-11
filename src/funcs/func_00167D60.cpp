@@ -33,6 +33,7 @@ struct Format {
 };
 
 struct Buffer;
+struct PropertyHeader;
 
 // The input device library's close (0x1C3C16).
 int __stdcall func_001C3C16(void *device);
@@ -49,7 +50,7 @@ struct Object_001E3828 {
     virtual long __stdcall func_001675F0(Caps *caps);
     virtual long __stdcall func_00167110(void *argument1, void *argument2, void *argument3);
     virtual long __stdcall func_001676B0(void *argument1, void *argument2);
-    virtual long __stdcall func_001678F0(void *argument1, void *argument2);
+    virtual long __stdcall func_001678F0(const Guid &property, const PropertyHeader *header);
     virtual long __stdcall func_00167C90();
     virtual long __stdcall func_00167C90_1();
     virtual long __stdcall func_001675A0(unsigned long size, void *data);
