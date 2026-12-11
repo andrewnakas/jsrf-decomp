@@ -1,4 +1,4 @@
-/* fuzzy: 23.8 */
+/* fuzzy: 31.8 */
 struct Vector3 {
     float x;
     float y;
@@ -114,23 +114,22 @@ void Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wa
                 func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
                 for (j = 0; j < count; j++) {
                     if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
-                        Wall_00082FB0 *wall = &walls[j];
-                        for (int k = 0; k < 3; k++) {
-                            unsigned int n = wall->count;
+                                                for (int k = 0; k < 3; k++) {
+                            unsigned int n = walls[j].count;
                             unsigned int m;
-                            for (m = 0; m < wall->count; m++) {
-                                if (wall->points[m].x == face->corners[k].x && wall->points[m].y == face->corners[k].y &&
-                                    wall->points[m].z == face->corners[k].z) {
+                            for (m = 0; m < walls[j].count; m++) {
+                                if (walls[j].points[m].x == face->corners[k].x && walls[j].points[m].y == face->corners[k].y &&
+                                    walls[j].points[m].z == face->corners[k].z) {
                                     break;
                                 }
                             }
                             if (m >= n && n < 20) {
-                                wall->points[n] = face->corners[k];
-                                wall->count++;
+                                walls[j].points[n] = face->corners[k];
+                                walls[j].count++;
                             }
                         }
-                        if (wall->depth < face->distance) {
-                            wall->depth = face->distance;
+                        if (walls[j].depth < face->distance) {
+                            walls[j].depth = face->distance;
                         }
                         break;
                     }
@@ -157,24 +156,23 @@ void Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wa
                     func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
                     for (j = 0; j < count; j++) {
                         if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
-                            Wall_00082FB0 *wall = &walls[j];
-                            for (int k = 0; k < 3; k++) {
-                                unsigned int n = wall->count;
+                                                        for (int k = 0; k < 3; k++) {
+                                unsigned int n = walls[j].count;
                                 unsigned int m;
-                                for (m = 0; m < wall->count; m++) {
-                                    if (wall->points[m].x == face->corners[k].x &&
-                                        wall->points[m].y == face->corners[k].y &&
-                                        wall->points[m].z == face->corners[k].z) {
+                                for (m = 0; m < walls[j].count; m++) {
+                                    if (walls[j].points[m].x == face->corners[k].x &&
+                                        walls[j].points[m].y == face->corners[k].y &&
+                                        walls[j].points[m].z == face->corners[k].z) {
                                         break;
                                     }
                                 }
                                 if (m >= n && n < 20) {
-                                    wall->points[n] = face->corners[k];
-                                    wall->count++;
+                                    walls[j].points[n] = face->corners[k];
+                                    walls[j].count++;
                                 }
                             }
-                            if (wall->depth < face->distance) {
-                                wall->depth = face->distance;
+                            if (walls[j].depth < face->distance) {
+                                walls[j].depth = face->distance;
                             }
                             break;
                         }
