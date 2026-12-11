@@ -648,3 +648,25 @@ cannot. What decides it is where the function returns (lane 1, round 104; small 
 
 Not explained yet: in `func_00174CB0`, retail pushes `edi` at the entry although only the third else-if arm uses
 it. Ours moves the push into that arm with every shape tried (flat returns, else-if returns, a single result).
+
+#### Return epilogues and merged tails
+
+How many `ret` blocks retail has, and what they load into `eax`, also comes from the shape of the returns
+(lane 1, round 106, #620):
+
+1. **One result variable, one `return`.** When every exit assigns the result variable and the function ends in
+   its only `return result;`, VC7 threads the later tests (`if (result < 0)`) for the paths that assigned a
+   constant and duplicates the epilogue for each of them, with its own `xor eax, eax` or `mov eax, K`
+   (`func_001772C0`, `func_0017A3E0`). If any other `return` is left in the function, the constant stays in the
+   result's register instead: `xor esi, esi; jmp epilogue` and a single shared `mov eax, esi`. So retail's
+   separate `mov eax, K; pop ...; ret` blocks do not mean the source had `return K;`.
+2. **Loops.** Leave the loop with `break` and test after it (`if (poll < 0) result = poll;`), not
+   `result = poll; break;` inside it. In `func_00161A90` the assignment inside the loop moved `edi`'s push past
+   the guard; the test after the loop kept `edi` at the entry and only `ebx` late, as retail does (the matched
+   `func_00164530` has the same pattern).
+3. **Identical tails merge only if their stores are in the same order.** VC7 cross-jumps two tails into one block
+   when they are the same instruction for instruction; the same stores written in a different order stay
+   separate. In `func_00166060`, an else-if chain that only assigns the variable, followed once by the common
+   stores and the `return`, gave retail's single tail. The reverse also happens: in `func_00021830` an early
+   flat `return 1;` is cross-jumped into a later identical `return 1` block that sits after a late push, so the
+   early exit loses its own epilogue and the push moves back to the entry (still open).
