@@ -1,4 +1,4 @@
-/* fuzzy: 49.6 */
+/* fuzzy: 77.0 */
 struct Vector3 {
     float x;
     float y;
@@ -107,14 +107,15 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
     Triangle_0006F8C0 plane;
     unsigned int i;
     unsigned int j;
+    unsigned int f;
     if (data_0022FCE8.func_0001BE50(&model_1e0, from, to, radius, &hits, mask, argument, -1)) {
         Face_000C9860 *face = hits.faces;
-        for (i = 0; i < hits.faceCount; i++, face++) {
+        for (f = 0; f < hits.faceCount; f++, face++) {
             if (face->distance > 0.0f) {
                 func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
                 for (j = 0; j < count; j++) {
                     if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
-                                                for (int k = 0; k < 3; k++) {
+                        for (unsigned int k = 0; k < 3; k++) {
                             unsigned int n = walls[j].count;
                             unsigned int m;
                             for (m = 0; m < walls[j].count; m++) {
@@ -150,29 +151,31 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
             }
         }
         if (!((Object_0007F590 *)this)->func_0007F590()) {
-            for (i = 0; i < hits.edgeCount; i++) {
-                Face_000C9860 *face = &hits.edges[i].face;
-                if (face->distance > 0.0f) {
-                    func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
+            Edge_000C9860 *edges = hits.edges;
+            for (f = 0; f < hits.edgeCount; f++) {
+                if (edges[f].face.distance > 0.0f) {
+                    func_0014BD80((Plane_0007F030 *)&plane, &edges[f].face.corners[0], &edges[f].face.corners[1],
+                                  &edges[f].face.corners[2]);
                     for (j = 0; j < count; j++) {
-                        if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
-                                                        for (int k = 0; k < 3; k++) {
+                        if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane,
+                                          edges[f].face.corners)) {
+                            for (unsigned int k = 0; k < 3; k++) {
                                 unsigned int n = walls[j].count;
                                 unsigned int m;
                                 for (m = 0; m < walls[j].count; m++) {
-                                    if (walls[j].points[m].x == face->corners[k].x &&
-                                        walls[j].points[m].y == face->corners[k].y &&
-                                        walls[j].points[m].z == face->corners[k].z) {
+                                    if (walls[j].points[m].x == edges[f].face.corners[k].x &&
+                                        walls[j].points[m].y == edges[f].face.corners[k].y &&
+                                        walls[j].points[m].z == edges[f].face.corners[k].z) {
                                         break;
                                     }
                                 }
                                 if (m >= n && n < 20) {
-                                    walls[j].points[n] = face->corners[k];
+                                    walls[j].points[n] = edges[f].face.corners[k];
                                     walls[j].count++;
                                 }
                             }
-                            if (walls[j].depth < face->distance) {
-                                walls[j].depth = face->distance;
+                            if (walls[j].depth < edges[f].face.distance) {
+                                walls[j].depth = edges[f].face.distance;
                             }
                             break;
                         }
@@ -180,12 +183,12 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
                     if (j == count && count < 20) {
                         Wall_00082FB0 *wall = &walls[count];
                         wall->plane = plane;
-                        wall->depth = face->distance;
-                        wall->flags = face->flags;
-                        wall->unknown_11c = face->unknown_28;
-                        wall->points[0] = face->corners[0];
-                        wall->points[1] = face->corners[1];
-                        wall->points[2] = face->corners[2];
+                        wall->depth = edges[f].face.distance;
+                        wall->flags = edges[f].face.flags;
+                        wall->unknown_11c = edges[f].face.unknown_28;
+                        wall->points[0] = edges[f].face.corners[0];
+                        wall->points[1] = edges[f].face.corners[1];
+                        wall->points[2] = edges[f].face.corners[2];
                         wall->count = 3;
                         wall->kind = 1;
                         count++;
@@ -199,16 +202,16 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
             if (func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count)) {
                 if (!func_0007F0A0((Plane_0007F030 *)&walls[j], walls[i].points, walls[i].count)) {
                     count--;
-                    if (j < count) {
-                        memcpy(&walls[j], &walls[j + 1], (count - j) * sizeof(Wall_00082FB0));
+                    for (unsigned int k = j; k < count; k++) {
+                        walls[k] = walls[k + 1];
                     }
                     i--;
                     break;
                 }
             } else if (func_0007F0A0((Plane_0007F030 *)&walls[j], walls[i].points, walls[i].count)) {
                 count--;
-                if (i < count) {
-                    memcpy(&walls[i], &walls[i + 1], (count - i) * sizeof(Wall_00082FB0));
+                for (unsigned int k = i; k < count; k++) {
+                    walls[k] = walls[k + 1];
                 }
                 i--;
                 break;
@@ -220,30 +223,31 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
             if (func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count) &&
                 func_0007F0A0((Plane_0007F030 *)&walls[j], walls[i].points, walls[i].count)) {
                 unsigned int flagged = walls[i].flags & 0x100;
-                unsigned int gone;
                 if (flagged && !(walls[j].flags & 0x100)) {
-                    gone = i;
-                } else if ((walls[j].flags & 0x100) && !flagged) {
-                    gone = j;
+                    count--;
+                    for (unsigned int k = i; k < count; k++) {
+                        walls[k] = walls[k + 1];
+                    }
                 } else {
-                    Vector3 sweep;
-                    func_0014C4C0(&sweep, to, from);
-                    gone = j;
-                    if (func_0014C6B0(&sweep) < 0.005f) {
-                        if (!(walls[i].depth < walls[j].depth)) {
-                            gone = i;
-                        }
-                    } else {
-                        func_0014C410(&sweep, &sweep);
-                        float facing = func_0014C800(&sweep, &walls[i].plane.normal);
-                        if (!(func_0014C800(&sweep, &walls[j].plane.normal) > facing)) {
-                            gone = i;
+                    if (!(walls[j].flags & 0x100) || flagged) {
+                        Vector3 sweep;
+                        func_0014C4C0(&sweep, to, from);
+                        if (func_0014C6B0(&sweep) < 0.005f) {
+                            if (!(walls[i].depth < walls[j].depth)) {
+                                j = i;
+                            }
+                        } else {
+                            func_0014C410(&sweep, &sweep);
+                            float facing = func_0014C800(&sweep, &walls[i].plane.normal);
+                            if (!(func_0014C800(&sweep, &walls[j].plane.normal) > facing)) {
+                                j = i;
+                            }
                         }
                     }
-                }
-                count--;
-                if (gone < count) {
-                    memcpy(&walls[gone], &walls[gone + 1], (count - gone) * sizeof(Wall_00082FB0));
+                    count--;
+                    for (unsigned int k = j; k < count; k++) {
+                        walls[k] = walls[k + 1];
+                    }
                 }
                 i--;
                 break;
