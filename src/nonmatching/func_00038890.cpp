@@ -23,7 +23,7 @@ struct Talk_00038B90 {
 };
 
 // Retail passes `data` in eax (custom convention, see the conv column); here it is an ordinary first parameter.
-void func_00038530(void *data, Talk_00038B90 *talk, int kind);
+void func_00038530(void *data, Talk_00038B90 *talk, unsigned int kind);
 
 // The table at 0x1EEB68: an id, a file name under D:\Media\Event\TalkEvent\ and a value (12 bytes each).
 struct Entry_38860 {
