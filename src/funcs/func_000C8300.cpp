@@ -35,8 +35,10 @@ struct Node {
     void func_00011C20(Node *node);
 };
 
+struct Desc_000E5380;
+
 struct Object_000C60C0 {
-    virtual void func_000C6090();
+    virtual void func_000C6090(Object_000C60C0 *previous, Desc_000E5380 *owner, int index);
     virtual void func_000C60C0();
 };
 

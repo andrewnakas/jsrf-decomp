@@ -2,9 +2,11 @@ struct Node {
     virtual ~Node();
 };
 
+struct Desc_000E5380;
+
 // The second base (table 0x1CE1B8).
 struct Object_000C60C0 {
-    virtual void func_000C6090();
+    virtual void func_000C6090(Object_000C60C0 *previous, Desc_000E5380 *owner, int index);
 };
 
 struct Object_000E7770 : Node, Object_000C60C0 {
