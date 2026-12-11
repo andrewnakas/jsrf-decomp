@@ -1,4 +1,4 @@
-/* fuzzy: 49.8 */
+/* fuzzy: 56.9 */
 // The engine's random number.
 unsigned int func_0014C2B0();
 
@@ -76,7 +76,9 @@ void Object_00120420::func_00130BA0()
             }
             drops[i].x += 12.0f;
             drops[i].y += 12.0f;
-            unsigned int pick = data_0022C5B8[brush] & (frame + func_0014C2B0());
+            unsigned int pick = func_0014C2B0();
+            pick += frame;
+            pick &= data_0022C5B8[brush];
             drops[i].x += (pick & 1) ? data_0022C578[pick] : data_0022C538[pick];
             drops[i].y += pick & 3;
             drops[i].life = 60;
