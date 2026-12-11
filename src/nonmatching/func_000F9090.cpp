@@ -1,4 +1,4 @@
-/* fuzzy: 40.6 */
+/* fuzzy: 41.6 */
 struct Node {
     virtual ~Node();
     virtual void func_00011C90();
@@ -143,12 +143,6 @@ void Object_000F96A0::func_000F9090()
             step = 0;
             break;
         }
-        case 8:
-            this->lines[filled].kind = 4;
-            marked = filled;
-            text += 2;
-            remaining -= 2;
-            break;
         case 9:
             column += func_000F87D0(text[2], &this->lines[filled].text[column]);
             text += 3;
@@ -165,6 +159,12 @@ void Object_000F96A0::func_000F9090()
             this->lines[filled].step_108 = text[3] - filled;
             text += 4;
             remaining -= 4;
+            break;
+        case 8:
+            this->lines[filled].kind = 4;
+            marked = filled;
+            text += 2;
+            remaining -= 2;
             break;
         case 12:
             number++;
@@ -193,15 +193,15 @@ void Object_000F96A0::func_000F9090()
             text += 2;
             remaining -= 2;
             break;
-        case 17:
-            this->lines[filled].kind = 3;
-            text += 2;
-            remaining -= 2;
-            break;
         case 22:
             column += func_000F8890(text, &this->lines[filled].text[column]);
             text += 4;
             remaining -= 4;
+            break;
+        case 17:
+            this->lines[filled].kind = 3;
+            text += 2;
+            remaining -= 2;
             break;
         default:
             if (last & 0x80000000) {
