@@ -558,3 +558,32 @@ references after the definition do not. A `for` loop that zeroes an array and `m
 `func_00121980`, emptying case 0, 1, 2, 3 or 11 of its switch, or deleting `scene->alpha += 0.08f`) gives
 `[cell + scene]` for either parity, and small models of the same code never flip; what switches the rule on is
 not known.
+
+### Stack slot sharing
+
+When retail's frame (`sub esp, N`, or the `mov eax, N` before `__chkstk`) is smaller than ours by the size of
+whole locals, look at where the locals are declared. MSVC 7.0 lets two address-taken locals share one stack slot
+only under these rules (lane 1, round 99; small models compiled with `xbx cc`):
+
+1. **Disjoint scopes share, function scope never does.** Locals of if/else arms, sequential `{}` blocks, switch
+   cases, loop bodies (including a `for` init) and the bodies of inlined functions, parameters included, can take
+   the slot of a local whose scope has ended. A local declared at function scope keeps its own slot even when it
+   is dead for most of the function. `func_0008F070`: declaring step/up/low/high/moved/floors in the counting
+   block and side/foot/back/hit/nearest in the turning block takes the `__chkstk` size from 0x2F20 to retail's
+   0x2F08. `func_000214C0`: the value out-parameter that callers ignore is a local of an inline helper around
+   `func_0001F340`, and the sampled track's time then takes its slot (frame equal to retail's, 78.6 -> 87.9).
+   `func_00088F30`: `hits` and `plane` declared in the sweep loop's body instead of at function scope give
+   retail's 0x70 frame (was 0x7C).
+2. **Size.** A later local reuses a freed slot only if it is at least half the slot's size: 4 in 8, 8 in 12,
+   20 in 24, 36 or 24 in 48, 48 in 96 share; 20 in 48, 44 in 96, 4 in 32 do not. The types do not matter
+   (int arrays, structs and `double` in the two arms of an if/else).
+3. **Exception handling turns it off.** In a function with an EH state (a `new` of a class whose constructor is
+   out of line, `try`/`catch`, a local with a destructor), no local declared after the first EH construct shares
+   a slot, not even identical types in the two arms of an if/else. Blocks lexically before the EH construct still
+   share. So in a function with EH a shared slot can only be one variable: `func_001734B0` (new of
+   `Object_001E3D30`, retail shares one slot between two values) is parked for this reason.
+4. **Slot order** follows the static reference count (more references, lower `esp` offset); ties put scalars
+   before aggregates, then order of first use. Declaration order does not decide it.
+
+Reusing a dead variable for a second value also gives a shared slot (`func_0009B4E0` reuses `targetPos`), but
+only do that when it reads as the same variable; moving a local into the block that uses it is the usual fix.
