@@ -82,7 +82,7 @@ struct MemStream : FirstInterface, SecondInterface {
     virtual unsigned long __stdcall func_00174C20();
     virtual unsigned long __stdcall func_00174C40();
     virtual long __stdcall func_00174CB0(void *argument, unsigned long size);
-    virtual long __stdcall func_00175900(void *argument1, void *argument2, void *argument3, void *argument4);
+    virtual long __stdcall func_00175900(void *buffer, unsigned long size, unsigned long *read, unsigned long flags);
     virtual long __stdcall func_00174D70(void *argument1, void *argument2, void *argument3, void *argument4);
     virtual long __stdcall func_00174F60(void *argument1, void *argument2);
     virtual long __stdcall func_00174FE0(__int64 *position);
