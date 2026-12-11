@@ -56,7 +56,7 @@ extern Object_00016200 data_0022FCE8;
 
 float __fastcall func_0014C6F0(const Vector3 *vector);
 void func_001BA8A0();
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);

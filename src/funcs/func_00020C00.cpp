@@ -8,7 +8,7 @@ struct Motion_0005F060 {
 };
 
 void *func_00025700(unsigned int index, int first, int second, int third);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BAAA0(float *vector);

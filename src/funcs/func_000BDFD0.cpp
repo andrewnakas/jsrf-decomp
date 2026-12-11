@@ -123,7 +123,7 @@ extern Object_0006A960 data_0020C6C0;
 
 float func_000B9C70(float time);
 unsigned int func_000B9B50(Model_00101A70 *model, float *time);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BA950(Matrix_001BA950 *matrix);
 void __fastcall func_001BAAA0(float *vector);

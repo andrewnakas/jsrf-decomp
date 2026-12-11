@@ -1,6 +1,6 @@
 /* const: 0x200000 */
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAA50();
 

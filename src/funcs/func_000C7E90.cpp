@@ -25,7 +25,7 @@ struct Object_00047470 {
 };
 struct Object_0006DB80 { void func_0006DEB0(int, int); };
 extern Object_0006DB80 data_00251F78;
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *);
 void __fastcall func_001BB330(int);
 void __fastcall func_001BB2E0(int);

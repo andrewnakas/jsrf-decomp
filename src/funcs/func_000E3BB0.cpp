@@ -136,7 +136,7 @@ extern Object_00157F10 *data_00257CE8;
 // A point in the model's frame.
 extern Vector3 data_00218ACC;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BA950(Matrix_001BA950 *matrix);
 void __fastcall func_001BAA50();

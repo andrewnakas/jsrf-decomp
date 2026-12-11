@@ -22,7 +22,7 @@ struct Path_00050860 {
 };
 
 void func_0005DC90(const View_00050860 *view, Path_00050860 *path, float time, View_00050860 *out);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);

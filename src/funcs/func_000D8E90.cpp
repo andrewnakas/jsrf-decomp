@@ -56,7 +56,7 @@ struct Object_000C5B50 {
 };
 
 void func_000FEC30(int key, const Vector3 *position);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);

@@ -61,7 +61,7 @@ struct Object_000607B0 {
 extern Vector3 data_002165D4;
 
 void func_000FEC30(int key, const Vector3 *position);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB330(int angle);
 void func_001BB2B0(float scale);

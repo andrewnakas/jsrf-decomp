@@ -55,7 +55,7 @@ struct Object_000C1270 {
 extern Object_000C1270 *data_00257CE4;
 
 void func_001BAA00();
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB330(int angle);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);

@@ -133,7 +133,7 @@ struct Object_000BCED0 {
 void *__cdecl operator new(unsigned int size);
 void *func_00025700(unsigned int index, int first, int second, int third);
 int func_000BA290(Node *owner, unsigned int kind, Params_000BAC60 *placements, unsigned int count);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);

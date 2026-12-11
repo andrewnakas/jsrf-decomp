@@ -23,7 +23,7 @@ struct Object_00086960 {
     void func_00086850();
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAA50();
 

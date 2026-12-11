@@ -9,7 +9,7 @@ struct Rotation_000D2B90 {
     int angle;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAC00(Vector3 *out, const Vector3 *in);
 void __fastcall func_001BAC70(Rotation_000D2B90 *rotation);
