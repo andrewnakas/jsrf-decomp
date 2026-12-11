@@ -12,13 +12,23 @@ struct Plane_0007F030 {
     Vector3 normal;
 };
 
-// One step of a sweep (0x124 bytes): a direction at +0x10 and a length at +0x20.
-struct Move_0007F110 {
-    char unknown_00[0x10];
-    Vector3 direction;
-    char unknown_1c[0x4];
-    float length;
+struct Triangle_0006F8C0 {
+    Vector3 point;
+    float distance;
+    Vector3 normal;
+    float unknown_1c;
+};
+
+// One wall a move touches (0x124 bytes): its plane and how deep the move went into it.
+struct Wall_00082FB0 {
+    Triangle_0006F8C0 plane;
+    float depth;
     char unknown_24[0x100];
+};
+
+// The walls func_00088620 / func_00088F30 gather for a move (up to 20).
+struct Move_0007F110 {
+    Wall_00082FB0 walls[20];
 };
 
 struct Object_00016200 {
@@ -89,10 +99,10 @@ struct Object_000A1C50 {
 
     int func_0007F5B0(Vector3 *to, Vector3 *from);
     void func_000870B0(float *position, int *angles);
-    unsigned int func_00088620(Vector3 *from, Vector3 *to, int zero, Move_0007F110 *moves, unsigned int count,
-                               int flags, float height);
-    unsigned int func_00088F30(Vector3 *to, Vector3 *from, Move_0007F110 *moves, unsigned int count, int flags,
-                               float height);
+    unsigned int func_00088620(Vector3 *from, Vector3 *to, int argument, Wall_00082FB0 *walls, unsigned int count,
+                               int mask, float radius);
+    unsigned int func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count, int mask,
+                               float radius);
     void func_00089950(Vector3 *out, Move_0007F110 *move, int kind, const Plane_0007F030 *plane);
     int func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane);
     void func_0008BB60(Vector3 *position, int *angles);
@@ -102,7 +112,7 @@ struct Object_000A1C50 {
 // Moves the player off a rail: rebuilds the matrix from the position (+0xca4) and angles, and the start point from
 // the speed (+0xcd4). When any of 0x1e4/0x1ec/0x1f4/0x1fc is set, func_0008B3E0 probes the ground (2: take its
 // position and stop; 0: no face), the five model points are swept (func_00088620, entry index_1168 + 2 of the
-// table at +0xc90 as the height) and the step laid on the face (func_00089950) moves them and the position; if
+// table at +0xc90 as the radius) and the step laid on the face (func_00089950) moves them and the position; if
 // func_00088F30 then finds more contacts, the step is taken again from the start point. func_0007F5B0 gives
 // *result towards `target` (or the start point). Bit 0x200 of +0xa78 runs func_0008BB60 instead of func_000870B0
 // (state 1), then the matrix, position and five points are stored, and state 1 records the position for +0xa8c.
@@ -116,7 +126,7 @@ int Object_000A1C50::func_0008EAA0(int *result, Vector3 *target)
     Vector3 probe;
     Vector3 extra;
     Vector3 to[5];
-    Move_0007F110 moves[20];
+    Move_0007F110 move;
     Plane_0007F030 *plane;
     unsigned int count;
     unsigned int more;
@@ -172,29 +182,29 @@ int Object_000A1C50::func_0008EAA0(int *result, Vector3 *target)
         func_001BAB20(&from[3], &model->points[3]);
         func_001BAB20(&from[4], &model->points[4]);
         func_001BAA50();
-        count = func_00088620(&points_13c[0], &from[0], 0, moves, 0, 0x1124,
+        count = func_00088620(&points_13c[0], &from[0], 0, move.walls, 0, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
-        count = func_00088620(&points_13c[1], &from[1], 0, moves, count, 0x1124,
+        count = func_00088620(&points_13c[1], &from[1], 0, move.walls, count, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
-        count = func_00088620(&points_13c[2], &from[2], 0, moves, count, 0x1124,
+        count = func_00088620(&points_13c[2], &from[2], 0, move.walls, count, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
-        count = func_00088620(&points_13c[3], &from[3], 0, moves, count, 0x1124,
+        count = func_00088620(&points_13c[3], &from[3], 0, move.walls, count, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
-        count = func_00088620(&points_13c[4], &from[4], 0, moves, count, 0x1124,
+        count = func_00088620(&points_13c[4], &from[4], 0, move.walls, count, 0x1124,
                               *(float *)(table_c90 + (index_1168 + 2) * 0x98));
         if (count > 0) {
-            func_00089950(&step, moves, count, plane);
+            func_00089950(&step, &move, count, plane);
             func_0014C300(&to[0], &from[0], &step);
             func_0014C300(&to[1], &from[1], &step);
             func_0014C300(&to[2], &from[2], &step);
             func_0014C300(&to[3], &from[3], &step);
             func_0014C300(&to[4], &from[4], &step);
             func_0014C340(&position, &step);
-            more = func_00088F30(to, from, moves, count, 0x1124,
+            more = func_00088F30(to, from, move.walls, count, 0x1124,
                                  *(float *)(table_c90 + (index_1168 + 2) * 0x98));
             if (more > count) {
                 position = origin;
-                func_00089950(&extra, moves, more, plane);
+                func_00089950(&extra, &move, more, plane);
                 func_0014C340(&position, &extra);
             }
             if (target) {
