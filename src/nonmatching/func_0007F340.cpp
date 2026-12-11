@@ -21,7 +21,7 @@ struct Object_000A1C50 {
 
 void Object_000A1C50::func_0007F340(Vector3 *out, const Move_0007F110 *move, int count)
 {
-    if (count > 0) {
+    if (count != 0) {
         Vector3 sum;
         sum.x = 0.0f;
         sum.y = 0.0f;
