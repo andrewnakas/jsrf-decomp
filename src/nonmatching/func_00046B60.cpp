@@ -1,4 +1,4 @@
-/* fuzzy: 92.6 */
+/* fuzzy: 94.1 */
 // "JSRF Game Save Data"
 extern unsigned short data_001F9678[];
 
@@ -31,8 +31,8 @@ struct Object_00047110 {
 // (func_00146FA7) and from 3 when it is not. 0 otherwise.
 int Object_00047110::func_00046B60(int index)
 {
-    char root[] = "X:\\";
     int result = 0;
+    char root[] = "X:\\";
     if (index == 8) {
         char path[] = "X:\\";
         unsigned int needed = data_001EFFB0.func_0003A910() * 3 + 0x8060;

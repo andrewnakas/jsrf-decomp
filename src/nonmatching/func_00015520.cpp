@@ -1,4 +1,4 @@
-/* fuzzy: 82.4 */
+/* fuzzy: 89.5 */
 struct Vector3 {
     float x;
     float y;
@@ -115,8 +115,10 @@ void Object_00015D50::func_00015520()
     Vector4_00015520 offset;
     Rotation_000D2B90 rotation;
     Vector4_00015520 ends[2];
+    unsigned int j;
+    unsigned int i;
     func_001BA950(&matrix);
-    for (unsigned int i = 0; i < owner->count; i++) {
+    for (i = 0; i < owner->count; i++) {
         func_001BA9C0();
         func_001BAAA0(&owner->frames[i].position.x);
         func_001BAB20(&points[i].anchor, 0);
@@ -141,7 +143,7 @@ void Object_00015D50::func_00015520()
         phase += 0x800;
         int angle = phase;
         point++;
-        for (unsigned int j = 0; j < rows; j++) {
+        for (j = 0; j < rows; j++) {
             point->position.x = point->anchor.x;
             point->position.y = point->anchor.y;
             point->position.z = point->anchor.z;
@@ -191,7 +193,7 @@ void Object_00015D50::func_00015520()
             }
         }
         point = &points[1];
-        for (unsigned int j = 0; j < rows; j++) {
+        for (j = 0; j < rows; j++) {
             for (unsigned int i = 0; i < columns - 1; point++, i++) {
                 func_0014C4C0(&offset.xyz, &point[1].position, &point->position);
                 float length = point[1].length;
@@ -201,7 +203,7 @@ void Object_00015D50::func_00015520()
             point++;
         }
         point = &points[1];
-        for (unsigned int j = 0; j < rows - 1; j++) {
+        for (j = 0; j < rows - 1; j++) {
             point++;
             for (unsigned int i = 1; i < columns; point++, i++) {
                 func_0014C4C0(&offset.xyz, &point[columns].position, &point->position);
@@ -216,7 +218,7 @@ void Object_00015D50::func_00015520()
         for (unsigned int k = 0; k < sphereCount; k++) {
             Frame_00015BA0 *frame = &owner->frames[1];
             point = &points[1];
-            for (unsigned int j = 0; j < rows; j++) {
+            for (j = 0; j < rows; j++) {
                 point++;
                 frame++;
                 for (unsigned int i = 1; i < columns; i++, point++, frame++) {
@@ -230,7 +232,7 @@ void Object_00015D50::func_00015520()
             }
         }
         point = points;
-        for (unsigned int i = 0; i < owner->count; i++, point++) {
+        for (i = 0; i < owner->count; i++, point++) {
             func_0014C4C0(&point->velocity, &point->position, &point->previous);
             point->previous.x = point->position.x;
             point->previous.y = point->position.y;
