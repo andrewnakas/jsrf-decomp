@@ -1,4 +1,4 @@
-/* fuzzy: 68.6 */
+/* fuzzy: 71.5 */
 struct Object_00120420 {
     char unknown_0000[0x90d];
     unsigned char owned[0x118];
@@ -31,8 +31,8 @@ void Object_00120420::func_00133450()
         badgeColor = 0xff00ff00;
     } else {
         unsigned int alpha = (int)(fade * 255.0f) << 24;
-        color = alpha | 0xffffff;
         badgeColor = alpha | 0xff00;
+        color = alpha | 0xffffff;
     }
     if (row < 0 || row > 6) {
         return;
