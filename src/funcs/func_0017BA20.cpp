@@ -74,7 +74,7 @@ struct Object_001E420C {
     virtual long __stdcall func_0017BE70(void *argument);
     virtual long __stdcall func_0017B8C0(const Info *info);
     virtual long __stdcall func_0017B6D0(Info *info);
-    virtual long __stdcall func_0017A9B0(void *argument);
+    virtual long __stdcall func_0017A9B0(unsigned long timeout);
     virtual long __stdcall func_0017B710();
     virtual long __stdcall func_0017AA80();
     virtual long __stdcall func_0017B740(int argument);

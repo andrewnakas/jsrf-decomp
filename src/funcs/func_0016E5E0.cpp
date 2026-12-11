@@ -250,7 +250,7 @@ struct Object_001E3B90 {
     virtual long __stdcall func_0016D300(void *argument);
     virtual long __stdcall func_0016CFF0();
     virtual long __stdcall func_0016B7B0(unsigned long *value);
-    virtual long __stdcall func_0016F4B0(void *argument);
+    virtual long __stdcall func_0016F4B0(unsigned long flags);
     virtual long __stdcall func_0016E3C0(void *argument);
     virtual long __stdcall func_0016C310(void *argument1, void *argument2);
     virtual long __stdcall func_0016C580(unsigned long value1, unsigned long value2);

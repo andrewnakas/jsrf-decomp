@@ -62,11 +62,11 @@ struct Entry_0006DB80 {
     Vector3 position;
 };
 
-struct Object_0006DAE0 {
+struct Object_0006DB80 {
     Entry_0006DB80 *func_0006DB80(int key);
 };
 
-extern Object_0006DAE0 data_00251F78;
+extern Object_0006DB80 data_00251F78;
 
 // The list of trick inputs at +0xa68.
 struct List_0009A170 {
