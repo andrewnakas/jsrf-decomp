@@ -73,11 +73,9 @@ void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
 
-struct Desc_000E5380;
-
 // The second base (table 0x1CE1B8), two slots.
 struct Object_000C60C0 {
-    virtual void func_000C6090(Object_000C60C0 *previous, Desc_000E5380 *owner, int index);
+    virtual void func_000C6090();
     virtual void func_000C60C0();
 };
 
