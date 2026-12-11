@@ -10,7 +10,7 @@ struct Item_00017940 {
     struct Record {
         int value;
         Vector3 position;
-        int extra;
+        float extra;
     };
 
     int unknown_00;
@@ -28,11 +28,11 @@ struct Object_00016200 {
     char unknown_000[0x84];
     Item_00017940 *buckets[0x100];
 
-    void func_00017940(int key, int value, const Vector3 *position, int extra);
+    void func_00017940(int key, int value, const Vector3 *position, float extra);
 };
 
 // Adds a record (a value, a position and another value) to the item registered under a key, up to four.
-void Object_00016200::func_00017940(int key, int value, const Vector3 *position, int extra)
+void Object_00016200::func_00017940(int key, int value, const Vector3 *position, float extra)
 {
     for (Item_00017940 *item = buckets[key & 0xff]; item; item = item->next) {
         if (item->key == key) {
