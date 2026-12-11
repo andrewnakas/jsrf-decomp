@@ -42,7 +42,6 @@ long __stdcall Worker::func_0017B250(unsigned long *index)
         data_001C4064(section);
         unsigned int count = clients.size();
         handles.func_0017B0D0(count, 0);
-        // Retail retains the handle range in ebx/edi across the client callbacks.
         Listener **first = (Listener **)handles.begin();
         Listener **last = (Listener **)handles.end_();
         for (Listener **at = first; at != last; ++at, ++entry) {
