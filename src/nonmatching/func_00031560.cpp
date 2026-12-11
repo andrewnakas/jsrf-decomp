@@ -1,0 +1,131 @@
+/* fuzzy: 66.2 */
+struct Header_0006EA40;
+struct Motion_0006EB20;
+
+void __stdcall func_0006EA40(Header_0006EA40 *header);
+void __stdcall func_0006EB20(Motion_0006EB20 *motion);
+
+// One entry of a pack: where its block is, where the next entry is, and the block's size.
+struct Entry_00031560 {
+    int offset;
+    int next;
+    unsigned int size;
+};
+
+// A pack: how many entries, then the first entry at +0x10.
+struct Pack_00031560 {
+    int unknown_00;
+    unsigned int count;
+    char unknown_08[8];
+    Entry_00031560 first;
+};
+
+// The skeleton block of a player model: a pointer at +0xb40 kept as an offset in the file.
+struct Skeleton_00031560 {
+    char unknown_000[0xb40];
+    char *pointer;
+};
+
+// One link of the shape block (0x10 bytes): a pointer kept as an offset in the file.
+struct Link_00031560 {
+    char *pointer;
+    char unknown_04[0xc];
+};
+
+// The shape block of a player model: its links at +0x904 (count at +0xaf0).
+struct Shape_00031560 {
+    char unknown_000[0x904];
+    Link_00031560 links[0x1e];
+    char unknown_ae4[0xc];
+    unsigned int count;
+};
+
+// A loaded player model (0x550 bytes).
+struct Item_00031530 {
+    int id;
+    int users;
+    void *file;
+    Header_0006EA40 *headers[0x149];
+    Skeleton_00031560 *skeleton;
+    Shape_00031560 *shape;
+    Motion_0006EB20 *motions[4];
+    Item_00031530 **link;
+    Item_00031530 *next;
+};
+
+// Object 7.
+struct Object_000265A0 {
+    void func_00031560(void *file, Item_00031530 *model);
+};
+
+// Sets up a player model from its file's four parts: the skeleton (its pointer at +0xb40 made absolute), up to 0x149
+// headers (func_0006EA40), up to 4 motions past their 8-byte headers (func_0006EB20), and the shape (its links made
+// absolute). Does not use `this`.
+void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
+{
+    Pack_00031560 *data = (Pack_00031560 *)file;
+    Entry_00031560 *entry = &data->first;
+    for (unsigned int part = 0; part < data->count; part++) {
+        switch (part) {
+        case 0:
+            if (entry->size) {
+                Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
+                if (block->first.size) {
+                    Skeleton_00031560 *skeleton = (Skeleton_00031560 *)((char *)block + block->first.offset);
+                    model->skeleton = skeleton;
+                    if (skeleton->pointer)
+                        skeleton->pointer += (int)skeleton;
+                }
+            }
+            break;
+        case 1:
+            if (entry->size) {
+                Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
+                Entry_00031560 *current = &block->first;
+                for (unsigned int i = 0; i < block->count; i++) {
+                    if (i >= 0x149)
+                        break;
+                    if (current->size) {
+                        Header_0006EA40 *header = (Header_0006EA40 *)((char *)block + current->offset);
+                        func_0006EA40(header);
+                        model->headers[i] = header;
+                    }
+                    current = (Entry_00031560 *)((char *)block + current->next);
+                }
+            }
+            break;
+        case 2:
+            if (entry->size) {
+                Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
+                Entry_00031560 *current = &block->first;
+                for (unsigned int i = 0; i < block->count; i++) {
+                    if (i >= 4)
+                        break;
+                    if (current->size) {
+                        Motion_0006EB20 *motion = (Motion_0006EB20 *)((char *)block + current->offset + 8);
+                        func_0006EB20(motion);
+                        model->motions[i] = motion;
+                    }
+                    current = (Entry_00031560 *)((char *)block + current->next);
+                }
+            }
+            break;
+        case 3:
+            if (entry->size) {
+                Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
+                if (block->first.size) {
+                    Shape_00031560 *shape = (Shape_00031560 *)((char *)block + block->first.offset);
+                    model->shape = shape;
+                    if (shape->count) {
+                        for (unsigned int i = 0; i < shape->count; i++) {
+                            if (shape->links[i].pointer)
+                                shape->links[i].pointer += (int)shape;
+                        }
+                    }
+                }
+            }
+            break;
+        }
+        entry = (Entry_00031560 *)((char *)data + entry->next);
+    }
+}

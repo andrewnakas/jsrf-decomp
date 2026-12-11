@@ -1,8 +1,7 @@
-/* fuzzy: 85.3 */
 void *__cdecl operator new(unsigned int size);
 void *__stdcall func_0006EBB0(unsigned int size);
 
-extern int data_0020C3BC[];
+extern unsigned int data_0020C3BC[];
 
 // What a bone's first word points at.
 struct Buffer_00048190;
@@ -87,7 +86,8 @@ void Object_00047470::func_000425D0(void *argument, void *source, Frame_000479D0
         if (kind == 1) {
             Frame_000479D0 *single = unknown_0c;
             Bone_00047D40 *bone = (Bone_00047D40 *)frame + count;
-            single->unknown_00 = surface->slot3(data_0020C3BC[unknown_18], bone->buffer, 0x100);
+            Buffer_00048190 *buffer = bone->buffer;
+            single->unknown_00 = surface->slot3(data_0020C3BC[unknown_18], buffer, 0x100);
             single->unknown_04 = 0;
             func_00047230((Group_00047230 *)bone, (Out_00047230 *)single);
         }

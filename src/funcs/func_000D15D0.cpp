@@ -1,4 +1,3 @@
-/* fuzzy: 80.3 */
 struct Vector3 {
     float x;
     float y;
@@ -115,8 +114,8 @@ void Object_000D27F0::func_000D15D0()
     value_80 = 0xe;
     memset(&rotation, 0, sizeof(rotation));
     value_38 = 1;
-    value_3c = 1;
     rotation.axis.y = 1.0f;
+    value_3c = 1;
     value_78 = 1.0f;
     value_7c = 1.0f;
     value_ff8 = 0;

@@ -1,4 +1,3 @@
-/* fuzzy: 57.8 */
 struct ChunkInfo {
     unsigned long unknown_00;
     long size;
@@ -43,12 +42,13 @@ long __stdcall Object_001E3DE4::func_00173CF0(void *argument1, void *argument2)
         if (position < 0)
             position = 0;
         return 0;
+    } else {
+        if (origin == 2) {
+            position = offset + info.size;
+            if (position < 0)
+                position = 0;
+            return 0;
+        }
+        return 0x80070057;
     }
-    if (origin == 2) {
-        position = offset + info.size;
-        if (position < 0)
-            position = 0;
-        return 0;
-    }
-    return 0x80070057;
 }

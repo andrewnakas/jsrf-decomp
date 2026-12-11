@@ -3,7 +3,7 @@ char *func_00118650(int index);
 int func_00119670(int first, int second);
 void func_000243B0(void *address);
 char *func_00036BB0(int index, int part);
-void func_00036C20(int index, char **data);
+void func_00036C20(unsigned int index, char **data);
 void func_00036E60(int index, char **data);
 
 // Per enemy: the file of func_00118650, the loaded file index (-1: none) and the name (D:\Media\Enemy\<name>.dat).
@@ -48,7 +48,7 @@ struct Object_000265A0 {
 // func_00118650 (handed to func_00119670 and func_000243B0), its two parts of func_00036BB0 (set up by
 // func_00036C20 / func_00036E60) when it has a loaded file, "<name>.dat" (func_00027F70, then freed) and "<name>.bin"
 // into the slot's +0x28 (func_00027DC0); then gives every part of the slot its value from +0x8, runs func_00028A80
-// for enemy 12 and marks the slot loaded. Returns 1 once loaded, else 0. (func_00036C20 and func_00027F70 are open;
+// for enemy 12 and marks the slot loaded. Returns 1 once loaded, else 0. (func_00027F70 is open;
 // declared from these calls.)
 int Object_000265A0::func_00028500()
 {
