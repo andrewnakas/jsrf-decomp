@@ -1,4 +1,4 @@
-/* fuzzy: 71.3 */
+/* fuzzy: 75.4 */
 struct Vector3 {
     float x;
     float y;
@@ -307,19 +307,18 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
                                       *(float *)(table_c90 + (index_1168 + 2) * 0x98));
                 found = func_00088550((Contact_00088550 *)floors.walls, found);
                 if (found > 0) {
-                    Wall_00082FB0 *floor;
                     func_00089950(&step, &floors, found, 0);
-                    floor = &floors.walls[found];
-                    floor->plane.point.x = high[4].x;
-                    floor->kind = 0;
-                    floor->plane.point.y = high[4].y + *(float *)(table_c90 + (index_1168 + 2) * 0x98);
-                    floor->plane.normal.x = 0.0f;
-                    floor->plane.normal.y = -1.0f;
-                    floor->plane.normal.z = 0.0f;
-                    floor->plane.point.z = high[4].z;
-                    floor->plane.distance = func_0014C800(&floor->plane.point, &floor->plane.normal);
-                    floor->plane.unknown_1c = 0;
-                    floor->depth = 0;
+                    floors.walls[found].plane.point.x = high[4].x;
+                    floors.walls[found].kind = 0;
+                    floors.walls[found].plane.point.y = high[4].y + *(float *)(table_c90 + (index_1168 + 2) * 0x98);
+                    floors.walls[found].plane.normal.x = 0.0f;
+                    floors.walls[found].plane.normal.y = -1.0f;
+                    floors.walls[found].plane.normal.z = 0.0f;
+                    floors.walls[found].plane.point.z = high[4].z;
+                    floors.walls[found].plane.distance =
+                        func_0014C800(&floors.walls[found].plane.point, &floors.walls[found].plane.normal);
+                    floors.walls[found].plane.unknown_1c = 0;
+                    floors.walls[found].depth = 0;
                     found++;
                     func_00089950(&step, &floors, found, 0);
                     func_0014C340(&position, &step);
