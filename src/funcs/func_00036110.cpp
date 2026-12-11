@@ -4,7 +4,7 @@ struct Parts_0006A1B0 {
     unsigned int first[3];
 };
 
-struct Object_0006A1B0 {
+struct Object_0006A720 {
     char unknown_000[0xc48];
     Parts_0006A1B0 *parts;
 
@@ -13,7 +13,7 @@ struct Object_0006A1B0 {
 
 struct Entry_00036050 {
     int key;
-    Object_0006A1B0 *object;
+    Object_0006A720 *object;
     char unknown_08[8];
     Entry_00036050 *next;
 };
