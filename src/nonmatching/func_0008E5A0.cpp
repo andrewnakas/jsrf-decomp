@@ -49,7 +49,7 @@ void func_00042AA0(Node *owner, unsigned int index);
 int func_0003BE90(int first, int second, int index);
 void func_00106E50(unsigned int id, unsigned int kind, int first, int second, int third);
 void func_00107200(unsigned int id, int mode);
-void func_001071C0(unsigned int id, int first, int second, int third);
+void func_001071C0(unsigned int id, int first, int second, float third);
 
 // An entry of the player's list at +0x258: its kind, value (+0x4) and the next entry (+0x38).
 struct Target_0008E380 {
@@ -185,7 +185,7 @@ void Object_000A1C50::func_0008E5A0()
                             if (object) {
                                 func_00107200(object->id, 0);
                                 value_c04 = 1;
-                                func_001071C0(object->id, 0, 4, 0x41f00000);
+                                func_001071C0(object->id, 0, 4, 30.0f);
                             } else {
                                 value_c04 = 0;
                             }
