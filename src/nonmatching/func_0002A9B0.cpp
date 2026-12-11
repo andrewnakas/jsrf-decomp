@@ -1,4 +1,6 @@
 /* fuzzy: 86.6 */
+struct Object_00047470;
+
 // A model of an event: its data at +0x60.
 struct Part_0002AD60 {
     char unknown_00[0x60];
@@ -15,12 +17,15 @@ struct Event_0002AD60 {
     int *skip50;
     char unknown_54[0xc];
     char **table60;
-    unsigned int count64;
-    char unknown_68[0x20];
+    int count64;
+    char unknown_68[0x18];
+    int *flags80;
+    char unknown_84[4];
     int *kinds88;
     char unknown_8c[0x10];
     Part_0002AD60 ***parts9c;
-    char unknown_a0[8];
+    Object_00047470 **modelsA0;
+    char unknown_a4[4];
     Part_0002AD60 **partsA8;
     char unknown_ac[4];
     unsigned int partCounts[3];
