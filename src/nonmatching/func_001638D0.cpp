@@ -1,4 +1,5 @@
 /* fuzzy: 94.0 */
+/* sym: ??0Object_001E2008@@QAE@PAUUnknown@@@Z = 0x00165DC0 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
