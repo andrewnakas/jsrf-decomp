@@ -1,4 +1,3 @@
-/* fuzzy: 70.4 */
 struct Device {
     virtual void slot0();
     virtual unsigned long __stdcall slot1();
@@ -67,36 +66,42 @@ struct MGameInput8 {
 // Configures the registered input maps from a layout descriptor, retaining only devices that remain referenced.
 long __stdcall MGameInput8::func_00161B00(void *argument)
 {
+    long result;
     if (inner) {
         if (registered.size() != 0)
-            return 0x800401f1;
-        Layout *layout = (Layout *)argument;
-        if (layout && layout->size == sizeof(Layout)) {
-            long result = 0;
-            unknown_48 = (unsigned long)layout;
-            registered.func_001615F0(layout->count, 0);
-            for (Device **at = devices.first; at != devices.last; ++at) {
-                if (*at)
-                    (*at)->slot1();
-            }
-            for (unsigned long i = 0; i < layout->count; ++i) {
-                result = func_0015FE60(&layout->entries[i], (Object_001E19E0 **)&registered.first[i]);
-                if (result < 0) {
-                    func_0015FFB0();
-                    return result;
+            result = 0x800401f1;
+        else {
+            Layout *layout = (Layout *)argument;
+            if (layout && layout->size == sizeof(Layout)) {
+                unknown_48 = (unsigned long)layout;
+                result = 0;
+                registered.func_001615F0(layout->count, 0);
+                for (Device **at = devices.first; at != devices.last; ++at) {
+                    if (*at)
+                        (*at)->slot1();
                 }
-            }
-            for (Device **at = devices.first; at != devices.last; ++at) {
-                if (*at && (*at)->slot2() == 1) {
-                    if (*at) {
-                        (*at)->slot2();
-                        *at = 0;
+                for (unsigned long i = 0; i < layout->count; ++i) {
+                    Object_001E19E0 **object = (Object_001E19E0 **)&registered.first[i];
+                    result = func_0015FE60(&layout->entries[i], object);
+                    if (result < 0)
+                        break;
+                }
+                if (result < 0)
+                    func_0015FFB0();
+                else {
+                    for (Device **at = devices.first; at != devices.last; ++at) {
+                        if (*at && (*at)->slot2() == 1) {
+                            if (*at) {
+                                (*at)->slot2();
+                                *at = 0;
+                            }
+                        }
                     }
                 }
-            }
-            return result;
+            } else
+                result = 0x80070057;
         }
-        return 0x80070057;
-    }
-    return 0x800401f0;
+    } else
+        result = 0x800401f0;
+    return result;
 }
