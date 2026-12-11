@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 extern "C" unsigned int strlen(const char *string);
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -45,7 +44,7 @@ struct Object_00120420 {
     Record_0012E240 records[5][15];
 
     void func_0012CB40(int kind, int value);
-    int func_0012D6C0(char drive, int kind, int value);
+    int func_0012D120(char drive, int kind, int value);
 };
 
 extern unsigned short data_0025B0E8[12];
@@ -54,17 +53,18 @@ extern Sizes_0012DEA0 data_002285B8[];
 extern unsigned int data_002284F4[];
 extern unsigned char data_0025B0D8[];
 extern unsigned char data_002590D8[];
-extern void *data_0025B10C;
-extern void *data_0025B110;
-extern void *data_0025B114;
+// File-static in retail: only the functions 0x12CC40-0x12EEF0 (one source file) refer to data_0025B108..data_0025B114.
+static void *data_0025B10C;
+static void *data_0025B110;
+static void *data_0025B114;
 
 // Loads save `value` of page `kind` from drive `drive`: runs func_0012CB40(kind, value), opens the save's file
 // (data_002285B0) in the title data_0025B0E8, reads its 16-byte header into data_0025B0D8 (the kind of picture,
 // then "JSRF"), seven 0x14-byte digests and the blocks of the kind (data_002285B8): data_002590D8, data_0025B110,
 // data_0025B114, a new data_0025B10C, the page's 15 records and its 16-byte tag. Every block must match its digest
 // (func_00146C44 / func_00146BCD / func_00146BE7); then the slot is marked saved and 1 returned, otherwise 0
-// (unlike func_0012D120 it does not check the header's kind against the object's (+0x1dc)).
-int Object_00120420::func_0012D6C0(char drive, int kind, int value)
+// (the header's kind must be the object's (+0x1dc)).
+int Object_00120420::func_0012D120(char drive, int kind, int value)
 {
     char root[] = "X:\\";
     root[0] = drive;
@@ -94,7 +94,8 @@ int Object_00120420::func_0012D6C0(char drive, int kind, int value)
     func_00145F8B(handle, data_0025B0D8, 0x10, &done, 0);
     int type = data_0025B0D8[0];
     if (length != data_002285B8[type].a + data_002285B8[type].b + data_002285B8[type].c + data_002285B8[type].d +
-                      0x37c) {
+                      0x37c ||
+        type != this->kind) {
         func_00145585(handle);
         return 0;
     }
