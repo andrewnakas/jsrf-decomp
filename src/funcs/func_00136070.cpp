@@ -1,4 +1,3 @@
-/* fuzzy: 99.4 */
 extern "C" unsigned int strlen(const char *string);
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -16,14 +15,25 @@ unsigned long __stdcall func_00146BE7(void *context, void *digest);
 
 extern unsigned short data_0025E338[];
 extern char *data_0022C8D4;
-extern unsigned char data_0025E328[];
+// The 16-byte save header: the kind of picture, then "JSRF".
+struct Header_0025E328 {
+    unsigned char kind;
+    char unknown_1[3];
+    char magic[4];
+    char unknown_8[8];
+};
+
+extern Header_0025E328 data_0025E328;
+
+struct Object_00136270 {
+    void func_00135D00(int kind, int value);
+};
 
 struct Object_00134880 {
     char unknown_000[0x11c];
     char present[0x118];
     unsigned char kinds[0x118];
 
-    void func_00135D00(int kind, int value);
     int func_00136070(int first, int second, int index);
 };
 
@@ -43,9 +53,9 @@ int Object_00134880::func_00136070(int first, int second, int index)
     unsigned long done;
     char path[0x130];
     if (second < 8) {
-        func_00135D00(0, index);
+        ((Object_00136270 *)this)->func_00135D00(0, index);
     } else {
-        func_00135D00(1, index);
+        ((Object_00136270 *)this)->func_00135D00(1, index);
     }
     if (func_00146FA7(root, data_0025E338, 3, 0, path, 0x104)) {
         return 0;
@@ -64,11 +74,13 @@ int Object_00134880::func_00136070(int first, int second, int index)
         func_00145585(handle);
         return 0;
     }
-    memset(data_0025E328, ' ', 0x10);
-    if (!func_00145F8B(handle, data_0025E328, 0x10, &done, 0)) {
+    memset(&data_0025E328, ' ', 0x10);
+    if (!func_00145F8B(handle, &data_0025E328, 0x10, &done, 0)) {
         return 0;
     }
-    memset(digests, 0, sizeof digests);
+    for (int j = 0; j < 7; j++) {
+        memset(digests[j], 0, 0x14);
+    }
     for (unsigned int i = 0; i < 1; i++) {
         if (!func_00145F8B(handle, digests[i], 0x14, &done, 0)) {
             func_00145585(handle);
@@ -79,7 +91,7 @@ int Object_00134880::func_00136070(int first, int second, int index)
     if (context == (void *)-1) {
         return 0;
     }
-    if (func_00146BCD(context, data_0025E328, 0x10)) {
+    if (func_00146BCD(context, &data_0025E328, 0x10)) {
         func_00146BE7(context, 0);
         func_00145585(handle);
         return 0;
@@ -90,10 +102,10 @@ int Object_00134880::func_00136070(int first, int second, int index)
         return 0;
     }
     func_00145585(handle);
-    if (data_0025E328[4] != 'J' || data_0025E328[5] != 'S' || data_0025E328[6] != 'R' || data_0025E328[7] != 'F') {
+    if (data_0025E328.magic[0] != 'J' || data_0025E328.magic[1] != 'S' || data_0025E328.magic[2] != 'R' || data_0025E328.magic[3] != 'F') {
         return 0;
     }
     present[index] = 1;
-    kinds[index] = data_0025E328[0];
+    kinds[index] = data_0025E328.kind;
     return 1;
 }
