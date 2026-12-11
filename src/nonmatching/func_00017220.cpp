@@ -1,4 +1,4 @@
-/* fuzzy: 70.9 */
+/* fuzzy: 80.1 */
 struct Vector3 {
     float x;
     float y;
@@ -65,7 +65,6 @@ struct Box_00016F40 {
     Vector3 corners[8];
 };
 
-extern "C" void *memset(void *destination, int value, unsigned int size);
 
 int __fastcall func_0014C100(Vector3 *out, const Segment_0006F8C0 *segment, const Triangle_0006F8C0 *triangle);
 
@@ -89,7 +88,9 @@ int Object_00016200::func_00017220(Box_00016F40 *a, Box_00016F40 *b, float *dept
     Segment_0006F8C0 edgesB[12];
     unsigned int i;
     unsigned int j;
-    memset(&boundA.centre, 0, sizeof(Vector3));
+    boundA.centre.x = 0;
+    boundA.centre.y = 0;
+    boundA.centre.z = 0;
     for (i = 0; i < 8; i++) {
         func_0014C300(&boundA.centre, &boundA.centre, &a->corners[i]);
     }
@@ -100,7 +101,9 @@ int Object_00016200::func_00017220(Box_00016F40 *a, Box_00016F40 *b, float *dept
     for (i = 0; i < 8; i++) {
         boundA.radius = func_0014C850(boundA.radius, func_0014C530(&boundA.centre, &a->corners[i]));
     }
-    memset(&boundB.centre, 0, sizeof(Vector3));
+    boundB.centre.x = 0;
+    boundB.centre.y = 0;
+    boundB.centre.z = 0;
     for (i = 0; i < 8; i++) {
         func_0014C300(&boundB.centre, &boundB.centre, &b->corners[i]);
     }
