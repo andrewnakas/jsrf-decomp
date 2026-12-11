@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 // One graffiti record (0x30 bytes).
 struct Record_0012E240 {
     int id;
@@ -39,9 +38,10 @@ extern void *data_00258C78;
 extern unsigned char data_002590D8[];
 extern unsigned char data_0025B0D8[];
 extern unsigned short data_0025B0E8[12];
-extern void *data_0025B108;
-extern void *data_0025B110;
-extern void *data_0025B114;
+// File-static in retail: only the functions 0x12CC40-0x12EEF0 (one source file) refer to data_0025B108..data_0025B114.
+static void *data_0025B108;
+static void *data_0025B110;
+static void *data_0025B114;
 
 // Saves the current graffiti of this kind as slot `second` of page `first`: copies the working blocks
 // (data_00258C70 / 74 / 78) to the save blocks (data_0025B114, data_002590D8, data_0025B110), fills
@@ -51,16 +51,14 @@ extern void *data_0025B114;
 int Object_00120420::func_0012E240(int first, int second)
 {
     unsigned int i;
-    unsigned int *pixels = (unsigned int *)data_0025B114;
     for (i = 0; i < data_002284B8[kind]; i++) {
-        pixels[i] = data_00258C70[i];
+        ((unsigned int *)data_0025B114)[i] = data_00258C70[i];
     }
     for (i = 0; i < data_002284E0[kind]; i++) {
         ((unsigned short *)data_002590D8)[i] = ((unsigned short *)data_00258C74)[i];
     }
-    unsigned short *shades = (unsigned short *)data_0025B110;
     for (i = 0; i < data_002284B8[kind]; i++) {
-        shades[i] = ((unsigned short *)data_00258C78)[i];
+        ((unsigned short *)data_0025B110)[i] = ((unsigned short *)data_00258C78)[i];
     }
     data_0025B108 = operator new(data_002284F4[kind] * 4);
     func_0012DFC0(kind);
