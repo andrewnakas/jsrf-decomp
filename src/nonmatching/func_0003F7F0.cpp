@@ -1,4 +1,4 @@
-/* fuzzy: 61.0 */
+/* fuzzy: 63.2 */
 // One part of an effect entry (0xb8 bytes).
 struct Part_0003EE90 {
     char unknown_00[0x90];
@@ -69,7 +69,6 @@ void Object_0003F760::func_0003F7F0()
     unsigned int i;
     for (i = 0; i < count; i++) {
         Item_0003F7F0 *item = &items[i];
-        unsigned int j = 0;
         Entry_0003E720 *entry = data_002314B0.find(key);
         if (entry && entry->unknown_a0) {
             item->shown = 1;
@@ -83,7 +82,7 @@ void Object_0003F760::func_0003F7F0()
                     item->fade = 0.0f;
             }
             entry = data_002314B0.find(key);
-            for (; j < entry->count; j++) {
+            for (unsigned int j = 0; j < entry->count; j++) {
                 if ((entry->slots >> (j * 3) & 7) != item->kind) {
                     item->fades[j] = 1.0f;
                 } else {
