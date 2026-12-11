@@ -91,8 +91,8 @@ struct Motion_0005F060 {
     short frames;
 };
 
-void func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
-                   float blendFrame, float weight);
+int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
+                  float blendFrame, float weight);
 
 struct Model_00101A70 {
     char unknown_00[8];

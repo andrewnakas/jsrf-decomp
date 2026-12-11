@@ -1,3 +1,4 @@
+struct Frame_000479D0;
 struct Vector3 {
     float x;
     float y;
@@ -18,7 +19,7 @@ struct Part_000E7790 {
 struct Object_00047470 {
     virtual ~Object_00047470();
     virtual void slot1();
-    virtual void func_00047470();
+    virtual void func_00047470(void *first, void *second, Frame_000479D0 *frame);
     virtual void slot3();
     virtual void func_00047540();
     virtual void func_00047690(int first, int second);

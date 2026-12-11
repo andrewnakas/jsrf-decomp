@@ -114,12 +114,12 @@ struct Object_00047470 {
     virtual void slot2();
     virtual void slot3();
     virtual void slot4();
-    virtual void func_00047690(void *motion, float time);
+    virtual void func_00047690(int first, int second);
 
     char unknown_04[4];
     Joint_00115A40 *joints;
 
-    void func_00047F40(unsigned int color);
+    void func_00047F40(int color);
 };
 
 struct Node {
@@ -194,20 +194,20 @@ void Object_00115900::func_00011C80_2(int argument)
         data_001F93C8.func_00046940(0);
         if (backdrop)
         {
-            backdrop->func_00047690(0, 0.0f);
+            backdrop->func_00047690(0, 0);
         }
         data_00251D6C->slot33(-25.0f);
         if (figure)
         {
-            figure->func_00047690(motion, time);
+            figure->func_00047690((int)motion, *(int *)&time);
         }
         if (frame)
         {
-            frame->func_00047690(0, 0.0f);
+            frame->func_00047690(0, 0);
         }
         if (board)
         {
-            board->func_00047690(0, 0.0f);
+            board->func_00047690(0, 0);
         }
         for (int i = 0; i < 24; i++)
         {
@@ -220,12 +220,12 @@ void Object_00115900::func_00011C80_2(int argument)
                 {
                     if (!entries->func_00077C10(1, i))
                     {
-                        marks[i]->func_00047690(0, 0.0f);
+                        marks[i]->func_00047690(0, 0);
                     }
                     else
                     {
                         marks[i]->func_00047F40(0xff404040);
-                        marks[i]->func_00047690(0, 0.0f);
+                        marks[i]->func_00047690(0, 0);
                         marks[i]->func_00047F40(0xff94ffdb);
                     }
                 }
@@ -235,7 +235,7 @@ void Object_00115900::func_00011C80_2(int argument)
                                          func_0014C690(phase * (70.0f - 140.0f) + 140.0f) << 8 |
                                          func_0014C690(phase * (0.0f - 0.0f) + 0.0f);
                     marks[i]->func_00047F40(color);
-                    marks[i]->func_00047690(0, 0.0f);
+                    marks[i]->func_00047690(0, 0);
                     marks[i]->func_00047F40(0xff94ffdb);
                 }
                 func_001BAA50();

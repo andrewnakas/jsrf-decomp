@@ -93,12 +93,12 @@ extern Device_00251D6C *data_00251D6C;
 // The model base class (table 0x1CAA8C): slot 5 starts a motion.
 struct Object_00047470 {
     virtual ~Object_00047470();
-    virtual void func_00048190(void *first, void *second, void *frame);
+    virtual void func_00048190(void *first, void *second, Frame_000479D0 *frame);
     virtual void func_00047470(void *first, void *second, Frame_000479D0 *frame);
-    virtual void func_00048390(void *first, void *second, void *frame);
+    virtual void func_00048390(void *first, void *second, Frame_000479D0 *frame);
     virtual void func_00047540();
     virtual void func_00047690(int value, int argument);
-    virtual void func_00047820(Object_00047470 *model);
+    virtual void func_00047820(int argument);
 
     char unknown_04[0x1c];
     Matrix_001BA950 *matrices;
@@ -163,6 +163,6 @@ void Object_00022990::func_00020900(int index, int key, int first, int second)
             model->func_00047690(0, 0);
         data_00251D6C->slot74(0x302, 0x303);
         model->func_00048000();
-        state->items[slot]->model->func_00047820(model);
+        state->items[slot]->model->func_00047820((int)model);
     }
 }

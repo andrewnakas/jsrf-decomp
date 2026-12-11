@@ -3,8 +3,8 @@ struct Motion_0005F060;
 int func_0005E7B0(void *target, int first, int second, int third, int fourth);
 void func_0005EAF0(void *target, Motion_0005F060 *first, float firstTime, Motion_0005F060 *second, float secondTime,
                    Motion_0005F060 *blend, float blendTime);
-void func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
-                   float blendTime, float weight);
+int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend,
+                  float blendTime, float weight);
 
 // The model's skeleton (its target at 0x8).
 struct Skeleton_000DF320 {
