@@ -316,6 +316,160 @@ start = "0x1bb7c0"
 end = "0x1bb9ba"
 owner = "asm"
 
+# More hand-written assembly (2026-12-10, same ruling): x87 instructions the pinned compiler does not emit for C
+# (fpatan, fcmov, fyl2x/f2xm1/fscale), cmov, SSE conversions, code after `ret` (a `jmp` to the next routine),
+# non-MSVC push order and the 11-byte `jmp; lea esp,[esp+0]; jmp` padding rows. One entry per function:
+# 0x14be70 (25 bytes): ends in `jmp 0x14bd80` followed by an unreachable `jmp 0x14be90`
+[[owners.ranges]]
+start = "0x14be70"
+end = "0x14be89"
+owner = "asm"
+
+# 0x14c242 (11 bytes): padding row: `jmp 0x14c250; lea esp,[esp+0]; jmp 0x14c250`
+[[owners.ranges]]
+start = "0x14c242"
+end = "0x14c24d"
+owner = "asm"
+
+# 0x14c2d0 (41 bytes): int-to-float through the fixed .data slot 0x264bb4 (`mov` then `fild`, no stack temporary); `jmp 0x14c300` after `ret`
+[[owners.ranges]]
+start = "0x14c2d0"
+end = "0x14c2f9"
+owner = "asm"
+
+# 0x14c632 (11 bytes): padding row: `jmp 0x14c640; lea esp,[esp+0]; jmp 0x14c640`
+[[owners.ranges]]
+start = "0x14c632"
+end = "0x14c63d"
+owner = "asm"
+
+# 0x14c690 (9 bytes): `cvtss2si eax,[esp+4]` (SSE); `jmp 0x14c6a0` after `ret`
+[[owners.ranges]]
+start = "0x14c690"
+end = "0x14c699"
+owner = "asm"
+
+# 0x14c6a0 (9 bytes): `cvttss2si eax,[esp+4]` (SSE); `jmp 0x14c6b0` after `ret`
+[[owners.ranges]]
+start = "0x14c6a0"
+end = "0x14c6a9"
+owner = "asm"
+
+# 0x14c770 (34 bytes): `fpatan`, and float-to-int by `fistp` into the .data slot 0x264bb4 (the compiler calls `_ftol`)
+[[owners.ranges]]
+start = "0x14c770"
+end = "0x14c792"
+owner = "asm"
+
+# 0x14c792 (11 bytes): padding row: `jmp 0x14c7a0; lea esp,[esp+0]; jmp 0x14c7a0`
+[[owners.ranges]]
+start = "0x14c792"
+end = "0x14c79d"
+owner = "asm"
+
+# 0x14c7a0 (38 bytes): `fpatan`, `fistp` into the .data slot 0x264bb4 (no `_ftol`); `jmp 0x14c7d0` after `ret`
+[[owners.ranges]]
+start = "0x14c7a0"
+end = "0x14c7c6"
+owner = "asm"
+
+# 0x14c7d0 (28 bytes): `fpatan`, `fistp` into the .data slot 0x264bb4 (no `_ftol`)
+[[owners.ranges]]
+start = "0x14c7d0"
+end = "0x14c7ec"
+owner = "asm"
+
+# 0x14c7f0 (9 bytes): `fabs`; `jmp 0x14c800` after `ret`
+[[owners.ranges]]
+start = "0x14c7f0"
+end = "0x14c7f9"
+owner = "asm"
+
+# 0x14c800 (25 bytes): dot product of [ecx] and [edx] with x87 `fxch` scheduling; `jmp 0x14c820` after `ret`
+[[owners.ranges]]
+start = "0x14c800"
+end = "0x14c819"
+owner = "asm"
+
+# 0x14c840 (10 bytes): `cmovg` on ecx/edx; `jmp 0x14c850` after `ret`
+[[owners.ranges]]
+start = "0x14c840"
+end = "0x14c84a"
+owner = "asm"
+
+# 0x14c850 (26 bytes): `fcmovne`; `jmp 0x14c870` after `ret`
+[[owners.ranges]]
+start = "0x14c850"
+end = "0x14c86a"
+owner = "asm"
+
+# 0x14c870 (26 bytes): `fcmove`; `jmp 0x14c890` after `ret`
+[[owners.ranges]]
+start = "0x14c870"
+end = "0x14c88a"
+owner = "asm"
+
+# 0x14c890 (19 bytes): lerp on stack floats; `jmp 0x14c8b0` after `ret`
+[[owners.ranges]]
+start = "0x14c890"
+end = "0x14c8a3"
+owner = "asm"
+
+# 0x14cc60 (19 bytes): `cmovg`/`cmovl` clamp, value on the stack and limits in ecx/edx, `ret 4`; `jmp 0x14cc80` after it
+[[owners.ranges]]
+start = "0x14cc60"
+end = "0x14cc73"
+owner = "asm"
+
+# 0x14cc80 (19 bytes): `cmova`/`cmovb` clamp, same shape; `jmp 0x14cca0` after `ret 4`
+[[owners.ranges]]
+start = "0x14cc80"
+end = "0x14cc93"
+owner = "asm"
+
+# 0x14cd50 (38 bytes): `push ebx` with ecx/edx arguments, three `xor 0x80000000`; `jmp 0x14cd80` after `ret`
+[[owners.ranges]]
+start = "0x14cd50"
+end = "0x14cd76"
+owner = "asm"
+
+# 0x154172 (11 bytes): padding row: `jmp 0x154180; lea esp,[esp+0]; jmp 0x154180`
+[[owners.ranges]]
+start = "0x154172"
+end = "0x15417d"
+owner = "asm"
+
+# 0x15ab42 (11 bytes): padding row: `jmp 0x15ab50; lea esp,[esp+0]; jmp 0x15ab50`
+[[owners.ranges]]
+start = "0x15ab42"
+end = "0x15ab4d"
+owner = "asm"
+
+# 0x15abf0 (72 bytes): pushes ebx, esi, edi, ebp (not MSVC's order), arguments in ecx/edx, unbounded search loop; `jmp 0x15ac40` after `ret`
+[[owners.ranges]]
+start = "0x15abf0"
+end = "0x15ac38"
+owner = "asm"
+
+# 0x15ad02 (11 bytes): padding row: `jmp 0x15ad10; lea esp,[esp+0]; jmp 0x15ad10`
+[[owners.ranges]]
+start = "0x15ad02"
+end = "0x15ad0d"
+owner = "asm"
+
+# 0x15ce12 (11 bytes): padding row: `jmp 0x15ce20; lea esp,[esp+0]; jmp 0x15ce20`
+[[owners.ranges]]
+start = "0x15ce12"
+end = "0x15ce1d"
+owner = "asm"
+
+# 0x186ab0 (31 bytes): `fyl2x`, `f2xm1`, `frndint`, `fscale` (pow)
+[[owners.ranges]]
+start = "0x186ab0"
+end = "0x186acf"
+owner = "asm"
+
+
 [inventory]
 # 0xc0470, 0xc0490 and 0xc04a0 are three functions: each ends in its own ret and each is an
 # entry of the vtable at 0x1cdc1c (slots 0x1cdc1c, 0x1cdc20, 0x1cdc24). No code calls the last two.
