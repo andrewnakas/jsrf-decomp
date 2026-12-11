@@ -1,4 +1,3 @@
-/* fuzzy: 85.7 */
 struct Vector3 {
     float x;
     float y;
@@ -78,7 +77,6 @@ int Object_000A1C50::func_00089EB0(const Vector3 *point)
             }
             return (angle < 0) ? 0xf4 : 0xf3;
         }
-        return 0xf0;
     } else {
         if (local.y < 5.0f && dist < 20.0f) {
             if (angle > 0x4000 && dist > 5.0f) {
@@ -104,6 +102,6 @@ int Object_000A1C50::func_00089EB0(const Vector3 *point)
         if (angle < -0x2aaa) {
             return (angle >= -0x5555) ? 0xf5 : 0xf3;
         }
-        return 0xf0;
     }
+    return 0xf0;
 }
