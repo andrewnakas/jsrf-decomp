@@ -1,4 +1,3 @@
-/* fuzzy: 92.0 */
 struct Vector3 {
     float x;
     float y;
@@ -124,9 +123,12 @@ void Object_00113C40::func_00114790()
         unsigned int i;
         for (i = 0; i < layout->count; i++) {
             func_001BA9C0();
-            position.x = layout->pieces[i].position.x * 0.01f;
-            position.y = layout->pieces[i].position.y * 0.01f;
-            position.z = layout->pieces[i].position.z * 0.01f;
+            position.x = layout->pieces[i].position.x;
+            position.x *= 0.01f;
+            position.y = layout->pieces[i].position.y;
+            position.y *= 0.01f;
+            position.z = layout->pieces[i].position.z;
+            position.z *= 0.01f;
             func_001BAAA0(&position.x);
             switch (layout->pieces[i].type) {
             case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23:
