@@ -66,9 +66,11 @@ struct Object_00016200 {
 
 extern Object_00016200 data_0022FCE8;
 
+struct Desc_000E5380;
+
 // The second base (table 0x1CE1B8), two slots.
 struct Object_000C60C0 {
-    virtual void func_000C6090();
+    virtual void func_000C6090(Object_000C60C0 *previous, Desc_000E5380 *owner, int index);
     virtual void func_000C60C0();
 };
 
