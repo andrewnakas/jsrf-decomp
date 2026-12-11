@@ -154,7 +154,7 @@ void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
 // Degrees to angle units (65536 a turn).
 static inline int Angle(float degrees)
 {
-    return (int)(degrees * 182.04444f);
+    return (int)(degrees * 182.04445f);
 }
 
 // The child of Node whose table is at 0x1CD998 (destructor func_000B8610).

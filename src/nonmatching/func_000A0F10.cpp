@@ -1,4 +1,4 @@
-/* fuzzy: 81.2 */
+/* fuzzy: 81.4 */
 struct Vector3 {
     float x;
     float y;
@@ -270,7 +270,7 @@ void Object_000A1C50::func_000A0F10()
             value_118 = 1;
         }
         if (value_120) {
-            if (!func_0007F9E0() && (!value_124 || !value_9d8)) {
+            if (!func_0007F9E0() && (!value_124 || value_9d8)) {
                 value_120 = 0;
                 value_124 = 0;
                 value_128 = 1;

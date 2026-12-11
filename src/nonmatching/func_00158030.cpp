@@ -1,4 +1,4 @@
-/* fuzzy: 31.1 */
+/* fuzzy: 35.6 */
 /* sym: ?func_00157F10@Object_001E1498@@UAGJK@Z = 0x00158030 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
@@ -183,15 +183,13 @@ long __stdcall Object_001E1498::func_00157F10(unsigned long value)
     if (!mesh || mesh->unknown_18) {
         return 0;
     }
+    holder = 0;
     for (i = 0; i < value_0C; i++) {
         if (!value_08[i].buffer) {
+            holder = &value_08[i];
             break;
         }
     }
-    if (i >= value_0C) {
-        return 0;
-    }
-    holder = &value_08[i];
     if (!holder) {
         return 0;
     }

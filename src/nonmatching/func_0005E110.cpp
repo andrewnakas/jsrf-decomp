@@ -1,4 +1,4 @@
-/* fuzzy: 62.0 */
+/* fuzzy: 68.4 */
 double func_0017C61D(double value);
 double func_0017C54F(double value);
 unsigned int func_0014C690(float value);
@@ -61,31 +61,21 @@ int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_0
     scale->x = 1.0f;
     scale->z = 1.0f;
     scale->y = 1.0f;
-    if (time < 0.0f) {
-        return 0;
-    }
-    if ((float)motion->frames <= time) {
-        return 0;
-    }
-    if (bone >= motion->bones) {
-        return 0;
-    }
-    Key_0005F060 *key = &motion->keys[bone];
-    int first = func_0014C690((float)func_0017C61D(time));
-    int second = func_0014C690((float)func_0017C54F(time));
-    float blend = time - (float)first;
-    if (key->flags & 1) {
-        func_0014C8B0(&out->position, &key->positions[first], &key->positions[second], blend);
-    }
-    if (key->flags & 0x10) {
-        if (first <= second) {
-            func_0005D3B0(key->rotations[second], key->rotations[first], &angles->x, blend, 0);
-        } else {
-            func_0005D3B0(key->rotations[second], key->rotations[first], &angles->x, blend, 1);
+    if (time >= 0.0f && (float)motion->frames > time && bone < motion->bones) {
+        Key_0005F060 *key = &motion->keys[bone];
+        int first = func_0014C690((float)func_0017C61D(time));
+        int second = func_0014C690((float)func_0017C54F(time));
+        float blend = time - (float)first;
+        if (key->flags & 1) {
+            func_0014C8B0(&out->position, &key->positions[first], &key->positions[second], blend);
         }
+        if (key->flags & 0x10) {
+            func_0005D3B0(key->rotations[second], key->rotations[first], &angles->x, blend, first > second ? 1 : 0);
+        }
+        if (key->flags & 4) {
+            func_0014C8B0(scale, &key->scales[first], &key->scales[second], blend);
+        }
+        return 1;
     }
-    if (key->flags & 4) {
-        func_0014C8B0(scale, &key->scales[first], &key->scales[second], blend);
-    }
-    return 1;
+    return 0;
 }
