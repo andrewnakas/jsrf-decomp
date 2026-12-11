@@ -42,22 +42,19 @@ struct Interface_00251D74 {
 
 extern Interface_00251D74 *data_00251D74;
 
-// A 0x1c-byte record: the kinds' table at 0x1F9260 and the three parts at 0x1F9148, 0x1F9164 and 0x1F9180.
+// A 0x1c-byte record: the kinds' table at 0x1F9260 and the glow table at 0x1F9148 (ten records, the first three
+// copied into the parts).
 struct Record_00044940 {
     int unknown_00[7];
 };
 
 extern Record_00044940 data_001F9260[];
-extern Record_00044940 data_001F9148;
-extern Record_00044940 data_001F9164;
-extern Record_00044940 data_001F9180;
+extern Record_00044940 data_001F9148[];
 extern int data_001F92D8;
 
 // What +0xdc points at (0x54 bytes): three records.
 struct Parts_00044940 {
-    Record_00044940 first;
-    Record_00044940 second;
-    Record_00044940 third;
+    Record_00044940 records[3];
 };
 
 // What +0x138 points at (0x60 bytes).
@@ -136,9 +133,9 @@ Object_00044AE0::Object_00044AE0(Node *owner, int id, unsigned int flags, int ki
     info = data_001F9260[record];
     parts = new Parts_00044940;
     memset(parts, 0, sizeof(Parts_00044940));
-    parts->first = data_001F9148;
-    parts->second = data_001F9164;
-    parts->third = data_001F9180;
+    for (int k = 0; k < 3; k++) {
+        parts->records[k] = data_001F9148[k];
+    }
     block = new Block_00044940;
     memset(block, 0, sizeof(Block_00044940));
     unknown_c8 = func_0014C640(0x271c);

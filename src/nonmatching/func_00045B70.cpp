@@ -1,4 +1,4 @@
-/* fuzzy: 97.1 */
+/* fuzzy: 99.4 */
 struct Vector3 {
     float x;
     float y;
@@ -117,9 +117,7 @@ struct Record_00044940 {
     int unknown_18;
 };
 
-extern Record_00044940 data_001F9148;
-extern Record_00044940 data_001F9164;
-extern Record_00044940 data_001F9180;
+extern Record_00044940 data_001F9148[];
 
 struct Buffer_00045B70 {
     virtual void __stdcall slot0();
@@ -168,9 +166,9 @@ struct Object_00044AE0 {
 // depth 10, coloured and sized between its near and far values by (1 - distance) / (1 - farEnd), at most 1.
 void Object_00044AE0::func_00045B70()
 {
-    glows[0] = data_001F9148;
-    glows[1] = data_001F9164;
-    glows[2] = data_001F9180;
+    for (int k = 0; k < 3; k++) {
+        glows[k] = data_001F9148[k];
+    }
     SET_STAGE(data_00251D54, 0, data_00252790.func_0006E130(texture));
     for (int i = 0; i < 3; i++) {
         float screen[2];
