@@ -22,7 +22,15 @@ struct Object_00136270 {
 extern unsigned int data_0022C898[5];
 extern Size_0022C8AC data_0022C8AC[5];
 extern unsigned short data_0025C328[];
-extern unsigned char data_0025E328;
+// The 16-byte save header: the kind of picture, then "JSRF".
+struct Header_0025E328 {
+    unsigned char kind;
+    char unknown_1[3];
+    char magic[4];
+    char unknown_8[8];
+};
+
+extern Header_0025E328 data_0025E328;
 extern void *data_0025ECA8[4][5];
 
 // When func_00136270 gives 1 for the index and value, copies the picture at data_0025C328 into the texture of the
@@ -30,7 +38,7 @@ extern void *data_0025ECA8[4][5];
 int Object_00136270::func_00136350(int row, int index, int value)
 {
     if (func_00136270(index, value) == 1) {
-        unsigned int kind = data_0025E328;
+        unsigned int kind = data_0025E328.kind;
         unsigned short *pixels;
         ((Texture_00136350 *)data_0025ECA8[row][kind])->slot4(&pixels, 0, 0);
         unsigned short *out = pixels;

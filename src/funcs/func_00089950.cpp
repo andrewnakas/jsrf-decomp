@@ -26,14 +26,14 @@ struct Object_000A1C50 {
     void func_0007F110(Vector3 *out, const Move_0007F110 *move);
     void func_0007F140(Vector3 *out, const Move_0007F110 *move);
     void func_0007F340(Vector3 *out, const Move_0007F110 *move, int kind);
-    void func_00082FB0(Vector3 *out, const Move_0007F110 *move);
-    void func_00089950(Vector3 *out, const Move_0007F110 *move, int kind, const Plane_0007F030 *plane);
+    void func_00082FB0(Vector3 *out, Move_0007F110 *move);
+    void func_00089950(Vector3 *out, Move_0007F110 *move, int kind, const Plane_0007F030 *plane);
 };
 
 // The step for a move by its kind (1 func_0007F110, 2 func_0007F140, 3 func_00082FB0, 4 and up func_0007F340; 0
 // leaves `out` alone), laid onto the face when there is one (the difference of the feet of the step and of the
 // origin, func_0014BD00).
-void Object_000A1C50::func_00089950(Vector3 *out, const Move_0007F110 *move, int kind, const Plane_0007F030 *plane)
+void Object_000A1C50::func_00089950(Vector3 *out, Move_0007F110 *move, int kind, const Plane_0007F030 *plane)
 {
     Vector3 step;
     switch (kind) {

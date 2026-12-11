@@ -11,12 +11,12 @@ float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 
 struct Object_000A1C50 {
     void func_0007EDC0(Vector3 *out, int path, int index, int count);
-    void func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, int e, int f, float g);
+    void func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, float e, int f, float g);
 };
 
 // Samples a point along the grind/path polyline at distance `g` from `a`, stepping forward (`f != 0`) or backward
 // (`f == 0`) from segment index `d` via func_0007EDC0 and interpolating along the unit segment direction.
-void Object_000A1C50::func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, int e, int f, float g)
+void Object_000A1C50::func_00082CA0(Vector3 *out, Vector3 *a, int b, int c, int d, float e, int f, float g)
 {
     Vector3 dir;
     Vector3 p0;
