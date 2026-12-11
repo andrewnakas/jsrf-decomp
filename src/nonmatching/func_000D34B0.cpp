@@ -100,10 +100,10 @@ struct Object_000D27F0 {
 
 // Finds the first kind-0 frame of the list at 0xf90. With 0x88 clear: the direction at 0x40 comes from the frame
 // (func_000C1490, flattened and normalised unless zero); when the player (object 0x2c) counts at 0xe60, the owner
-// stops and climbs at 0.927, state 0x15 / 0x30 at 0xf30 0x10 when the player's side of the direction is ahead, else
-// 0x17 / 0x12; its flags change (0x6008000 off, 0x1000000 on), func_000D27A0 runs and it gets message 0x10. With 0x88
-// set: the direction is the owner's heading, it climbs at 0.1 (state 0x19, 0x14 at 0xf30), and the model poses at the
-// owner turned a half turn (data at 0xf10, frame 9) to place the position at 0x14.
+// stops and climbs at 0.9259259 (25/27), state 0x15 / 0x30 at 0xf30 0x10 when the player's side of the direction
+// is ahead, else 0x17 / 0x12; its flags change (0x6008000 off, 0x1000000 on), func_000D27A0 runs and it gets
+// message 0x10. With 0x88 set: the direction is the owner's heading, it climbs at 0.1 (state 0x19, 0x14 at 0xf30),
+// and the model poses at the owner turned a half turn (data at 0xf10, frame 9) to place the position at 0x14.
 void Object_000D27F0::func_000D34B0()
 {
     for (Frame_000C1490 *frame = frames; frame; frame = frame->next) {
@@ -122,7 +122,7 @@ void Object_000D27F0::func_000D34B0()
                 Vector3 side;
                 func_0014C3B0(&side, &owner->value_74, &direction);
                 if (side.y >= 0.0f) {
-                    owner->climb = 0.927f;
+                    owner->climb = 0.9259259f;
                     state = 0x15;
                     value_f30 = 0x10;
                     owner->flags &= 0xf9ff7fff;
@@ -147,7 +147,7 @@ void Object_000D27F0::func_000D34B0()
                 func_001BAA50();
                 return;
             }
-            owner->climb = 0.927f;
+            owner->climb = 0.9259259f;
             state = 0x17;
             value_f30 = 0x12;
             owner->flags &= 0xf9ff7fff;
