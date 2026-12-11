@@ -1,4 +1,4 @@
-/* fuzzy: 71.2 */
+/* fuzzy: 74.1 */
 struct Vector3 {
     float x;
     float y;
@@ -515,14 +515,23 @@ struct Object_0004ABA0 : Node {
     void func_000540B0(int id, int zero, int first, int second, int third);
     void func_000585E0(Entry_0005BA00 *entries, unsigned int index);
 
-    // Takes the area and the position of spot `spot` (if any) into `place`; returns the position it stored.
+    // Takes the area and the position of spot `spot` (if any) into `place`; returns the position it stored. The six
+    // area words are copied one by one (retail has six moves, a struct copy would be `rep movsd`).
     __forceinline Vector3 *placeAt(Place_000585E0 *place, unsigned int slot, int spot)
     {
         Vector3 *position = 0;
         if (spot >= 0) {
             Spot_000585E0 *from = &level->spots[spot];
-            if (from->kind == 0 || from->kind == 2) {
-                place->area = from->area;
+            switch (from->kind) {
+            case 0:
+            case 2:
+                place->area.values[0] = from->area.values[0];
+                place->area.values[1] = from->area.values[1];
+                place->area.values[2] = from->area.values[2];
+                place->area.values[3] = from->area.values[3];
+                place->area.values[4] = from->area.values[4];
+                place->area.values[5] = from->area.values[5];
+                break;
             }
             if (from->kind > 0 && from->kind <= 2) {
                 position = &positions[slot];
@@ -536,8 +545,8 @@ struct Object_0004ABA0 : Node {
 // Runs script event `index` of `entries` once its conditions hold. Kinds 0x2c-0x39 also start a load when none runs
 // (remembered at +0x238/+0x23c for func_0005B570); the main switch handles kinds 0x3a-0xd7, and every handled kind
 // but a few sets the event's flags at the end.
-// Not matching: retail keeps a separate func_0004D900 / func_00039D80 tail per case where ours shares one, copies
-// the 24-byte area field by field (ours `rep movsd`), tests `kind` with sub/dec chains and has a 4 byte smaller frame.
+// Not matching: retail keeps a separate func_0004D900 / func_00039D80 tail per case where ours shares one, tests
+// `kind` with sub/dec chains and has a 4 byte smaller frame (it keeps locals in the dead `entries`/`index` slots).
 void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
 {
     if (!data_001EFFB0.func_00039D40(entries[index].conditions, entries[index].conditionCount)) {
@@ -724,14 +733,16 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 place = object;
                 data_0022FCE0->func_000127C0(slot + 0x6d, (int)object);
                 data_0022FCE0->func_000127C0(slot + 0x8d, 0);
-                if (object->kind != 2) {
-                    data_0022FCE0->func_000127C0(slot + 0xad, -1);
-                } else if (level->unknown_1c) {
-                    data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b);
-                } else if (entries[index].b < 0) {
-                    data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b);
+                if (object->kind == 2) {
+                    if (level->unknown_1c) {
+                        data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b);
+                    } else if (entries[index].b < 0) {
+                        data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b);
+                    } else {
+                        data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b + 4);
+                    }
                 } else {
-                    data_0022FCE0->func_000127C0(slot + 0xad, entries[index].b + 4);
+                    data_0022FCE0->func_000127C0(slot + 0xad, -1);
                 }
                 data_0022FCE0->func_000127C0(slot + 0x2d, key);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
