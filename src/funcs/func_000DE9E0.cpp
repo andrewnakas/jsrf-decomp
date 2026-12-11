@@ -67,7 +67,7 @@ void func_0005DAA0(void *pointer);
 void func_000C5670(void *parent, Vector3 *position, Vector3 *direction, int kind);
 void func_000FEC30(int value, const Vector3 *position);
 void __fastcall func_0014C4C0(Vector3 *out, const Vector3 *from, const Vector3 *to);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

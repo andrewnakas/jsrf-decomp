@@ -42,7 +42,7 @@ struct Record_0006A1F0 {
     int references;
 };
 
-struct Object_0006A1B0 {
+struct Object_0006A720 {
     char unknown_000[0x14];
     Record_0006A1F0 *records;
     Slot_0006A1B0 *slots;
@@ -55,7 +55,7 @@ struct Object_0006A1B0 {
 // Releases the slots of a part: drops a reference to each record of a slot's data (freeing the record's buffer and
 // deleting its model with the last one), deletes the data, and hands the slot's ids back to object 0x252790
 // (func_0006E8D0).
-void Object_0006A1B0::func_0006A1F0(int part)
+void Object_0006A720::func_0006A1F0(int part)
 {
     for (unsigned int i = parts->first[part]; i < parts->first[part + 1]; i++) {
         if (slots[i].data) {

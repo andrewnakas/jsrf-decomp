@@ -139,7 +139,7 @@ extern Object_0006A960 data_0020C6C0;
 
 unsigned int func_000B9B50(Model_00101A70 *model, float *depth);
 float func_000B9C70(float value);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
 void __fastcall func_001BA950(Matrix_001BA950 *matrix);

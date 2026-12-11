@@ -131,7 +131,7 @@ struct Device_00251D6C {
 extern Device_00251D6C *data_00251D6C;
 extern int data_001FA1D0;
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BA8A0();
 void __fastcall func_001BAAA0(float *vector);
 void func_001BB650(float scale);

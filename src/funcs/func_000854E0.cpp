@@ -1,6 +1,6 @@
 /* sym: ?func_00011C80@Object_00086060@@UAEXH@Z = 0x000854E0 */
 struct Frame_000479D0;
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB2E0(int handle);

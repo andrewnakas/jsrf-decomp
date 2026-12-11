@@ -11,7 +11,7 @@ void __fastcall func_0014C3B0(Vector3 *out, const Vector3 *a, const Vector3 *b);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 int func_0014C7D0(float x, float z);
 float func_0014C820(float value);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void __fastcall func_001BAAA0(float *vector);

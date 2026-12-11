@@ -18,7 +18,7 @@ struct Object_000A1C50 {
     int pitch;
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
 void func_001BAA60(float x, float y, float z);

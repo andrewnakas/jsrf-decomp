@@ -76,7 +76,7 @@ struct Object_00015D50 {
 void __fastcall func_001BAAA0(float *vector);
 void __fastcall func_001BB330(int angle);
 void func_001BB2B0(float scale);
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 
 // The base with a pure slot 0 (table 0x1CE304).

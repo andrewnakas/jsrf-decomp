@@ -42,7 +42,7 @@ struct Object_00047470 {
     void func_000480C0(unsigned int index);
 };
 
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 
 extern unsigned int data_0021B010[2];

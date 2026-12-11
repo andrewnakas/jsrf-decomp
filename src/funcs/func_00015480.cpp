@@ -6,7 +6,7 @@ struct Vector3 {
 
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void func_001BAA00();
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAAA0(float *matrix);
 void __fastcall func_001BAB20(Vector3 *to, const Vector3 *from);
 void __fastcall func_001BAA50();

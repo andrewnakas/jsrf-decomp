@@ -15,7 +15,7 @@ struct Player_000D4860 { char unknown_00[0xe60]; unsigned int count; };
 struct Object_000C5B50 { char unknown_00[0xa4]; unsigned int flags; };
 struct Object_00047470 { void func_000480C0(unsigned int); };
 struct Models_000CED90 { Object_00047470 *body; };
-void func_001BA9C0();
+void __fastcall func_001BA9C0();
 void __fastcall func_001BAA50();
 struct Object_000CE9D0 {
     char unknown_00[4]; Object_000C5B50 *owner; int state;
