@@ -1,4 +1,4 @@
-/* fuzzy: 72.8 */
+/* fuzzy: 73.7 */
 struct Vector3 {
     float x;
     float y;
@@ -183,11 +183,10 @@ int Object_000A1C50::func_0009B4E0(int arg0, int arg1)
     int heading = func_0014C7D0(diff.x, diff.z);
     func_001BAA00();
     func_001BB330(heading);
-    Vector3 base;
-    base.x = 0.0f;
-    base.y = 0.5f;
-    base.z = 0.866f;
-    func_001BAB20(&dir_c28, &base);
+    targetPos.x = 0.0f;
+    targetPos.y = 0.5f;
+    targetPos.z = 0.866f;
+    func_001BAB20(&dir_c28, &targetPos);
     func_001BAA50();
 
     if (!func_000A0320() && (state_e50 == 1 || state_e50 == 0)) {

@@ -1,5 +1,4 @@
 /* sym: ??0Object_000C51D0@@QAE@PAUNode@@HIPAUVector3@@1@Z = 0x000C51D0 */
-/* sym: ??1Object_000C51D0@@UAE@XZ = 0x000C5800 */
 /* sym: ??1Object_000C4CF0@@UAE@XZ = 0x000C4E50 */
 /* sym: ??0Object_000C4CF0@@QAE@PAUNode@@HIPAUVector3@@1@Z = 0x000C4CF0 */
 /* sym: ?func_00011C90@Object_000C4CF0@@UAEXXZ = 0x000C4EB0 */
@@ -149,7 +148,6 @@ struct Object_000C4CF0 : Node {
 // The child of func_000C4CF0's class with the table at 0x1CDEB0 (constructor func_000C51D0).
 struct Object_000C51D0 : Object_000C4CF0 {
     Object_000C51D0(Node *owner, int id, unsigned int flags, Vector3 *position, Vector3 *direction);
-    virtual ~Object_000C51D0();
     virtual void func_00011C90_10();
     virtual void func_00011C90_11();
     virtual void func_00011C90_12();

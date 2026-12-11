@@ -1,4 +1,4 @@
-/* fuzzy: 66.7 */
+/* fuzzy: 70.4 */
 struct Guid;
 struct Target;
 struct Unknown;
@@ -72,9 +72,9 @@ long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *d
         return 0x800401F1;
     if (!sound || !description || description->size != 0xc)
         return 0x80070057;
+    func_0019E4C6(sound);
     this->sound = sound;
     long result = 0;
-    func_0019E4C6(sound);
     unsigned int i = 0;
     for (; i < description->count; i++)
     {
@@ -83,13 +83,11 @@ long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *d
             break;
     }
     if (0 > result)
-    {
         func_0016A5C0(0);
-        if (this->sound)
-        {
-            func_0019E4DC(this->sound);
-            this->sound = 0;
-        }
+    if (0 > result && this->sound)
+    {
+        func_0019E4DC(this->sound);
+        this->sound = 0;
     }
     return result;
 }
