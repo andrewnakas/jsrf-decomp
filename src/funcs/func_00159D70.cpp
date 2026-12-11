@@ -27,7 +27,7 @@ struct Object_001E1640 {
     virtual long __stdcall func_00159D00(Sound *sound);  // slot 11
     virtual long __stdcall func_00159700(unsigned long argument1, unsigned long argument2);  // slot 12
     virtual long __stdcall func_00159860(int index);  // slot 13
-    virtual long __stdcall func_00159890(unsigned long argument1, unsigned long argument2);  // slot 14
+    virtual void __stdcall func_00159890(unsigned long index, const float *values);  // slot 14
     virtual int __stdcall func_001595E0(Item *item, int *extra);  // slot 15
     virtual void __stdcall func_00159600(Holder *holder);  // slot 16
     virtual long __stdcall func_0015D1C0(unsigned long argument1, unsigned long argument2,
