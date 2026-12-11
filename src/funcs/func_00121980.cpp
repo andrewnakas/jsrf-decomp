@@ -1,5 +1,5 @@
-/* fuzzy: 93.8 */
 /* sym: ?func_00011C90@Object_001217D0@@UAEXXZ = 0x00121980 */
+extern "C" void *memset(void *destination, int value, unsigned int size);
 int func_00024650();
 void func_00024620(unsigned int colour, float time);
 
@@ -107,9 +107,7 @@ void Object_001217D0::func_00011C90()
     scene->camera.x = -24.0f;
     scene->camera.y = 5.4f;
     scene->camera.z = 100.0f;
-    for (int i = 0; i < 0x89; i++) {
-        scene->marks[i] = 0;
-    }
+    memset(scene->marks, 0, sizeof(scene->marks));
     scene->marks[10] = 1;
     scene->marks[0] = 1;
     scene->marks[1] = 1;
