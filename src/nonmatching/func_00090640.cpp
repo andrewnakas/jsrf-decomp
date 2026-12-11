@@ -1,4 +1,4 @@
-/* fuzzy: 79.2 */
+/* fuzzy: 96.8 */
 struct Vector3 {
     float x;
     float y;
@@ -209,7 +209,6 @@ int Object_000A1C50::func_00090640(int *result)
     Vector3 normal;
     Vector3 target;
     Vector3 side;
-    Vector3 step;
     Vector3 to[5];
     Vector3 centre;
     Vector3 right;
@@ -219,7 +218,6 @@ int Object_000A1C50::func_00090640(int *result)
     Vector3 moved[5];
     Vector3 probe;
     Move_0007F110 move;
-    Contact_000C4A90 *nearest;
     int angle;
     unsigned int count;
     unsigned int more;
@@ -261,6 +259,7 @@ int Object_000A1C50::func_00090640(int *result)
         func_001BAA50();
         if (value_e00 != 0 ? data_0022FCE8.func_00018260(&model_1e0, &centre, &left, &hit, 0x20, -1)
                            : data_0022FCE8.func_00018260(&model_1e0, &centre, &right, &hit, 0x20, -1)) {
+            Contact_000C4A90 *nearest;
             if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest)) {
                 EdgeContact_0008F070 *edge = (EdgeContact_0008F070 *)nearest;
                 normal = edge->normal;
@@ -291,6 +290,7 @@ int Object_000A1C50::func_00090640(int *result)
             count = func_00088620(&points_13c[3], &to[3], 0, move.walls, count, 0x1124, 2.0f);
             count = func_00088620(&points_13c[4], &to[4], 0, move.walls, count, 0x1124, 2.0f);
             if (count > 0) {
+                Vector3 step;
                 func_00089950(&step, &move, count, 0);
                 func_0014C300(&moved[0], &to[0], &step);
                 func_0014C300(&moved[1], &to[1], &step);
