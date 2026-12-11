@@ -1,4 +1,4 @@
-/* fuzzy: 31.8 */
+/* fuzzy: 35.7 */
 struct Vector3 {
     float x;
     float y;
@@ -118,13 +118,13 @@ void Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argument, Wa
                             unsigned int n = walls[j].count;
                             unsigned int m;
                             for (m = 0; m < walls[j].count; m++) {
-                                if (walls[j].points[m].x == face->corners[k].x && walls[j].points[m].y == face->corners[k].y &&
-                                    walls[j].points[m].z == face->corners[k].z) {
+                                if (walls[j].points[m].x == hits.faces[i].corners[k].x && walls[j].points[m].y == hits.faces[i].corners[k].y &&
+                                    walls[j].points[m].z == hits.faces[i].corners[k].z) {
                                     break;
                                 }
                             }
                             if (m >= n && n < 20) {
-                                walls[j].points[n] = face->corners[k];
+                                walls[j].points[n] = hits.faces[i].corners[k];
                                 walls[j].count++;
                             }
                         }
