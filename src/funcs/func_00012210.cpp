@@ -1,5 +1,4 @@
-/* fuzzy: 95.0 */
-/* sym: ??0Game@@QAE@PAX0@Z = 0x00012210 */
+/* sym: ??0Game@@QAE@HH@Z = 0x00012210 */
 /* sym: ??1Game@@UAE@XZ = 0x00012390 */
 /* sym: ??0Context_00251D7C@@QAE@XZ = 0x0005F180 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -43,12 +42,12 @@ struct NodeList {
 
 // The game (constructor 0x12210, table 0x1C4458).
 struct Game {
-    Game(void *a, void *b);
+    Game(int a, int b);
     virtual ~Game();
 
     int unknown_0004;
-    void *b;
-    void *a;
+    int b;
+    int a;
     long context;
     int unknown_0014;
     int unknown_0018;
@@ -95,17 +94,17 @@ struct Game {
 // (func_00065940), empties the two node lists, clears the pass flags and the tables at +0x98, sets +0x1c to 1,
 // installs the default vertical blank callback (func_0015F9E0(0)), seeds both random generators with 0x416c and
 // takes two ids of 0x200 and 0x80 from func_0006E360 of 0x252790.
-Game::Game(void *a, void *b)
+Game::Game(int a, int b)
 {
     this->b = b;
     this->a = a;
     data_00251D7C = new Context_00251D7C;
-    context = data_00251D7C->func_0005F350(this->a, this->b);
+    context = data_00251D7C->func_0005F350((void *)this->a, (void *)this->b);
     func_00065940();
+    lists[0].head = 0;
     lists[0].tail = &lists[0].head;
-    *lists[0].tail = 0;
+    lists[1].head = 0;
     lists[1].tail = &lists[1].head;
-    *lists[1].tail = 0;
     unknown_003c = 0;
     unknown_0038 = 0;
     pass_40 = 0;
