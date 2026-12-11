@@ -46,7 +46,7 @@ struct Object_000E0440 {
 
 extern Object_000C1270 *data_00257CE4;
 
-void func_0005E110(Motion_000E1240 *motion, float time, int flags, Pose_000E1240 *out);
+int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_000E1240 *out);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 
 // Takes the last frame's position of the other side's motion (entry 1 - side + 2 * index of the set at +0xbc,

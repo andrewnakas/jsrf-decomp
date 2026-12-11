@@ -19,8 +19,8 @@ struct Sample_0005F060 {
     int mode;
 };
 
-void func_0005E270(void *target, Key_0005F060 **firstKeys, float firstTime, const Sample_0005F060 *second,
-                   const Sample_0005F060 *blend);
+void func_0005E270(void *target, Key_0005F060 **firstKeys, int frame, Sample_0005F060 *second,
+                   Sample_0005F060 *blend);
 
 void func_0005EAF0(void *target, Motion_0005F060 *first, float firstTime, Motion_0005F060 *second, float secondTime,
                    Motion_0005F060 *blend, float blendTime)
@@ -50,5 +50,5 @@ void func_0005EAF0(void *target, Motion_0005F060 *first, float firstTime, Motion
     blendSample.blend = blendTime - (float)(int)func_0014C690((float)func_0017C61D(blendTime));
 
     firstKeys = first->keys;
-    func_0005E270(target, &firstKeys, firstTime, &secondSample, &blendSample);
+    func_0005E270(target, &firstKeys, *(int *)&firstTime, &secondSample, &blendSample);
 }
