@@ -1,4 +1,4 @@
-/* fuzzy: 81.7 */
+/* fuzzy: 88.4 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
@@ -342,10 +342,10 @@ struct Object_001E3B90 {
     unsigned long unknown_24c;
     unsigned long unknown_250;
     unsigned long unknown_254;
-    unsigned long unknown_258;
+    long unknown_258;
     long unknown_25c;
     unsigned long unknown_260;
-    unsigned long unknown_264;
+    long unknown_264;
     unsigned long unknown_268;
     unsigned long unknown_26c;
     unsigned long unknown_270;
@@ -415,14 +415,13 @@ long __stdcall Object_001E3B90::func_0016CFF0()
             func_0019F1F4(buffer, &play, 0);
             if (play >= unknown_278 && play < unknown_27c)
             {
-                long volume = unknown_264 + unknown_258;
-                if (volume >= 10000)
+                if (unknown_264 + unknown_258 >= 10000)
                 {
                     unknown_258 = 10000;
                     unknown_24c &= ~4;
                 }
                 else
-                    unknown_258 = volume;
+                    unknown_258 += unknown_264;
                 result = func_0016C4F0(unknown_258);
             }
         }
