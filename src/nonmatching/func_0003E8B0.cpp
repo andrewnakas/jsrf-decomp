@@ -1,0 +1,42 @@
+/* fuzzy: 63.8 */
+struct Entry_0003E830 {
+    char unknown_000[0x98];
+    unsigned int slots;
+    char unknown_09c[8];
+    unsigned int bits_a4;
+    char unknown_0a8[4];
+    unsigned int bits_ac;
+    char unknown_0b0[0xc];
+    unsigned int state;
+    char unknown_0c0[4];
+    int unknown_c4;
+    char unknown_0c8[0x44];
+    Entry_0003E830 *next;
+};
+
+struct Object_0003E750 {
+    char unknown_000[0x808];
+    Entry_0003E830 *entries;
+
+    int func_0003E8B0(int second);
+};
+
+// 0 when a free entry in state 3 or later has a 3-bit slot (in the word at +0xa4, or at +0xac when `second` is set)
+// that is 7, else 1.
+int Object_0003E750::func_0003E8B0(int second)
+{
+    for (Entry_0003E830 *entry = entries; entry; entry = entry->next) {
+        if (!entry->unknown_c4 && entry->state >= 3) {
+            unsigned int i;
+            for (i = 0; i < entry->slots; i++) {
+                if (((second ? entry->bits_ac : entry->bits_a4) >> (i * 3) & 7) == 7) {
+                    break;
+                }
+            }
+            if (i < entry->slots) {
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
