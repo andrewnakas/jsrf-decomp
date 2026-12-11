@@ -1,4 +1,3 @@
-/* fuzzy: 89.2 */
 struct Guid;
 struct Unknown;
 
@@ -103,40 +102,42 @@ struct Object_001E3FE4 {
 // size with the byte at +0x24. 0x800401F0 (not initialised) while +0xc is null.
 long __stdcall Object_001E3FE4::func_00177690(void *buffer, unsigned long size, unsigned long *read, unsigned long flags)
 {
+    long result;
     if (inner) {
         Status status;
         memset(&status, 0, sizeof(status));
         status.size = 0x10;
         status.mask = 2;
-        long status_result = inner->slot11(&status);
-        if (status_result < 0)
-            return status_result;
-        unsigned __int64 position;
-        status_result = inner->slot6(&position);
-        if (status_result < 0)
-            return status_result;
-        unsigned long count = 0;
-        long result = inner->slot4(buffer, size, &count, flags);
+        result = inner->slot11(&status);
         if (result >= 0) {
-            unsigned __int64 end = size + position;
-            for (Object_00175AD0::iterator node = list.begin(); node != list.end(); ++node) {
-                unsigned __int64 limit = node->end != 0 ? node->end : status.length;
-                if (position < limit && end >= node->start) {
-                    unsigned __int64 from = position < node->start ? node->start : position;
-                    unsigned __int64 to = end > limit ? limit : end;
-                    if (from < to)
-                        memset((char *)buffer + (unsigned long)(from - position), node->fill, (unsigned long)(to - from));
+            unsigned __int64 position;
+            result = inner->slot6(&position);
+            if (result >= 0) {
+                unsigned long count = 0;
+                result = inner->slot4(buffer, size, &count, flags);
+                if (result >= 0) {
+                    unsigned __int64 end = size + position;
+                    for (Object_00175AD0::iterator node = list.begin(); node != list.end(); ++node) {
+                        unsigned __int64 limit = node->end != 0 ? node->end : status.length;
+                        if (position < limit && end >= node->start) {
+                            unsigned __int64 from = position < node->start ? node->start : position;
+                            unsigned __int64 to = end > limit ? limit : end;
+                            if (from < to)
+                                memset((char *)buffer + (unsigned long)(from - position), node->fill,
+                                       (unsigned long)(to - from));
+                        }
+                    }
                 }
+                if ((flags & 0x10) && count < size) {
+                    unsigned long rest = size - count;
+                    memset((char *)buffer + count, unknown_24, rest);
+                    count += rest;
+                }
+                if (read)
+                    *read = count;
             }
         }
-        if ((flags & 0x10) && count < size) {
-            unsigned long rest = size - count;
-            memset((char *)buffer + count, unknown_24, rest);
-            count += rest;
-        }
-        if (read)
-            *read = count;
-        return result;
-    }
-    return 0x800401F0;
+    } else
+        result = 0x800401F0;
+    return result;
 }
