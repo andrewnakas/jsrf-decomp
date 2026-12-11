@@ -60,7 +60,7 @@ struct Info_0004D460 {
 
 void func_0004EA50(Info_0004D460 *info);
 void func_001166B0(int value);
-void func_00118780(int value);
+int func_00118780(int value);
 unsigned int func_0014C690(float value);
 
 struct StageEntry_00078520 {

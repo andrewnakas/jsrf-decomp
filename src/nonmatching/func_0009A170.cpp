@@ -17,7 +17,7 @@ void __fastcall func_001BAA50();
 void __fastcall func_001BAC00(Vector3 *out, const Vector3 *in);
 void __fastcall func_001BB2E0(int angle);
 void __fastcall func_001BB380(int angle);
-void __fastcall func_001BB5E0();
+void func_001BB5E0();
 
 // The scene node base class (0x44 bytes).
 struct Node {

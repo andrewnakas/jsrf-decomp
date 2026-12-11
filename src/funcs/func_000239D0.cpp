@@ -1,6 +1,6 @@
 /* sym: ??1Object_000239D0@@UAE@XZ = 0x000239D0 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
-void func_00118780(int value);
+int func_00118780(int value);
 
 struct Node {
     Node(Node *owner, int id, unsigned int flags);

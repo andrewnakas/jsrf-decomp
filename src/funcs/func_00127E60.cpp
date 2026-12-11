@@ -75,7 +75,7 @@ struct Object_00120420 {
     void func_00122300();
     void func_0012BDA0();
     void func_0012BDF0();
-    void func_0012EB90(int first, int second);
+    int func_0012EB90(int first, int second);
     void func_00130780();
     void func_001307C0();
     void func_00132BC0();
