@@ -73,12 +73,13 @@ struct Object_00047470 {
     Frame_000479D0 *frames;
     Frame_000479D0 *frame;
 
-    void func_00047EE0();
+    int func_00047EE0();
 };
 
 // Passes the bounding sphere of the frame at +0xc (else the first frame), moved by the frame's matrix
-// (func_001BAAA0, func_001BAB20), to slot 39 of the device.
-void Object_00047470::func_00047EE0()
+// (func_001BAAA0, func_001BAB20), to slot 39 of the device, and returns its result (0x81860 stores it at +0xe78 as
+// the player's shown flag).
+int Object_00047470::func_00047EE0()
 {
     Frame_000479D0 *chosen = frame;
     if (!chosen)
@@ -90,5 +91,5 @@ void Object_00047470::func_00047EE0()
     sphere.radius = chosen->bounds.radius;
     func_001BAAA0(chosen->matrix);
     func_001BAB20(&sphere.center, &sphere.center);
-    data_00251D6C->slot39(&sphere);
+    return data_00251D6C->slot39(&sphere);
 }
