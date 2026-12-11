@@ -604,7 +604,10 @@ with `xbx cc`):
    however many (6 and 8 cases each doing `state = 4`). One use in a block that dominates them turns the web on:
    the bound check `cmp eax, N` of an N+1-case switch, a compare before the switch, or an assignment in the
    head. Uses inside a single arm are counted normally.
-3. **Push arguments** never use the cached register: `push 4` stays an immediate.
+3. **Push arguments** never use the cached register: `push 4` stays an immediate. This is about constant webs
+   only: a variable that holds 0 and stays live gives its register to an equal push argument. In
+   `func_00161B00`, `result = 0;` before `func_001615F0(count, 0)` gives retail's `xor ebp, ebp; push ebp`, and
+   `ebp` goes on to hold `result`.
 4. **Named locals** change nothing: `int k = 4;` used in place of the literal is copy-propagated, and the
    counts above apply to its uses.
 5. **Zero pinning.** Once 0 is cached, `if (mem)` and `if (mem == 0)` become `cmp x, reg` and count as
@@ -623,3 +626,25 @@ before the independent `color = ...` stops ours spilling `hundreds` and caching 
 `hundreds` in `ebx`, `tens` in `ebp` and `xor ebx, ebx` for the explicit `hundreds = 0` (68.6 -> 71.5, #614);
 reordering the declarations of the same locals changes nothing. When the uses already match retail's in count
 and position, try statement order of independent computations before anything else.
+
+### Shrink-wrapped prologues
+
+Retail sometimes pushes only `esi` at the entry, returns early with `pop esi; ret`, and pushes `ebx`/`ebp`/`edi`
+later. The reverse also happens: everything is pushed at the entry, and the early exits pop it all. MSVC 7.0
+pushes each callee-saved register in the block that dominates its uses if it can, and at the entry if it
+cannot. What decides it is where the function returns (lane 1, round 104; small models compiled with
+`xbx cc`/`xbx objdis`):
+
+1. Flat early returns at the top (`if (!inner) return 2;`) never block it. The pushes move past them even when
+   the rest of the function returns from inside a loop.
+2. A nested guard, `if (inner) { ... } return K;` (or `else result = K;`), puts the `K` exit at the end. The
+   pushes move past the guard's test only if the guarded block leaves by a single exit. A `return` inside the
+   block keeps every register the block uses at the entry, whether it is inside a loop or an inner
+   `if (x) return 1;`. So does an early `return` mixed with a result variable.
+3. The fix is a result variable and one `return`: else-arms assign the error codes, and loops `break` and test
+   the result after the loop. VC7 threads that test, so the error path still gets its own block.
+   `func_00161B00` went from 70.4 to a match (#617). The matched `func_00174060` has the same shape.
+4. An early test against 0 can also pin the pushes to the entry through a cached zero (rule 5 above).
+
+Not explained yet: in `func_00174CB0`, retail pushes `edi` at the entry although only the third else-if arm uses
+it. Ours moves the push into that arm with every shape tried (flat returns, else-if returns, a single result).
