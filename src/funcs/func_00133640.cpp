@@ -1,4 +1,3 @@
-/* fuzzy: 94.0 */
 struct Object_00120420 {
     char unknown_000[0xb44];
     int area;
@@ -18,20 +17,20 @@ void Object_00120420::func_00133640()
 {
     int value = (area * 4 + level) * 7 + stage + 1;
     int hundreds;
-    int tens = 0;
+    int tens;
     int ones;
     if (value >= 100) {
         hundreds = value / 100;
         tens = (value - hundreds * 100) / 10;
         ones = value - (tens + hundreds * 10) * 10;
+    } else if (value >= 10) {
+        hundreds = 0;
+        tens = value / 10;
+        ones = value - tens * 10;
     } else {
         hundreds = 0;
-        if (value >= 10) {
-            tens = value / 10;
-            ones = value - tens * 10;
-        } else {
-            ones = value & 0xf;
-        }
+        tens = 0;
+        ones = value & 0xf;
     }
     func_0003D610(344.0f, 409.0f, 1.0f, 0xffffffff, 0.8f, 0.5f, data_0022C608[hundreds]);
     func_0003D610(356.0f, 409.0f, 1.0f, 0xffffffff, 0.8f, 0.5f, data_0022C608[tens]);
