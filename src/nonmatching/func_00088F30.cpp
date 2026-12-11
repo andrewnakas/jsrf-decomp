@@ -1,4 +1,4 @@
-/* fuzzy: 33.8 */
+/* fuzzy: 33.5 */
 struct Vector3 {
     float x;
     float y;
@@ -92,7 +92,8 @@ struct Object_000A1C50 {
 
     int func_0007F030(const Plane_0007F030 *plane, const Plane_0007F030 *other, const Vector3 *points);
     int func_0007F0A0(const Plane_0007F030 *plane, const Vector3 *points, unsigned int count);
-    void func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count, int mask, float radius);
+    unsigned int func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count, int mask,
+                               float radius);
 };
 
 // Like func_00088620, for five sweeps of the player's shape (+0x1e0), from[t] to to[t]: each touched triangle (and
@@ -101,8 +102,9 @@ struct Object_000A1C50 {
 // kind 0 (up to 20). Then a wall of kind 0 that holds all of another's corners on its plane one way only gives way (a
 // wall of another kind only removes walls of kind 0). Last, when a wall of kind 0 holds all of a later wall's corners,
 // the one flagged 0x100 alone goes, else the shallower one (along a short sweep) or the one facing the sweep less.
-void Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count, int mask,
-                                   float radius)
+// Returns the new wall count.
+unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *walls, unsigned int count,
+                                           int mask, float radius)
 {
     Hit_00018260 hits;
     Triangle_0006F8C0 plane;
@@ -267,4 +269,5 @@ void Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_00082FB0 *w
             }
         }
     }
+    return count;
 }
