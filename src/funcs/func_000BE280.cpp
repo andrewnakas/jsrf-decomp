@@ -1,4 +1,3 @@
-/* fuzzy: 99.2 */
 /* sym: ?func_00011C90@Object_000BE1B0@@UAEXXZ = 0x000BE280 */
 struct Node {
     virtual ~Node();
@@ -50,11 +49,9 @@ struct Object_00016200 {
 extern Object_00016200 data_0022FCE8;
 
 // The swing angle and offset shared by these objects.
-// Retail's bytes come out exactly when data_00257C88 is a file-static of this unit; units define no data, so it is
-// extern here and the order of a load and a store differs:
-// retail stores +0xac before loading the word, ours after.
-extern int data_00257C88;
-extern float data_00257C84;
+// File-static in retail: only this function refers to the two words.
+static int data_00257C88;
+static float data_00257C84;
 
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 float __fastcall func_0014C620(int angle);

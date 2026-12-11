@@ -1,4 +1,3 @@
-/* fuzzy: 97.2 */
 /* sym: ?func_00011C80@Object_000BE1B0@@UAEXH@Z = 0x000BE4E0 */
 struct Vector3 {
     float x;
@@ -158,12 +157,6 @@ extern int data_001FA1CC;
 extern int data_001FA1D0;
 extern int data_00251D54;
 extern int data_00251D58;
-struct Guard_00257C9C {
-    unsigned int initialized : 1;
-};
-
-extern float data_00257C8C[4];
-extern Guard_00257C9C data_00257C9C;
 
 void __fastcall func_001BA9C0();
 void __fastcall func_001BA8F0(Matrix_001BA950 *matrix);
@@ -299,15 +292,9 @@ void Object_000BE1B0::func_00011C80(int argument)
             if (data_00251D7C->effect_574->slot3() >= 0) {
                 if (mesh_94->slot12(0, 7) >= 0) {
                     mesh_94->slot14(0, data_7c);
-                    // A function-local `static float values[4] = { value_cc, 0, 0, value_d0 }` in retail (guard bit
-                    // data_00257C9C, array data_00257C8C); units define no data, so the guard is written out.
-                    if (!data_00257C9C.initialized) {
-                        data_00257C9C.initialized = 1;
-                        data_00257C8C[0] = value_cc;
-                        data_00257C8C[1] = 0.0f;
-                        data_00257C8C[2] = 0.0f;
-                        data_00257C8C[3] = value_d0;
-                    }
+                    // Initialised on first use; file-static in retail (only this function refers to it or to its guard bit
+                    // data_00257C9C).
+                    static float data_00257C8C[4] = { value_cc, 0.0f, 0.0f, value_d0 };
                     data_00251D6C->slot93(1, data_00257C8C);
                     mesh_94->slot16(*ptr_98);
                     mesh_94->slot13(0);

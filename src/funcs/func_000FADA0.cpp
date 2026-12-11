@@ -1,4 +1,3 @@
-/* fuzzy: 92.1 */
 /* sym: ?func_00011C90@Object_000FAB60@@UAEXXZ = 0x000FADA0 */
 struct Node {
     virtual ~Node();
@@ -70,7 +69,8 @@ struct Object_000FAB60 : Node {
     int nextTrack;
 };
 
-extern Line_000FA780 *data_00258898;
+// File-static in retail: only 0xFA780, 0xFA7E0, 0xFA8A0, 0xFAB60 and 0xFADA0 (one source file) refer to it.
+static Line_000FA780 *data_00258898;
 extern int data_0021C510[];
 
 int func_000FB280(unsigned int index);
