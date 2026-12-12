@@ -1,4 +1,3 @@
-/* fuzzy: 97.1 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -106,8 +105,9 @@ static inline int points(Object_000A1C50 *player)
 // Commentary voices for the four slots: changes of the count func_0003BFE0, of the pair func_00014C30 gives, of the
 // slots whose player is in state 0x15, and once each the comparisons of the slot counts (func_0003BF00,
 // func_0003E870) and points the masks at +0xff4 and +0x1000 ask for (marked done at +0x1004 and +0x1010).
-// Not matching: retail calls func_0004D790(3, 4) without reloading ecx after func_0004D790(0, 4) (it relies on ecx
-// surviving the call); ours reloads it, and the two extra bytes move the loop alignment padding after it.
+// Retail calls func_0004D790(3, 4) without reloading ecx after func_0004D790(0, 4): it was compiled seeing that the
+// callee leaves ecx alone. With func_0004D790's body in this file (it rides along below) the compiler knows that too;
+// with a plain declaration it reloads ecx and the two extra bytes move the loop alignment padding after it.
 void Object_0004ABA0::func_00054750()
 {
     unsigned int count = func_0003BFE0();
@@ -494,4 +494,14 @@ void Object_0004ABA0::func_00054750()
             masks[7] |= 0x2000;
         }
     }
+}
+
+// Rides along: the body of src/funcs/func_0004D790.cpp. Unless the word at +0x264 is set, says whether one of the
+// bits is set in the mask at +0xff4 an index picks.
+int Object_0004ABA0::func_0004D790(int index, unsigned int bits)
+{
+    if (!unknown_264 && (masks[index] & bits)) {
+        return 1;
+    }
+    return 0;
 }
