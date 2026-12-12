@@ -1,4 +1,4 @@
-/* fuzzy: 55.1 */
+/* fuzzy: 83.9 */
 extern "C" unsigned int strlen(const char *);
 
 struct Game {
@@ -33,8 +33,12 @@ struct Object_000F96A0 : Node {
     int position;
 };
 
-// Not byte-matchable: retail keeps the text pointer in edx across the call to func_000F81B0 and reads `mov dl,
-// [edx]` after the jump table, relying on edx surviving the call (func_000F81B0 preserves it); this source reloads it.
+// Not matching yet: retail keeps the text pointer in edx across the call to func_000F81B0 and reads `mov dl, [edx]`
+// after the jump table; with func_000F81B0's body riding along below the compiler does the same. What is left is
+// the digit conversion: retail subtracts '0' with `add ecx, -0x30` after the position's increment, and for "$o"
+// computes (tens - '0') * 10 + (ones - '0') as `lea eax, [ecx + ecx*4 - 0xf0]; lea ecx, [edx + eax*2 - 0x30]`; this
+// compiler folds the constants (`sub ecx, 0x30` before the increment, one -0x210). Other groupings, char or int
+// locals and `+ -'0'` give the same code.
 //
 // Copies the next character or code of the current line to the buffer and keeps the buffer terminated: a plain
 // character (kind 0) or a two-byte one (1, "$$") ends the step; "$" codes of two (unknown, "$n"), three ("$c"),
@@ -144,4 +148,85 @@ void Object_000F96A0::func_000F8360()
     if (this->position > strlen(line)) {
         state |= 0x80000000;
     }
+}
+
+// Rides along: the body of src/funcs/func_000F81B0.cpp.
+int Object_000F96A0::func_000F81B0(const char *text)
+{
+    unsigned short c = text[0] & 0xff;
+    if (c >= 0x80 && c < 0xa0) {
+        return 1;
+    }
+    int kind;
+    if (c == '$') {
+        switch (text[1]) {
+        case 'c':
+            kind = 0x3;
+            break;
+        case 'n':
+            kind = 0xc;
+            break;
+        case 'r':
+            kind = 0x7;
+            break;
+        case 'e':
+            kind = 0x8;
+            break;
+        case '$':
+            kind = 0x6;
+            break;
+        case 's':
+            kind = 0xb;
+            break;
+        case 'v':
+            kind = 0x9;
+            break;
+        case 'j':
+            kind = 0xa;
+            break;
+        case 'x':
+            kind = 0x5;
+            break;
+        case 'p':
+            kind = 0xd;
+            break;
+        case 'b':
+            switch (text[2]) {
+            case 'c':
+                kind = 0xe;
+                break;
+            case 'j':
+                kind = 0xf;
+                break;
+            case 'o':
+                kind = 0x10;
+                break;
+            }
+            break;
+        case 'a':
+            kind = 0x11;
+            break;
+        case 'f':
+            kind = 0x12;
+            break;
+        case 'm':
+            kind = 0x13;
+            break;
+        case 'h':
+            kind = 0x14;
+            break;
+        case 'o':
+            kind = 0x15;
+            break;
+        case 'g':
+            kind = 0x16;
+            break;
+        default:
+            kind = 2;
+            break;
+        }
+    } else {
+        kind = 0;
+    }
+    return kind;
 }
