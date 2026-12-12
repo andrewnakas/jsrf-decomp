@@ -1,4 +1,3 @@
-/* fuzzy: 92.9 */
 /* const: 0x20000 */
 /* const: 0x10000 */
 struct Vector3 {
@@ -65,13 +64,15 @@ struct Object_000A1C50 {
     int value_aac;
     int next;
     float height_ab4;
-    char unknown_ab8[8];
+    float rise;
+    float fall;
     int value_ac0;
     int value_ac4;
     char unknown_ac8[4];
     int value_acc;
     int value_ad0;
-    char unknown_ad4[8];
+    unsigned int frames;
+    int frame;
     int value_adc;
     int value_ae0;
     int value_ae4;
@@ -96,7 +97,9 @@ struct Object_000A1C50 {
     int value_ccc;
     int value_cd0;
     float speed;
-    char unknown_cd8[0x12c];
+    char unknown_cd8[4];
+    float value_cdc;
+    char unknown_ce0[0x124];
     int value_e04;
     int value_e08;
     char unknown_e0c[0x60];
@@ -128,13 +131,13 @@ struct Object_000A1C50 {
 // flag bit: 1 lands (func_00015010 kind 6; a fast landing with flag 0x20 picks a trick from func_000A04F0, else the
 // next motion from the state at 0xe6c or the speed at 0xcd4), 2 / 4 / 0x10 / 0x2000 set up the frame split of
 // func_00099E20 from the parameters at 0xc90, 0x10000 / 0x20000 / 0x800 / 0x40 / 0x4000 set flags or call helpers.
-// Not matching: retail (link-time code generation) knows func_00099D80 and func_00099E20 keep ecx and calls
-// func_000A1F50 (0x9AC16), func_000A1E20 (0x9ADBA) and func_000A0320 (0x9AF26) without reloading `this`.
+// Retail keeps `this` in ecx across func_00099D80 and func_00099E20 and calls func_000A1F50 (0x9AC16),
+// func_000A1E20 (0x9ADBA) and func_000A0320 (0x9AF26) with it: it was compiled seeing that those callees leave ecx
+// alone. With their bodies in this file (they ride along below) the compiler knows that too.
 void Object_000A1C50::func_0009AA70(int flags)
 {
     height_a98 = position_ca4.y;
     position_178 = position_ca4;
-    position_184 = position_ca4;
     value_cbc = 0;
     value_cc4 = 0;
     value_ac0 = 0;
@@ -145,6 +148,7 @@ void Object_000A1C50::func_0009AA70(int flags)
     value_acc = 0;
     value_b34 = 0;
     value_b38 = 0;
+    position_184 = position_ca4;
     value_ad0 = 0;
     value_adc = 0;
     value_ae0 = 0;
@@ -292,4 +296,36 @@ void Object_000A1C50::func_0009AA70(int flags)
     height_ab4 = position_ca4.y;
     vector_1a0 = vector_190;
     vector_1a0.y = 0;
+}
+
+// Rides along: the body of src/funcs/func_00099D80.cpp. Plans a jump of the height over up frames rising and down
+// frames falling: each step grows by the height over the sum 1 + 2 + ... of its frames (0xab8 rising, 0xabc
+// falling), 0xcdc starts at up steps, 0xad4 counts all frames and 0xad8 starts at 0.
+void Object_000A1C50::func_00099D80(float height, unsigned int up, unsigned int down)
+{
+    unsigned int sum = 0;
+    for (unsigned int i = 0; i < up; i++) {
+        sum += i + 1;
+    }
+    rise = height / sum;
+    value_cdc = up * rise;
+    sum = 0;
+    for (unsigned int j = 0; j < down; j++) {
+        sum += j + 1;
+    }
+    fall = height / sum;
+    frames = up + down;
+    frame = 0;
+}
+
+// Rides along: the body of src/funcs/func_00099E20.cpp. The share at 0xabc becomes the total at 0x5c of the data at
+// 0xc90 divided by 1 + 2 + ... + count, and 0xcdc is cleared. The first two arguments are not read.
+void Object_000A1C50::func_00099E20(float total, int steps, unsigned int count)
+{
+    unsigned int sum = 0;
+    for (unsigned int i = 0; i < count; i++) {
+        sum += i + 1;
+    }
+    fall = data->total / sum;
+    value_cdc = 0;
 }

@@ -1,4 +1,4 @@
-/* fuzzy: 89.4 */
+/* fuzzy: 97.4 */
 /* const: 0x10000 */
 struct Desc_0012DFC0 {
     void *pixels;
@@ -40,7 +40,8 @@ extern unsigned int data_0022861C[];
 extern Tiles_0012DFC0 data_00228630[];
 extern unsigned int data_00228658[];
 extern void *data_00258C78;
-extern void *data_0025B108;
+// File-static in retail: only 0x12CCB0, 0x12DFC0 and 0x12E240 (one source file) refer to it.
+static void *data_0025B108;
 
 // Converts the 16-bit RGB565 graffiti image in data_00258C78 to 32-bit BGRA (keying 0xc618 as transparent),
 // encodes each 128x128 tile via data_00251D6C slot 14, and writes the tiled output to data_0025B108.

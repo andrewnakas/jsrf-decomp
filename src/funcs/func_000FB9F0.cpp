@@ -1,4 +1,3 @@
-/* fuzzy: 87.5 */
 /* sym: ?func_00011C90@Object_000FB530@@UAEXXZ = 0x000FB9F0 */
 /* sym: ??0Object_000F96A0@@QAE@PAUNode@@HIHHIPBDHHHH@Z = 0x000F96A0 */
 /* sym: ??0Object_000FF9B0@@QAE@PAUNode@@HIH@Z = 0x000FF8E0 */
@@ -95,7 +94,8 @@ struct Object_000FB530 : Object_000FDDC0 {
     void func_000FB680(int name);
 };
 
-extern Line_000FA780 *data_0025889C;
+// File-static in retail: only 0xFB550, 0xFB5C0, 0xFB680, 0xFB870 and 0xFB9F0 (one source file) refer to it.
+static Line_000FA780 *data_0025889C;
 extern int data_0021FD78;
 extern int data_0021FD7C;
 extern int data_0021C510[];
@@ -239,8 +239,8 @@ void Object_000FB530::func_00011C90()
                 flags_80 |= 0x20000000;
             } else {
                 if (timer > 0xb4 && (flags_80 & 0x10000000)) {
-                    timer = 0;
                     flags_80 |= 0x20000000;
+                    timer = 0;
                 }
             }
         } else {

@@ -1,4 +1,3 @@
-/* fuzzy: 94.2 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Vector3 {
@@ -326,7 +325,7 @@ struct Object_000A1C50 {
     char unknown_1024[0x28];
     int value_104c;
     int value_1050;
-    char unknown_1054[0x84];
+    int counts[33];
     int value_10d8;
     char unknown_10dc[0x18];
     int value_10f4;
@@ -368,10 +367,10 @@ struct Object_000A1C50 {
 // state, takes the entry's position (also as the start, 0xcb0) and angles (also at 0xcc8) and values, moves the five
 // model points from 0x24 by the entry's matrix (translate, rotate y, z, x) into 0x13c, sets the defaults (scales 1, 2,
 // 4 and 20, handles -1, counters 3, 1, 1, 5, 9), resets 0x7fda0's part and stops the sounds (func_000A1D30).
-//
-// Non-matching: retail keeps -1 in edx across the call to func_0007FDA0 and stores the three handles at 0x1108-0x1110
-// from it, and calls func_000A1D30 with the ecx (this) it set for func_0007FDA0 (link-time register knowledge); ours
-// keeps -1 in ebp and sets ecx again, so the registers differ throughout.
+// Retail keeps -1 in edx across the call to func_0007FDA0 and stores the three handles at 0x1108-0x1110 from it,
+// and calls func_000A1D30 with the ecx (this) it set for func_0007FDA0: it was compiled seeing that the callee leaves
+// ecx and edx alone. With func_0007FDA0's body in this file (it rides along below) the compiler knows that too; with
+// a plain declaration it keeps -1 in ebp and sets ecx again.
 void Object_000A1C50::func_000836F0(Entry_000A61C0 *entry, int value)
 {
     func_0007FD20();
@@ -400,14 +399,11 @@ void Object_000A1C50::func_000836F0(Entry_000A61C0 *entry, int value)
     position.x = entry->position.x;
     position.y = entry->position.y;
     position.z = entry->position.z;
-    angles[0] = entry->angles[0];
-    startAngles[0] = entry->angles[0];
-    angles[1] = entry->angles[1];
-    startAngles[1] = entry->angles[1];
-    angles[2] = entry->angles[2];
-    startAngles[2] = entry->angles[2];
+    for (int k = 0; k < 3; k++) {
+        angles[k] = entry->angles[k];
+        startAngles[k] = entry->angles[k];
+    }
     value_e50 = entry->value_24;
-    start = position;
     value_190 = 0;
     value_194 = 0;
     value_198 = 0;
@@ -418,6 +414,7 @@ void Object_000A1C50::func_000836F0(Entry_000A61C0 *entry, int value)
     value_1ac = 0;
     value_1b0 = 0;
     value_1b4 = 0;
+    start = position;
     value_de8 = 0;
     value_dec = 0;
     value_df0 = 0;
@@ -689,4 +686,42 @@ void Object_000A1C50::func_000836F0(Entry_000A61C0 *entry, int value)
     value_110c = -1;
     value_1110 = -1;
     func_000A1D30();
+}
+
+// Rides along: the body of src/funcs/func_0007FDA0.cpp. Clears the 33 words at +0x1054.
+void Object_000A1C50::func_0007FDA0()
+{
+    counts[0] = 0;
+    counts[1] = 0;
+    counts[2] = 0;
+    counts[3] = 0;
+    counts[4] = 0;
+    counts[5] = 0;
+    counts[6] = 0;
+    counts[7] = 0;
+    counts[8] = 0;
+    counts[9] = 0;
+    counts[10] = 0;
+    counts[11] = 0;
+    counts[12] = 0;
+    counts[13] = 0;
+    counts[14] = 0;
+    counts[15] = 0;
+    counts[16] = 0;
+    counts[17] = 0;
+    counts[18] = 0;
+    counts[19] = 0;
+    counts[20] = 0;
+    counts[21] = 0;
+    counts[22] = 0;
+    counts[23] = 0;
+    counts[24] = 0;
+    counts[25] = 0;
+    counts[26] = 0;
+    counts[27] = 0;
+    counts[28] = 0;
+    counts[29] = 0;
+    counts[30] = 0;
+    counts[31] = 0;
+    counts[32] = 0;
 }

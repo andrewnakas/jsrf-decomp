@@ -1,4 +1,4 @@
-/* fuzzy: 89.5 */
+/* fuzzy: 89.9 */
 /* sym: ?func_00011C80@Object_00120420@@UAEXH@Z = 0x00127080 */
 struct Device_00251D6C {
     virtual void __stdcall slot0();
@@ -223,7 +223,8 @@ extern Device_00251D6C *data_00251D6C;
 extern Object_00043700 data_001FC724;
 extern float data_0022771C;
 extern float data_00258F98;
-extern float data_00258F9C;
+// File-static in retail: only this function refers to it.
+static float data_00258F9C;
 extern int *data_00227B18[];
 
 // Slot 19 of the graffiti editor (table 0x1DA2C0), phase 9 only: at step 3 resets device slots 24/25 and the
