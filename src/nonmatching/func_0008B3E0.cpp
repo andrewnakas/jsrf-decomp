@@ -1,4 +1,4 @@
-/* fuzzy: 66.7 */
+/* fuzzy: 69.8 */
 struct Vector3 {
     float x;
     float y;
@@ -19,7 +19,9 @@ struct Hit_00018260 {
 };
 struct Hits_000C4C60;
 struct Contact_000C4A90;
-struct Triangle_000881C0;
+struct Triangle_000881C0 {
+    Vector3 v[3];
+};
 struct Triangle_00088400;
 struct Angles_00088400;
 
@@ -169,10 +171,11 @@ struct Object_000A1C50 {
 // moving-triangle attachment for an edge contact, and the contact point as the new position; gives 1, or 0 for no
 // contact.
 //
-// Non-matching: retail keeps the triangle pointer in edx across the call to func_000881C0 and pushes it again for
-// func_00088400 (link-time register knowledge); ours reloads it. Retail also orders the two edge cases' triangle
-// arguments differently (the target ray passes the edge, then its corners; the side ray the corners, then the
-// edge); the source keeps both orders.
+// Not matching yet: the frame is 0x90 against retail's 0x88, so most stack offsets differ, and some registers
+// differ. Retail keeps the triangle pointer in edx across the call to func_000881C0 and pushes it again for
+// func_00088400; with func_000881C0's body riding along below the compiler does the same. Retail also orders the
+// two edge cases' triangle arguments differently (the target ray passes the edge, then its corners; the side ray
+// the corners, then the edge); the source keeps both orders.
 int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane)
 {
     func_001BAA00();
@@ -355,4 +358,65 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
     value_a78 = flags;
     *position = point;
     return result;
+}
+
+// Rides along: the body of src/funcs/func_000881C0.cpp.
+void Object_000A1C50::func_000881C0(Vector3 *out, const Triangle_000881C0 *a, const Triangle_000881C0 *b, const Vector3 *point)
+{
+    Vector3 e1;
+    e1.x = a->v[1].x - a->v[0].x;
+    e1.y = a->v[1].y - a->v[0].y;
+    e1.z = a->v[1].z - a->v[0].z;
+
+    Vector3 e2;
+    e2.x = a->v[2].x - a->v[0].x;
+    e2.y = a->v[2].y - a->v[0].y;
+    e2.z = a->v[2].z - a->v[0].z;
+
+    Vector3 p;
+    p.x = point->x - a->v[0].x;
+    p.y = point->y - a->v[0].y;
+    p.z = point->z - a->v[0].z;
+
+    float u;
+    float v;
+    float det = e2.z * e1.x - e2.x * e1.z;
+    if ((det < 0.0f ? -det : det) > 1.0f) {
+        float inv = 1.0f / det;
+        u = (p.x * e2.z - p.z * e2.x) * inv;
+        v = (p.z * e1.x - p.x * e1.z) * inv;
+    } else {
+        det = e2.y * e1.x - e2.x * e1.y;
+        if ((det < 0.0f ? -det : det) > 1.0f) {
+            float inv = 1.0f / det;
+            u = (p.x * e2.y - p.y * e2.x) * inv;
+            v = (p.y * e1.x - p.x * e1.y) * inv;
+        } else {
+            det = e2.z * e1.y - e2.y * e1.z;
+            if ((det < 0.0f ? -det : det) > 1.0f) {
+                float inv = 1.0f / det;
+                u = (p.y * e2.z - p.z * e2.y) * inv;
+                v = (p.z * e1.y - p.y * e1.z) * inv;
+            }
+        }
+    }
+
+    Vector3 be1;
+    be1.x = b->v[1].x - b->v[0].x;
+    be1.y = b->v[1].y - b->v[0].y;
+    be1.z = b->v[1].z - b->v[0].z;
+
+    Vector3 be2;
+    be2.x = b->v[2].x - b->v[0].x;
+    be2.y = b->v[2].y - b->v[0].y;
+    be2.z = b->v[2].z - b->v[0].z;
+
+    Vector3 mapped;
+    mapped.x = b->v[0].x + (be1.x * u + be2.x * v);
+    mapped.y = b->v[0].y + (be1.y * u + be2.y * v);
+    mapped.z = b->v[0].z + (be1.z * u + be2.z * v);
+
+    out->x = mapped.x - point->x;
+    out->y = mapped.y - point->y;
+    out->z = mapped.z - point->z;
 }

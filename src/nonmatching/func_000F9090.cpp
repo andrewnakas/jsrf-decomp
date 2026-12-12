@@ -1,4 +1,4 @@
-/* fuzzy: 41.6 */
+/* fuzzy: 46.2 */
 struct Node {
     virtual ~Node();
     virtual void func_00011C90();
@@ -77,10 +77,12 @@ struct Object_000F96A0 : Node {
 // with "$x000" whose digits become the colour func_0014C690(320 - 0.5 * width) of the text since the last "$x" (or
 // "$n" pair).
 //
-// Non-matching: retail keeps 0x80000000 in edx across the func_000F81B0 call and tests last with it in the
-// default case and in the "$n" case (link-time register knowledge); ours reloads the constant. At the end of a
-// line (code 7) with bit 31 set, retail also reloads the remaining length from the stack slot that the width
-// func_0014C690 gave was just stored to, so the remaining length becomes that width; this source does the same.
+// Not matching yet: the frame is 0x110 against retail's 0x114 and the registers are allocated differently from the
+// start (retail counts the lines in eax over a second pointer in edi). Retail keeps 0x80000000 in edx across the
+// func_000F81B0 call and tests last with it in the default case and in the "$n" case; with func_000F81B0's body
+// riding along below the compiler keeps it too. At the end of a line (code 7) with bit 31 set, retail also reloads
+// the remaining length from the stack slot that the width func_0014C690 gave was just stored to, so the remaining
+// length becomes that width; this source does the same.
 void Object_000F96A0::func_000F9090()
 {
     const char *text = this->text;
@@ -215,4 +217,85 @@ void Object_000F96A0::func_000F9090()
             break;
         }
     }
+}
+
+// Rides along: the body of src/funcs/func_000F81B0.cpp.
+int Object_000F96A0::func_000F81B0(const char *text)
+{
+    unsigned short c = text[0] & 0xff;
+    if (c >= 0x80 && c < 0xa0) {
+        return 1;
+    }
+    int kind;
+    if (c == '$') {
+        switch (text[1]) {
+        case 'c':
+            kind = 0x3;
+            break;
+        case 'n':
+            kind = 0xc;
+            break;
+        case 'r':
+            kind = 0x7;
+            break;
+        case 'e':
+            kind = 0x8;
+            break;
+        case '$':
+            kind = 0x6;
+            break;
+        case 's':
+            kind = 0xb;
+            break;
+        case 'v':
+            kind = 0x9;
+            break;
+        case 'j':
+            kind = 0xa;
+            break;
+        case 'x':
+            kind = 0x5;
+            break;
+        case 'p':
+            kind = 0xd;
+            break;
+        case 'b':
+            switch (text[2]) {
+            case 'c':
+                kind = 0xe;
+                break;
+            case 'j':
+                kind = 0xf;
+                break;
+            case 'o':
+                kind = 0x10;
+                break;
+            }
+            break;
+        case 'a':
+            kind = 0x11;
+            break;
+        case 'f':
+            kind = 0x12;
+            break;
+        case 'm':
+            kind = 0x13;
+            break;
+        case 'h':
+            kind = 0x14;
+            break;
+        case 'o':
+            kind = 0x15;
+            break;
+        case 'g':
+            kind = 0x16;
+            break;
+        default:
+            kind = 2;
+            break;
+        }
+    } else {
+        kind = 0;
+    }
+    return kind;
 }
