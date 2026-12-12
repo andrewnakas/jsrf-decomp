@@ -1,4 +1,4 @@
-/* fuzzy: 69.8 */
+/* fuzzy: 72.8 */
 struct Vector3 {
     float x;
     float y;
@@ -102,6 +102,22 @@ void __fastcall func_001BB380(int angle);
 
 extern Object_00016200 data_0022FCE8;
 
+// The unit vector along +z turned by the angles, with y set to 1.
+static inline void TurnedForward(Vector3 *forward, const int *angles)
+{
+    func_001BAA00();
+    func_001BB2E0(angles[0]);
+    func_001BB380(angles[2]);
+    func_001BB330(angles[1]);
+    Vector3 axis;
+    axis.x = 0.0f;
+    axis.y = 0.0f;
+    axis.z = 1.0f;
+    func_001BAC00(forward, &axis);
+    forward->y = 1.0f;
+    func_001BAA50();
+}
+
 // The player's model: its first three points.
 struct Model_0008B3E0 {
     Vector3 points[3];
@@ -171,25 +187,16 @@ struct Object_000A1C50 {
 // moving-triangle attachment for an edge contact, and the contact point as the new position; gives 1, or 0 for no
 // contact.
 //
-// Not matching yet: the frame is 0x90 against retail's 0x88, so most stack offsets differ, and some registers
-// differ. Retail keeps the triangle pointer in edx across the call to func_000881C0 and pushes it again for
+// Not matching yet: the frame is 0x84 against retail's 0x88 and the vectors sit in another order, so most stack
+// offsets differ, and some registers differ. Retail's offset vector reuses the turned axis's slot, which the inline
+// TurnedForward gives (its axis dies with it); retail keeps one more four-byte slot than this source. Retail keeps the triangle pointer in edx across the call to func_000881C0 and pushes it again for
 // func_00088400; with func_000881C0's body riding along below the compiler does the same. Retail also orders the
 // two edge cases' triangle arguments differently (the target ray passes the edge, then its corners; the side ray
 // the corners, then the edge); the source keeps both orders.
 int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane)
 {
-    func_001BAA00();
-    func_001BB2E0(angles[0]);
-    func_001BB380(angles[2]);
-    func_001BB330(angles[1]);
-    Vector3 axis;
-    axis.x = 0.0f;
-    axis.y = 0.0f;
-    axis.z = 1.0f;
     Vector3 forward;
-    func_001BAC00(&forward, &axis);
-    forward.y = 1.0f;
-    func_001BAA50();
+    TurnedForward(&forward, angles);
 
     func_001BAA00();
     func_001BAAA0(&position->x);
