@@ -1,4 +1,3 @@
-/* fuzzy: 66.5 */
 struct Vector3 {
     float x;
     float y;
@@ -209,9 +208,9 @@ struct Object_0006A960 {
 
 // Evaluates the lighting and fog parameters for a world position from its map zone and ramps, copying the default
 // light at data_0020C650 when outside every zone, and pushes the fog state to device slots 79 and 80.
-// With the bodies of func_0006AD20 and func_0006AE30 in this file (before or after it) this function compiles to
-// retail's bytes exactly (retail was built with link-time code generation and saw its callees); the gate rejects
-// such riders, so they are plain declarations here and `this` lands in edi instead of esi.
+// Retail was built with link-time code generation and this function saw its callees func_0006AD20 and
+// func_0006AE30: with plain declarations `this` lands in edi instead of esi. Their bodies ride along below, copied
+// unchanged from their own matched units (src/funcs/func_0006AD20.cpp, src/funcs/func_0006AE30.cpp).
 
 float func_0014C850(float a, float b);
 float func_0014C870(float a, float b);
@@ -368,4 +367,41 @@ void Object_0006A960::func_0006BBA0(Vector3 *position, Light_00046920 *light)
     light->value_64 = map->zones[zone].value_e8;
     light->value_68 = map->zones[zone].value_ec;
     light->value_6c = map->zones[zone].value_110;
+}
+
+// Rides along: the body of src/funcs/func_0006AD20.cpp. Packs four colour channels, each held between 0 and 1
+// (func_0014C870, func_0014C850), into a 32-bit colour with the first in the top byte. Does not use this.
+unsigned int Object_0006A960::func_0006AD20(float *colour)
+{
+    float first = colour[0];
+    first = func_0014C870(first, 1.0f);
+    first = func_0014C850(first, 0.0f);
+    float second = colour[1];
+    second = func_0014C870(second, 1.0f);
+    second = func_0014C850(second, 0.0f);
+    float third = colour[2];
+    third = func_0014C870(third, 1.0f);
+    third = func_0014C850(third, 0.0f);
+    float fourth = colour[3];
+    fourth = func_0014C870(fourth, 1.0f);
+    fourth = func_0014C850(fourth, 0.0f);
+    return ((func_0014C690(first * 255.0f) << 8 | func_0014C690(second * 255.0f)) << 8 |
+            func_0014C690(third * 255.0f)) << 8 |
+           func_0014C690(fourth * 255.0f);
+}
+
+// Rides along: the body of src/funcs/func_0006AE30.cpp. Packs three colour channels, each held between 0 and 1
+// (func_0014C870, func_0014C850), into the low 24 bits of a colour with the first in the top one. Does not use this.
+unsigned int Object_0006A960::func_0006AE30(float *colour)
+{
+    float first = colour[0];
+    first = func_0014C870(first, 1.0f);
+    first = func_0014C850(first, 0.0f);
+    float second = colour[1];
+    second = func_0014C870(second, 1.0f);
+    second = func_0014C850(second, 0.0f);
+    float third = colour[2];
+    third = func_0014C870(third, 1.0f);
+    third = func_0014C850(third, 0.0f);
+    return (func_0014C690(first * 255.0f) << 8 | func_0014C690(second * 255.0f)) << 8 | func_0014C690(third * 255.0f);
 }

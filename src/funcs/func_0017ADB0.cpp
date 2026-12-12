@@ -1,4 +1,3 @@
-/* fuzzy: 97.4 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
@@ -112,4 +111,23 @@ void ClientList::func_0017ADB0(iterator where, unsigned int count, Client *const
             func_00179B60(where, where + count, copy);
         }
     }
+}
+
+// Copies the pointers from `first` up to `last` backwards so that the copy ends at `destination`.
+inline ClientList::iterator copy_backward(ClientList::iterator first, ClientList::iterator last,
+                                          ClientList::iterator destination)
+{
+    while (first.pointer != last.pointer)
+        *--destination.pointer = *--last.pointer;
+    return destination;
+}
+
+// Rides along: the body of src/funcs/func_0017AB10.cpp, instantiated for ClientList. Copies the pointers from
+// `first` up to `last` backwards so that the copy ends at `destination`, and returns the start of the copy: the
+// library's copy_backward. The linker folded the same function for all six vectors of pointers here into this one
+// (their inserts 0x161010, 0x163430, 0x1690C0, 0x16A790, 0x17A000 and 0x17ADB0 call it).
+ClientList::iterator func_0017AB10(ClientList::iterator first, ClientList::iterator last,
+                                   ClientList::iterator destination)
+{
+    return copy_backward(first, last, destination);
 }

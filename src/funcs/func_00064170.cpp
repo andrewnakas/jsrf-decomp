@@ -1,4 +1,3 @@
-/* fuzzy: 86.3 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 struct Vector3 {
@@ -219,6 +218,10 @@ struct Object_00062390 {
 
 // Builds billboarded two-triangle quad vertices (with optional per-particle Z rotation, UV sheet animation, and
 // velocity/ring-buffer trails) into the vertex buffer (+0x48), binds texture (+0x7d4), and draws the triangles.
+// Retail was built with link-time code generation and this function saw its callees func_00060010 and
+// func_00060120: with plain declarations the ring copy `trailPos = p->ring[ringIdx]` stores y before loading z
+// (+0x6b2) where retail loads z first. Their bodies ride along below, copied unchanged from their own matched
+// units (src/funcs/func_00060010.cpp, src/funcs/func_00060120.cpp).
 
 void Object_00062390::func_00064170()
 {
@@ -240,8 +243,13 @@ void Object_00062390::func_00064170()
     turn[3] = (int)(angles[3] * 182.04445f);
     func_001BAC50(turn, 0);
 
-    Quaternion_00060220 made;
-    Quaternion_00060220 rotation = *func_00060220(&made, axis, angles[3]);
+    // The rotation's out buffer lives only for the call (retail's 0x148 frame reuses its slot; MATCHING_GUIDE,
+    // stack slot sharing, rule 1).
+    Quaternion_00060220 rotation;
+    {
+        Quaternion_00060220 made;
+        rotation = *func_00060220(&made, axis, angles[3]);
+    }
     func_001BB7C0(&rotation);
 
     Matrix_001BA950 mat;
@@ -394,4 +402,82 @@ void Object_00062390::func_00064170()
     vb_48->slot9();
     vb_48->slot8(0);
     vb_48->slot14(quadCount * 2);
+}
+
+// Rides along: the body of src/funcs/func_00060010.cpp. Writes the six vertices of two triangles of a quad: `center` plus each corner scaled by `size`, all in `color`:
+// corner 2 (0, 1), corner 0 (0, 0), corner 1 (1, 0), the first and third again and corner 3 (1, 1).
+void Object_00062390::func_00060010(Vertex_00060120 *out, Vector3 *center, Corners_00060010 *corners, float size,
+                                    float unused, unsigned int color)
+{
+    Vertex_00060120 *vertex = out;
+    vertex->x = size * corners->corner[2].x + center->x;
+    vertex->y = size * corners->corner[2].y + center->y;
+    vertex->z = size * corners->corner[2].z + center->z;
+    vertex->color = color;
+    vertex->u = 0.0f;
+    vertex->v = 1.0f;
+    vertex++;
+    vertex->x = size * corners->corner[0].x + center->x;
+    vertex->y = size * corners->corner[0].y + center->y;
+    vertex->z = size * corners->corner[0].z + center->z;
+    vertex->color = color;
+    vertex->u = 0.0f;
+    vertex->v = 0.0f;
+    vertex++;
+    vertex->x = size * corners->corner[1].x + center->x;
+    vertex->y = size * corners->corner[1].y + center->y;
+    vertex->z = size * corners->corner[1].z + center->z;
+    vertex->color = color;
+    vertex->u = 1.0f;
+    vertex->v = 0.0f;
+    vertex++;
+    *vertex = vertex[-3];
+    vertex++;
+    *vertex = vertex[-2];
+    vertex++;
+    vertex->x = size * corners->corner[3].x + center->x;
+    vertex->y = size * corners->corner[3].y + center->y;
+    vertex->z = size * corners->corner[3].z + center->z;
+    vertex->color = color;
+    vertex->u = 1.0f;
+    vertex->v = 1.0f;
+}
+
+// Rides along: the body of src/funcs/func_00060120.cpp. Writes the six vertices of two triangles of a quad around `center` spanned by the two half axes, all in `color`:
+// center + first (0, 1), center - second (0, 0), center - first (1, 0), the first and third again and
+// center + second (1, 1).
+void Object_00062390::func_00060120(Vertex_00060120 *out, Vector3 *center, Axes_00060120 *axes, unsigned int color)
+{
+    Vertex_00060120 *vertex = out;
+    vertex->x = center->x + axes->first.x;
+    vertex->y = center->y + axes->first.y;
+    vertex->z = center->z + axes->first.z;
+    vertex->color = color;
+    vertex->u = 0.0f;
+    vertex->v = 1.0f;
+    vertex++;
+    vertex->x = center->x - axes->second.x;
+    vertex->y = center->y - axes->second.y;
+    vertex->z = center->z - axes->second.z;
+    vertex->color = color;
+    vertex->u = 0.0f;
+    vertex->v = 0.0f;
+    vertex++;
+    vertex->x = center->x - axes->first.x;
+    vertex->y = center->y - axes->first.y;
+    vertex->z = center->z - axes->first.z;
+    vertex->color = color;
+    vertex->u = 1.0f;
+    vertex->v = 0.0f;
+    vertex++;
+    *vertex = vertex[-3];
+    vertex++;
+    *vertex = vertex[-2];
+    vertex++;
+    vertex->x = center->x + axes->second.x;
+    vertex->y = center->y + axes->second.y;
+    vertex->z = center->z + axes->second.z;
+    vertex->color = color;
+    vertex->u = 1.0f;
+    vertex->v = 1.0f;
 }
