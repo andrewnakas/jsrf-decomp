@@ -1,4 +1,3 @@
-/* fuzzy: 97.6 */
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -56,13 +55,13 @@ struct Object_001E420C {
 // listener list, and starts the thread with func_0017BC00; releases local references and rolls back on error.
 long __stdcall Object_001E420C::func_0017BC70(void *argument1, void *argument2, void *argument3, void *argument4)
 {
-    if (thread)
-        return 0x800401F1;
-    if (argument2) {
-        long hr = func_00179770(0, (void *)1, (void *)1, 0, &worker, 0);
-        if (hr >= 0) {
+    long result;
+    if (thread) result = 0x800401F1;
+    else if (argument2) {
+        result = func_00179770(0, (void *)1, (void *)1, 0, &worker, 0);
+        if (result >= 0) {
             Interface_001E40DC *ev1;
-            long result = func_00179770(0, (void *)1, 0, 0, &ev1, 0);
+            result = func_00179770(0, (void *)1, 0, 0, &ev1, 0);
             if (result >= 0) {
                 Interface_001E40DC *ev2;
                 result = func_00179770(0, 0, 0, 0, &ev2, 0);
@@ -85,6 +84,7 @@ long __stdcall Object_001E420C::func_0017BC70(void *argument1, void *argument2, 
                                                             : (long)((func_00146401() & 0xFFFF) | 0x80070000);
                     if (ev2) {
                         ev2->slot2();
+                        // Retail clears this address-taken local at 0x17BD95.
                         ev2 = 0;
                     }
                 }
@@ -103,6 +103,7 @@ long __stdcall Object_001E420C::func_0017BC70(void *argument1, void *argument2, 
                 }
                 if (ev1) {
                     ev1->slot2();
+                    // Retail clears this address-taken local at 0x17BDE4.
                     ev1 = 0;
                 }
             }
@@ -110,9 +111,9 @@ long __stdcall Object_001E420C::func_0017BC70(void *argument1, void *argument2, 
                 worker->slot2();
                 worker = 0;
             }
-            hr = result;
         }
-        return hr;
+
     }
-    return 0x80070057;
+    else result = 0x80070057;
+    return result;
 }
