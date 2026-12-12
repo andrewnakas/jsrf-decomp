@@ -1,4 +1,3 @@
-/* fuzzy: 35.6 */
 // A slot of the table at +0xe8 (0x28 bytes): four linked slots from +0x10.
 struct Slot_00071680 {
     int first;
@@ -23,10 +22,11 @@ struct Object_00070850 {
 
 // Follows link 0 of the slot `kind` round its ring for a used (+0x08) slot without an owner; unless the flags have
 // 0x40000000 it moves the owner `id` there from `kind` and notes the slot's +0x00/+0x04 at +0xb0/+0xc0. Without one
-// and unless the flags' sign bit is set, func_00071250 scans the columns from func_000707C0(kind) upwards for one and moves
-// `id` there. Otherwise `kind` itself when it is used and free or already `id`'s; -1 when not.
-// Non-matching: retail keeps `this` in ecx across the call to func_000707C0 (that callee leaves ecx alone) and calls func_00071250
-// with it without reloading; the compiler cannot assume a thiscall keeps ecx, so this C++ reloads `this`.
+// and unless the flags' sign bit is set, func_00071250 scans the columns from func_000707C0(kind) upwards for one
+// and moves `id` there. Otherwise `kind` itself (the ring has come back to it) when it is used and free or already
+// `id`'s; -1 when not. Retail keeps `this` in ecx across the call to func_000707C0 and calls func_00071250 with it:
+// it was compiled seeing that the callee leaves ecx alone. With func_000707C0's body in this file (it rides along
+// below) the compiler knows that too; with a plain declaration it reloads `this`.
 int Object_00070850::func_00071380(int id, int kind, unsigned int flags)
 {
     int link = slots[kind].links[0];
@@ -52,8 +52,48 @@ int Object_00070850::func_00071380(int id, int kind, unsigned int flags)
             return slot;
         }
     }
-    if (slots[kind].unknown_08 != 0 && (slots[kind].owner == -1 || slots[kind].owner == id)) {
-        return kind;
+    if (slots[link].unknown_08 != 0 && (slots[link].owner == -1 || slots[link].owner == id)) {
+        return link;
+    }
+    return -1;
+}
+
+// Rides along: the body of src/funcs/func_000707C0.cpp. Maps 0 to 23 to 3 2 3 4 1 2 3 4 5 0 1 2 4 5 6 1 2 3 4 5 2 3
+// 4 3; anything else to -1.
+int Object_00070850::func_000707C0(int value)
+{
+    switch (value) {
+    case 9:
+        return 0;
+    case 4:
+    case 10:
+    case 15:
+        return 1;
+    case 1:
+    case 5:
+    case 11:
+    case 16:
+    case 20:
+        return 2;
+    case 0:
+    case 2:
+    case 6:
+    case 17:
+    case 21:
+    case 23:
+        return 3;
+    case 3:
+    case 7:
+    case 12:
+    case 18:
+    case 22:
+        return 4;
+    case 8:
+    case 13:
+    case 19:
+        return 5;
+    case 14:
+        return 6;
     }
     return -1;
 }
