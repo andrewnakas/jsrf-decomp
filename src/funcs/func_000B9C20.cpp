@@ -1,26 +1,26 @@
-// A node of a binary tree, with its children at 0x64 and 0x68.
-struct Node_000B9C20 {
+// A frame of a model's tree (as func_000AD040 names it), with its children at 0x64 and 0x68.
+struct Frame_000AD040 {
     char unknown_00[0x64];
-    Node_000B9C20 *left;
-    Node_000B9C20 *right;
+    Frame_000AD040 *left;
+    Frame_000AD040 *right;
 };
 
 // The node that comes count steps after this one in a depth-first walk (left before right), counting down the
 // count; 0 when the walk ends first.
-Node_000B9C20 *func_000B9C20(Node_000B9C20 *node, int *count)
+Frame_000AD040 *func_000B9C20(Frame_000AD040 *node, int *count)
 {
     if (*count == 0) {
         return node;
     }
     --*count;
     if (node->left) {
-        Node_000B9C20 *found = func_000B9C20(node->left, count);
+        Frame_000AD040 *found = func_000B9C20(node->left, count);
         if (found) {
             return found;
         }
     }
     if (node->right) {
-        Node_000B9C20 *found = func_000B9C20(node->right, count);
+        Frame_000AD040 *found = func_000B9C20(node->right, count);
         if (found) {
             return found;
         }
