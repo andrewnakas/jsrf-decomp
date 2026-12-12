@@ -1,4 +1,4 @@
-/* fuzzy: 94.9 */
+/* fuzzy: 95.9 */
 struct Vector3 {
     float x;
     float y;
@@ -154,9 +154,11 @@ struct Object_000A1C50 {
     void func_000A22F0();
 };
 
-// Not matching yet: the branch layout. Retail and this source merge different identical tails: at +0x210 retail
-// jumps into the second `kind_11c = (off < 0x4000) + 0xb; idle_a80 = 0` block (+0x896), this source into the first
-// (+0x383), and the same for the `idle_a80 = 0` tails at +0x227 / +0x512 and the func_0007FAF0 exit at +0x7e5. The
+// Not matching yet: the branch layout. Retail and this source merge different identical tails: at +0x512 retail
+// jumps into the `idle_a80 = 0` tail at +0x227 (this source stores it before the branch), at +0x7e5 retail keeps its
+// own func_000A0E20 exit (this source jumps into the first one at +0xca), and at +0x47b retail shares the `je` after
+// the trick test. The two turn steps with stick or target set the kind and fall through to the common `idle_a80 = 0`
+// (no early `goto end`), which puts the kind 0xb / 0xc tail where retail has it (+0x896). The
 // register part is solved: retail keeps `this` in ecx across func_000A0DA0 (calls func_0007FB10 and func_0007FAF0
 // with it), and with func_000A0DA0's body riding along below the compiler does the same.
 //
@@ -217,11 +219,8 @@ void Object_000A1C50::func_000A0F10()
             if (flags_a78 & 0x10) {
                 int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
                                                                     : func_0004A7F0(value_cc0, value_1128);
-                idle_a80 = 0;
                 kind_11c = (off < 0x4000) + 0xb;
-                goto end;
-            }
-            if (!value_e60) {
+            } else if (!value_e60) {
                 kind_11c = 7;
             }
         }
@@ -383,11 +382,8 @@ void Object_000A1C50::func_000A0F10()
                 if (flags_a78 & 0x10) {
                     int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
                                                                         : func_0004A7F0(value_cc0, value_1128);
-                    idle_a80 = 0;
                     kind_11c = (off < 0x4000) + 0xb;
-                    goto end;
-                }
-                if (!value_e60) {
+                } else if (!value_e60) {
                     kind_11c = 7;
                 }
             }
