@@ -1,4 +1,4 @@
-/* fuzzy: 81.4 */
+/* fuzzy: 94.9 */
 struct Vector3 {
     float x;
     float y;
@@ -154,8 +154,11 @@ struct Object_000A1C50 {
     void func_000A22F0();
 };
 
-// Not byte-matchable: retail calls func_0007FB10 (after func_000A0DA0) and func_0007FAF0 (after func_000A0DA0) without
-// reloading ecx, relying on ecx (`this`) surviving the earlier member call; this source reloads it.
+// Not matching yet: the branch layout. Retail and this source merge different identical tails: at +0x210 retail
+// jumps into the second `kind_11c = (off < 0x4000) + 0xb; idle_a80 = 0` block (+0x896), this source into the first
+// (+0x383), and the same for the `idle_a80 = 0` tails at +0x227 / +0x512 and the func_0007FAF0 exit at +0x7e5. The
+// register part is solved: retail keeps `this` in ecx across func_000A0DA0 (calls func_0007FB10 and func_0007FAF0
+// with it), and with func_000A0DA0's body riding along below the compiler does the same.
 //
 // The player's ground-steering step. A landing countdown (+0x1170) slows to +0xc64 first. With a target from
 // data_00251F78 (key +0xe64) while +0xe60 is set, or towards the point at +0xe40 with +0xa54, it turns toward the point
@@ -252,11 +255,10 @@ void Object_000A1C50::func_000A0F10()
         }
     } else if (func_0007F820() > 0.0f) {
         float rate;
-        Entry_000932E0 *row = &table->entries[entry];
         if (value_e60 > 0) {
-            rate = (1.0f - (speed < 0.0f ? -speed : speed) / row->heldLimit) * row->heldScale + row->heldBase;
+            rate = (1.0f - (speed < 0.0f ? -speed : speed) / table->entries[entry].heldLimit) * table->entries[entry].heldScale + table->entries[entry].heldBase;
         } else {
-            rate = (1.0f - (speed < 0.0f ? -speed : speed) / row->limit) * row->scale + row->base;
+            rate = (1.0f - (speed < 0.0f ? -speed : speed) / table->entries[entry].limit) * table->entries[entry].scale + table->entries[entry].base;
         }
         if (((Object_0007F570 *)this)->func_0007F570() ? value_e70 && !value_118 && value_e6c != 0x11
                             : !value_e60 && (func_0007F880() & 0x80000)) {
@@ -352,9 +354,9 @@ void Object_000A1C50::func_000A0F10()
                 value_134 = 0;
                 lean_130 = 0.0f;
                 speed -= settings->jumpCost;
+                value_12c = -(speed / settings->jumpRate);
                 kind_11c = 0x83;
                 value_118 = 0;
-                value_12c = -(speed / settings->jumpRate);
                 func_000A22F0();
                 idle_a80 = 0;
                 goto end;
@@ -442,16 +444,26 @@ void Object_000A1C50::func_000A0F10()
         value_134 = 0;
         lean_130 = 0.0f;
         speed -= settings->jumpCost;
+        value_12c = -(speed / settings->jumpRate);
         kind_11c = 0x83;
         value_118 = 0;
-        value_12c = -(speed / settings->jumpRate);
         func_000A22F0();
     } else {
         if (value_e60 > 0) {
             func_0007F8B0(0, 0.0f);
         }
         func_000A0B30();
-        if (speed == 0.0f) {
+        if (speed != 0.0f) {
+            if (!value_118) {
+                if (flags_a78 & 0x10) {
+                    int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
+                                                                        : func_0004A7F0(value_cc0, value_1128);
+                    kind_11c = (off < 0x4000) + 0xb;
+                } else {
+                    kind_11c = 4;
+                }
+            }
+        } else {
             if (func_0007FCC0()) {
                 idle_a80 = 0;
             } else {
@@ -470,14 +482,6 @@ void Object_000A1C50::func_000A0F10()
                     kind_11c = idle_a80 < settings->idleSecond ? 2 : 3;
                 }
                 func_0009BD30();
-            }
-        } else if (!value_118) {
-            if (flags_a78 & 0x10) {
-                int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
-                                                                    : func_0004A7F0(value_cc0, value_1128);
-                kind_11c = (off < 0x4000) + 0xb;
-            } else {
-                kind_11c = 4;
             }
         }
     }
@@ -498,5 +502,17 @@ end:
                 speed = -settings->maxBackSpeed;
             }
         }
+    }
+}
+
+// Rides along: the body of src/funcs/func_000A0DA0.cpp (0xcd4 named `speed` here, its local `next`).
+void Object_000A1C50::func_000A0DA0()
+{
+    float old = speed;
+    float next = value_12c + speed;
+    speed = next;
+    if (next <= 0.0f && old > 0.0f || next >= 0.0f && old < 0.0f) {
+        speed = 0.0f;
+        value_12c = 0.0f;
     }
 }
