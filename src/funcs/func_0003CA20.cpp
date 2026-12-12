@@ -1,4 +1,3 @@
-/* fuzzy: 96.7 */
 /* const: 0x25850 */
 /* const: 0x4b0f0 */
 /* const: 0x4b0f8 */
@@ -14,6 +13,9 @@ struct Glyph_001F7088 {
 
 extern Glyph_001F7088 data_001F7088[];
 extern int data_001F8B88;
+
+// The first codes of the five glyph ranges.
+extern unsigned short data_001F8B70[5];
 
 // The two groups of 0x28 bytes at 0x1F8B20: how many entries and the first one's index.
 struct Group_0003C150 {
@@ -80,8 +82,9 @@ struct Object_0003D680 {
 // 0x1F7088 for range 4 or func_0003C790), its texture row and cell, and appends it to that row with the level's
 // colour, place, scale and size, unless the row already holds 0x13f characters. A character outside the grid goes
 // to row 0 with the whole texture.
-// Non-matching: retail keeps the code in edx across the call to func_0003C730 (that callee leaves edx alone) and
-// compares and passes it from there; the compiler cannot assume a call keeps edx, so this C++ reloads it.
+// Retail keeps the code in edx across the call to func_0003C730 and compares and passes it from there: it was
+// compiled seeing that the callee leaves edx alone. With func_0003C730's body in this file (it rides along below)
+// the compiler knows that too; with a plain declaration it reloads the code.
 void Object_0003D680::func_0003CA20(unsigned short code)
 {
     int column;
@@ -135,4 +138,20 @@ void Object_0003D680::func_0003CA20(unsigned short code)
         }
         queues[level].counts[row]++;
     }
+}
+
+// Rides along: the body of src/funcs/func_0003C730.cpp. The range a character code falls in by the first codes at
+// 0x1F8B70: -1 below the first, 0 to 3 between them, 4 at or above the last. Its callers load `this`; it does not
+// use it.
+int Object_0003D680::func_0003C730(unsigned short code)
+{
+    if (code < data_001F8B70[0])
+        return -1;
+    if (code < data_001F8B70[1])
+        return 0;
+    if (code < data_001F8B70[2])
+        return 1;
+    if (code < data_001F8B70[3])
+        return 2;
+    return code < data_001F8B70[4] ? 3 : 4;
 }
