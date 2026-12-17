@@ -1,4 +1,4 @@
-/* fuzzy: 64.2 */
+/* fuzzy: 77.3 */
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" char *strcat(char *destination, const char *source);
 extern "C" void *memset(void *destination, int value, unsigned int size);
@@ -100,6 +100,17 @@ struct Object_000265A0 {
     int func_0002AD60();
 };
 
+// Hands the entries of the part list in `data` to the event's parts of `kind`, one each.
+static __forceinline void setData(Event_0002AD60 *event, char *data, int kind)
+{
+    char *list = data + 0x10;
+    char *entry = list + 0x10;
+    for (unsigned int i = 0; i < event->partCounts[kind]; i++) {
+        event->parts[kind][i]->data = entry + 0x10;
+        entry = list + *(int *)(entry + 4);
+    }
+}
+
 // Loads the current event (+0xc04) a step at a time (+0x748): <name>.dat (D:\Media\Event\Event\, name from the
 // table at 0x1EC690), whose parts the conv helpers read into the event before it is freed; then the event's tables
 // (+0xe0, +0x60, +0xd0, cleared) and <name>.bin (kept at +0x754 per index), whose parts give the event's header
@@ -110,6 +121,7 @@ int Object_000265A0::func_0002AD60()
     char path[260] = "";
     Event_0002AD60 *event = events[index];
     char *data;
+    char *chunk;
     switch (step) {
     case 0:
         if (loaded[index]) {
@@ -132,9 +144,11 @@ int Object_000265A0::func_0002AD60()
         if (!unknown_74c)
             func_00028C60(data, event, 0);
         data = file + *(int *)(data + 4);
-        if (*(int *)(data + 0x28))
-            func_00029F50(data + 0x30, event, unknown_74c);
-        data = file + *(int *)(data + 4);
+        chunk = data;
+        data += 0x20;
+        if (*(int *)(data + 8))
+            func_00029F50(data + 0x10, event, unknown_74c);
+        data = file + *(int *)(chunk + 4);
         func_0002A2B0(event, data);
         data = file + *(int *)(data + 4);
         func_0002A640((Event_0002A640 *)event, (Pack_0002A640 *)data, 0);
@@ -181,44 +195,27 @@ int Object_000265A0::func_0002AD60()
         event->header = data + 0x30;
         data = files[index] + *(int *)(data + 4);
         event->func_0002A9B0(data);
-        char *list;
-        char *entry;
-        unsigned int i;
         data = files[index] + *(int *)(data + 4);
-        list = data + 0x10;
-        entry = list + 0x10;
-        for (i = 0; i < event->partCounts[0]; i++) {
-            event->parts[0][i]->data = entry + 0x10;
-            entry = list + *(int *)(entry + 4);
-        }
+        setData(event, data, 0);
         data = files[index] + *(int *)(data + 4);
-        list = data + 0x10;
-        entry = list + 0x10;
-        for (i = 0; i < event->partCounts[1]; i++) {
-            event->parts[1][i]->data = entry + 0x10;
-            entry = list + *(int *)(entry + 4);
-        }
+        setData(event, data, 1);
         data = files[index] + *(int *)(data + 4);
-        list = data + 0x10;
-        entry = list + 0x10;
-        for (i = 0; i < event->partCounts[2]; i++) {
-            event->parts[2][i]->data = entry + 0x10;
-            entry = list + *(int *)(entry + 4);
-        }
+        setData(event, data, 2);
         data = files[index] + *(int *)(data + 4);
         func_0002AA10(event, data);
         data = files[index] + *(int *)(data + 4);
         func_0002AA40(event, data);
         data = files[index] + *(int *)(data + 4);
-        list = data + 0x10;
-        entry = list + 0x10;
-        for (int j = 0; j < event->motionCount; j++) {
+        chunk = data;
+        data += 0x10;
+        char *entry = data + 0x10;
+        for (int j = 0; j < (int)event->motionCount; j++) {
             event->motions[j] = entry + 0x10;
             event->motions[j] += 8;
             func_0006EB20((Motion_0006EB20 *)event->motions[j]);
-            entry = list + *(int *)(entry + 4);
+            entry = data + *(int *)(entry + 4);
         }
-        func_0002ACE0((Lists_0002ACE0 *)event, (Pack_0002ACE0 *)(files[index] + *(int *)(data + 4)));
+        func_0002ACE0((Lists_0002ACE0 *)event, (Pack_0002ACE0 *)(files[index] + *(int *)(chunk + 4)));
         func_0002AAA0(event);
         step = 4;
         break;
