@@ -1,5 +1,3 @@
-/* fuzzy: 58.7 */
-/* sym: ?func_00157F10@Object_001E14B8@@UAGJK@Z = 0x0015B0B0 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 // One vertex unpacked from a flexible vertex buffer: the position and the normal.
@@ -100,7 +98,7 @@ struct Interface_00265110 {
 
 extern Interface_00265110 *data_00265110;
 
-void func_0015B050(Vertex_0015B050 *out, const unsigned long *src, unsigned long fvf);
+static void func_0015B050(Vertex_0015B050 *out, const unsigned long *src, unsigned long fvf);
 
 // The base of the classes whose tables are at 0x1E1498 and 0x1E14B8 (created by 0x158490).
 struct Object_001E1478 {
@@ -120,69 +118,100 @@ struct Object_001E14B8 : Object_001E1478 {
     unsigned long value_0C;
 };
 
+// Rides along: the body of src/funcs/func_0015B0B0.cpp, the only caller. The function below is static, so it needs
+// the caller in view.
 // Slot 3: takes the first free entry of the table and fills it from the mesh at `value`: a buffer from
 // data_00265110 (slot 54, format 0x12, flags 0x100) whose vertices get each source vertex's position and normal
 // (func_0015B050, 0x18 apart) and whose indices are copied. Returns the entry, or 0 when there is no free entry,
 // the format is not one of 2, 6 or 8 in bits 1-3 or has no normal (0x10), or the buffer cannot be made or locked
 // (it is then released down to 0).
-// Retail calls func_0015B050 with its arguments in registers (custom convention from link-time code generation;
-// see that unit); here it is an ordinary call with stack parameters.
 long __stdcall Object_001E14B8::func_00157F10(unsigned long value)
 {
     const Mesh_0015B0B0 *mesh = (const Mesh_0015B0B0 *)value;
-    Entry_0015B0B0 *entry;
-    VertexBuffer *buffer;
-    void *data;
-    unsigned long i;
-
-    if (!mesh) {
-        return 0;
-    }
-    entry = 0;
-    for (i = 0; i < value_0C; i++) {
-        if (!value_08[i].buffer) {
-            entry = &value_08[i];
-            break;
+    long result;
+    if (mesh) {
+        Entry_0015B0B0 *entry = 0;
+        for (unsigned long i = 0; i < value_0C; i++) {
+            if (!value_08[i].buffer) {
+                entry = &value_08[i];
+                break;
+            }
         }
-    }
-    if (!entry) {
-        return 0;
-    }
-    switch (mesh->fvf & 0xE) {
-    case 2:
-    case 6:
-    case 8:
-        break;
-    default:
-        return 0;
-    }
-    if (!(mesh->fvf & 0x10)) {
-        return 0;
-    }
-    buffer = 0;
-    if (data_00265110->slot54(0x12, mesh->vertexCount, mesh->indexCount, 0x100, &buffer) < 0) {
-        return 0;
-    }
-    data = 0;
-    if (buffer->slot4(&data, 0) >= 0) {
-        const unsigned char *src = mesh->vertices;
-        Vertex_0015B050 *out = (Vertex_0015B050 *)data;
-        for (i = 0; i < mesh->vertexCount; i++) {
-            func_0015B050(out, (const unsigned long *)src, mesh->fvf);
-            out++;
-            src += mesh->stride;
-        }
-        buffer->slot5();
-        data = 0;
-        if (buffer->slot6(&data, 0) >= 0) {
-            memcpy(data, mesh->indices, mesh->indexCount * 2);
-            buffer->slot7();
-            entry->buffer = buffer;
-            entry->value = mesh->value;
+        if (entry) {
+            switch (mesh->fvf & 0xE) {
+            case 2:
+            case 6:
+            case 8:
+                break;
+            default:
+                return 0;
+            }
+            if (!(mesh->fvf & 0x10))
+                return 0;
+            VertexBuffer *buffer = 0;
+            if (data_00265110->slot54(0x12, mesh->vertexCount, mesh->indexCount, 0x100, &buffer) < 0)
+                return 0;
+            void *data = 0;
+            result = buffer->slot4(&data, 0);
+            if (result >= 0) {
+                const unsigned char *src = mesh->vertices;
+                for (unsigned long j = 0; j < mesh->vertexCount; j++) {
+                    func_0015B050((Vertex_0015B050 *)data, (const unsigned long *)src, mesh->fvf);
+                    data = (Vertex_0015B050 *)data + 1;
+                    src += mesh->stride;
+                }
+                buffer->slot5();
+            }
+            if (result >= 0) {
+                void *indices = 0;
+                result = buffer->slot6(&indices, 0);
+                if (result >= 0) {
+                    memcpy(indices, mesh->indices, mesh->indexCount * 2);
+                    buffer->slot7();
+                    entry->buffer = buffer;
+                    entry->value = mesh->value;
+                }
+            }
+            if (result < 0) {
+                while (buffer->slot2())
+                    ;
+                entry = 0;
+            }
             return (long)entry;
         }
     }
-    while (buffer->slot2()) {
-    }
     return 0;
+}
+
+// Reads the position and, when bit 0x10 of `fvf` is set, the normal of the vertex at `src`, laid out by the
+// vertex format `fvf`: the position is 12 bytes (+4 when (fvf & 0xE) == 6, +8 when it is 8), then the normal.
+// Without the normal bit `out->normal` is left as it is.
+// Static with one caller: the compiler passes `fvf` in ebx, as retail does.
+static void func_0015B050(Vertex_0015B050 *out, const unsigned long *src, unsigned long fvf)
+{
+    switch (fvf & 0xE) {
+    case 6:
+        out->position[0] = src[0];
+        out->position[1] = src[1];
+        out->position[2] = src[2];
+        src += 4;
+        break;
+    case 8:
+        out->position[0] = src[0];
+        out->position[1] = src[1];
+        out->position[2] = src[2];
+        src += 5;
+        break;
+    default:
+        out->position[0] = src[0];
+        out->position[1] = src[1];
+        out->position[2] = src[2];
+        src += 3;
+        break;
+    }
+    if (fvf & 0x10) {
+        out->normal[0] = src[0];
+        out->normal[1] = src[1];
+        out->normal[2] = src[2];
+    }
 }
