@@ -1,4 +1,3 @@
-/* fuzzy: 81.8 */
 struct Object_000A1C50 {
     char unknown_0000[0x118];
     int flag_118;
@@ -12,6 +11,15 @@ struct Object_000A1C50 {
     int animId;
 
     unsigned int func_0007F9B0(unsigned int range);
+
+    // One of the two tricks, evenly.
+    __forceinline int pickTrick()
+    {
+        if (func_0007F9B0(100) < 50) {
+            return 0x85;
+        }
+        return 0x87;
+    }
     int func_00089AD0();
     int func_00089B50();
     void func_000A1FC0();
@@ -66,11 +74,11 @@ void Object_000A1C50::func_0008D040()
             }
             flag_118 = 1;
             func_000A23D0();
-            trick = (func_0007F9B0(100) >= 50) * 2 + 0x85;
+            trick = pickTrick();
             nextFlag = 1;
         } else if (func_00089B50()) {
             if (!flag_470) {
-                trick = (func_0007F9B0(100) >= 50) * 2 + 0x85;
+                trick = pickTrick();
                 func_000A2040();
             }
             nextFlag = 1;

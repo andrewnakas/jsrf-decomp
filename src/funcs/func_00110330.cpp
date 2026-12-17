@@ -1,4 +1,3 @@
-/* fuzzy: 89.7 */
 /* sym: ?func_00011C80@Object_0010FD30@@UAEXH@Z = 0x00110330 */
 struct Game {
     void *func_000128C0(int id);
@@ -227,6 +226,16 @@ extern float data_00221754[];
 void func_0003D650(const char *text, Box_0003D370 *box);
 void func_0003D5D0(float first, float second, float scale, unsigned int value, float x, float y, int last);
 
+// Measures digit `digit` as a full-width character (Shift-JIS).
+static __forceinline void MeasureDigit(int digit, char *text, Box_0003D370 *box)
+{
+    unsigned short code = (char)digit + 0x824f;
+    text[0] = code >> 8;
+    text[1] = (char)code;
+    text[2] = 0;
+    func_0003D650(text, box);
+}
+
 // Slot 3: pass 7 sets the depth to 1. Passes 0 and 8 draw the channels: with the texture at 0x20c on stage 0 and
 // none on stage 1, from phase 2 on each channel's two digits as full-width characters (0x824f + digit, measured by
 // func_0003D650) in quads at data_0022174C (x) and data_00221754 (y) clipped to its rectangle in data_002588A0: a
@@ -260,11 +269,7 @@ void Object_0010FD30::func_00011C80(int argument)
                         char text[3];
                         Box_0003D370 box;
                         if (channels[i].roll.next[k] == -1) {
-                            unsigned short code = (char)channels[i].roll.digits[k] + 0x824f;
-                            text[0] = code >> 8;
-                            text[1] = (char)code;
-                            text[2] = 0;
-                            func_0003D650(text, &box);
+                            MeasureDigit(channels[i].roll.digits[k], text, &box);
                             vertices[0].x = data_0022174C[k];
                             vertices[0].y = data_00221754[i];
                             vertices[1].x = box.width + vertices[0].x;
@@ -283,11 +288,7 @@ void Object_0010FD30::func_00011C80(int argument)
                             vertices[3].v = box.v1;
                             resource->slot5(vertices, 0);
                         } else {
-                            unsigned short code = (char)channels[i].roll.digits[k] + 0x824f;
-                            text[0] = code >> 8;
-                            text[1] = (char)code;
-                            text[2] = 0;
-                            func_0003D650(text, &box);
+                            MeasureDigit(channels[i].roll.digits[k], text, &box);
                             vertices[0].x = data_0022174C[k];
                             vertices[0].y = data_00221754[i] - channels[i].roll.offset;
                             vertices[1].x = box.width + vertices[0].x;
@@ -306,11 +307,7 @@ void Object_0010FD30::func_00011C80(int argument)
                             vertices[3].v = box.v1;
                             resource->slot5(vertices, 0);
                             if (channels[i].roll.next[k] <= 9) {
-                                unsigned short code = (char)channels[i].roll.next[k] + 0x824f;
-                                text[0] = code >> 8;
-                                text[1] = (char)code;
-                                text[2] = 0;
-                                func_0003D650(text, &box);
+                                MeasureDigit(channels[i].roll.next[k], text, &box);
                                 vertices[0].x = data_0022174C[k];
                                 vertices[0].y = box.height + data_00221754[i] - channels[i].roll.offset;
                                 vertices[1].x = box.width + vertices[0].x;

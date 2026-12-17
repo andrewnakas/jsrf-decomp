@@ -1,4 +1,3 @@
-/* fuzzy: 92.6 */
 /* sym: ?func_00011C80@Object_00110830@@UAEXH@Z = 0x00110B40 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
@@ -220,6 +219,16 @@ extern float data_00221848[7];
 extern float data_00221864[];
 extern char data_00221890[][0x10];
 
+// Measures digit `digit` (Shift-JIS).
+static __forceinline void MeasureDigit(int digit, char *text, Box_0003D370 *box)
+{
+    unsigned short code = (char)digit + 0x824f;
+    text[0] = code >> 8;
+    text[1] = (char)code;
+    text[2] = 0;
+    func_0003D650(text, box);
+}
+
 // Slot 3 (pass `argument`): from state 2 on, sets the screen area of the owner's owner's owner (func_000A4C10) and
 // in passes 0 and 8 draws the seven digits (Shift-JIS, measured by func_0003D650) with the texture at +0x124;
 // a digit rolling to the next one (+0x84, -1 at rest) is drawn moved up by the phase at +0x130, and the next one,
@@ -242,29 +251,17 @@ void Object_00110830::func_00011C80(int argument)
         if (resource->slot3() >= 0) {
             for (int i = 0; i < 7; i++) {
                 if (next[i] == -1) {
-                    unsigned short code = (char)shown[i] + 0x824f;
-                    text[0] = code >> 8;
-                    text[1] = (char)code;
-                    text[2] = 0;
-                    func_0003D650(text, &box);
+                    MeasureDigit(shown[i], text, &box);
                     vertices[0].x = data_00221848[i] + x;
                     vertices[0].y = data_00221864[screen->func_000A4C00()];
                     place(box);
                 } else {
-                    unsigned short code = (char)shown[i] + 0x824f;
-                    text[0] = code >> 8;
-                    text[1] = (char)code;
-                    text[2] = 0;
-                    func_0003D650(text, &box);
+                    MeasureDigit(shown[i], text, &box);
                     vertices[0].x = data_00221848[i] + x;
                     vertices[0].y = data_00221864[screen->func_000A4C00()] - phase;
                     place(box);
                     if (next[i] > 9) {
-                        code = (char)next[i] + 0x824f;
-                        text[0] = code >> 8;
-                        text[1] = (char)code;
-                    text[2] = 0;
-                        func_0003D650(text, &box);
+                        MeasureDigit(next[i], text, &box);
                         vertices[0].x = data_00221848[i] + x;
                         vertices[0].y = box.height + data_00221864[screen->func_000A4C00()] - phase;
                         place(box);
