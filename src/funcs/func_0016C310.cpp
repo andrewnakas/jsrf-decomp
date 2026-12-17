@@ -1,4 +1,3 @@
-/* fuzzy: 61.0 */
 struct SoundBuffer;
 long __stdcall func_0019F214(SoundBuffer *, unsigned long);
 long __stdcall func_0019F1F4(SoundBuffer *, unsigned long *, unsigned long *);
@@ -28,16 +27,15 @@ long __stdcall Object_001E3B90::func_0016C310(void *argument1, void *argument2)
     if (buffer) {
         long offset = (long)argument1;
         unsigned long amount = (unsigned long)((__int64)offset * format->bytesPerSecond / 1000);
-        if (worker) worker->slot5();
+        if (worker)
+            worker->slot5();
         pending = 0;
-        unsigned long target;
         if (!argument2) {
-            target = start + amount;
-seek:
-            unsigned long alignment = format->alignment;
-            if (alignment <= 0x40) alignment = 0x40;
+            unsigned long target = start + amount;
+            unsigned long alignment = format->alignment > 0x40 ? format->alignment : 0x40;
             target = target / alignment * alignment;
-            if (target >= end) target = end - alignment;
+            if (target >= end)
+                target = end - alignment;
             position = target;
             result = buffer->seek(target);
         } else if (argument2 == (void *)1) {
@@ -45,18 +43,29 @@ seek:
                 unsigned long current;
                 result = buffer->position(&current, 0);
                 if (result >= 0) {
-                    target = current - start + amount;
-                    goto seek;
+                    unsigned long target = current - start + amount;
+                    unsigned long alignment = format->alignment > 0x40 ? format->alignment : 0x40;
+                    target = target / alignment * alignment;
+                    if (target >= end)
+                        target = end - alignment;
+                    position = target;
+                    result = buffer->seek(target);
                 }
-            } else result = buffer->seek(position);
+            } else {
+                result = buffer->seek(position);
+            }
         } else if (argument2 == (void *)2) {
-            unsigned long alignment = format->alignment;
-            if (alignment <= 0x40) alignment = 0x40;
-            target = (end + amount) / alignment * alignment;
-            if (target >= end) target = end - alignment;
+            unsigned long target = end + amount;
+            unsigned long alignment = format->alignment > 0x40 ? format->alignment : 0x40;
+            target = target / alignment * alignment;
+            if (target >= end)
+                target = end - alignment;
             position = target;
             result = buffer->seek(target);
-        } else result = 0x80070057;
-    } else result = 0x800401f0;
+        } else {
+            result = 0x80070057;
+        }
+    } else
+        result = 0x800401f0;
     return result;
 }
