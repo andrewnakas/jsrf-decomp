@@ -9,7 +9,7 @@ int __stdcall func_00145585(void *handle);
 int __stdcall func_00145A5D(void *address, unsigned long size, unsigned long type);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

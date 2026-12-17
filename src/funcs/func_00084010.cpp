@@ -17,7 +17,7 @@ void __fastcall func_001BAB20(Vector3 *out, const Vector3 *in);
 void func_00080230(int *angles);
 
 struct Game {
-    void func_000127C0(int id, int value);
+    void func_000127C0(int id, unsigned int value);
     int func_000127E0(int id);
     int func_00012910(int id);
     void *func_000128C0(int id);

@@ -30,7 +30,7 @@ extern int data_0020E6D0[];
 
 struct Game {
     int func_000127E0(int index);
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

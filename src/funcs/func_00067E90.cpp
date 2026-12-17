@@ -1,7 +1,7 @@
 /* sym: ?func_00011C90@Object_00067980@@UAEXXZ = 0x00067E90 */
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
     void *func_000128C0(int id);
 };
 

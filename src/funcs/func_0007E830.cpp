@@ -87,7 +87,7 @@ struct Object_0003E750 {
 };
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Object_0001DEF0 data_0020CC58;

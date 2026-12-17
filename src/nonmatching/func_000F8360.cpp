@@ -1,8 +1,8 @@
-/* fuzzy: 83.9 */
+/* fuzzy: 88.2 */
 extern "C" unsigned int strlen(const char *);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

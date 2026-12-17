@@ -12,7 +12,7 @@ struct Vector3 {
 
 struct Game {
     void *func_000128C0(int id);
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

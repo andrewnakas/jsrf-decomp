@@ -24,7 +24,7 @@ struct Node {
 };
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
     void *func_000128C0(int id);
 };
 

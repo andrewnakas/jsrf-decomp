@@ -12,7 +12,7 @@ int func_000FE620(int index);
 void func_00024620(unsigned int color, float step);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

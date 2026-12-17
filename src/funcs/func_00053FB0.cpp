@@ -1,5 +1,5 @@
 struct Game {
-    void func_000127C0(int id, int value);
+    void func_000127C0(int id, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

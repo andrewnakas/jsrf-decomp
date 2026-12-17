@@ -1,6 +1,6 @@
 /* sym: ??0Object_0004EF90@@QAE@PAUNode@@HI@Z = 0x0004ECD0 */
 struct Game {
-    void func_000127C0(int first, int second);
+    void func_000127C0(int first, unsigned int second);
 };
 
 extern Game *data_0022FCE0;

@@ -4,7 +4,7 @@ int func_000256A0(unsigned int index, int argument);
 int func_000256C0(unsigned int index, int argument);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

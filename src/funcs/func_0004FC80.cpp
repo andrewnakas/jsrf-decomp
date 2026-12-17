@@ -1,7 +1,7 @@
 struct Game {
     int func_00012910(int id);
     int func_000127E0(int index);
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
     void *func_000128C0(int id);
 };
 

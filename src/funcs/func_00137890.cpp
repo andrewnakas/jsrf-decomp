@@ -4,7 +4,7 @@ struct Pair_00137890 {
 };
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
     int func_000127E0(int index);
 };
 
