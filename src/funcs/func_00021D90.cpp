@@ -1,4 +1,3 @@
-/* fuzzy: 87.6 */
 // What +0xc of an entry points at.
 struct Object_000800D0 {
     void func_00080150(int first, int second, int third);
@@ -83,16 +82,17 @@ void Object_00022990::func_00021D90(unsigned int index)
                     copy.values[k] = data_001EBDCC[k][copy.values[k]];
             }
             entry->object->func_00080150(copy.values[0], copy.values[1], copy.values[2]);
-            int first = 0;
-            int second = 0;
-            int third = 0;
+            int out[3];
+            for (int m = 0; m < 3; m++)
+                out[m] = 0;
             if (entry->values.values[0] >= 4)
-                first = state->firsts[entry->values.values[0] - 4];
+                out[0] = state->firsts[entry->values.values[0] - 4];
             if (entry->values.values[1] >= 4)
-                second = state->seconds[entry->values.values[1] - 4];
+                out[1] = state->seconds[entry->values.values[1] - 4];
             if (entry->values.values[2] >= 4)
-                third = state->thirds[entry->values.values[2] - 4];
-            entry->object->func_000801A0(first, second, third);
+                out[2] = state->thirds[entry->values.values[2] - 4];
+            entry->object->func_000801A0(out[0], out[1], out[2]);
         }
     }
 }
+

@@ -1,4 +1,3 @@
-/* fuzzy: 87.9 */
 struct Vector3 {
     float x;
     float y;
@@ -32,7 +31,12 @@ struct Track_000214C0 {
 };
 
 struct Info_000214C0 {
-    char unknown_00[0xa4];
+    char unknown_00[0x18];
+    int *values;
+    char unknown_1c[0x70];
+    unsigned int *parents;
+    Vector3 *offsets;
+    char unknown_94[0x10];
     Track_000214C0 tracks[2];
 
     // The value of a track at the time, turned from degrees into the 0x10000-step angle: the value of the last key
@@ -48,22 +52,23 @@ struct Info_000214C0 {
                 break;
         }
         float values[2];
-        unsigned int start;
+        unsigned int keys[2];
         if (i == 0) {
             values[0] = initial;
-            start = 0;
+            keys[0] = 0;
         } else {
             values[0] = (float)tracks[track].values[i - 1];
-            start = tracks[track].keys[i - 1];
+            keys[0] = tracks[track].keys[i - 1];
         }
         if (i >= tracks[track].count)
             return (int)(values[0] * 182.04445f);
         if (!tracks[track].smooth[i])
             return (int)(values[0] * 182.04445f);
         values[1] = (float)tracks[track].values[i];
-        float span = (float)(tracks[track].keys[i] - start);
+        keys[1] = tracks[track].keys[i];
+        float span = (float)(keys[1] - keys[0]);
         if (span != 0.0f)
-            return (int)(func_0014C890(values[0], values[1], (time - (float)start) / span) * 182.04445f);
+            return (int)(func_0014C890(values[0], values[1], (time - (float)keys[0]) / span) * 182.04445f);
         return (int)(values[1] * 182.04445f);
     }
 };
@@ -84,15 +89,12 @@ struct Object_00022990 {
     int unknown_f4;
     int flags;
 
+    int func_0001EBE0(unsigned int index, int key, int extra, int *kind);
+    void func_0001EDD0(unsigned int index, int range, unsigned int key, Vector3 *position);
+    void func_0001EFC0(unsigned int index, int range, unsigned int key, Vector3 *position, Vector3 *direction,
+                       int *value);
     int func_0001F340(unsigned int index, unsigned int key, Vector3 *position, int *value, Vector3 *direction,
                       int *out, int extra);
-
-    // func_0001F340 for a caller that does not need the value.
-    int pose(unsigned int index, Vector3 *position, Vector3 *direction, int *out, int extra)
-    {
-        int value;
-        return func_0001F340(index, key, position, &value, direction, out, extra);
-    }
 
     void func_000214C0();
 };
@@ -101,15 +103,44 @@ struct Object_00022990 {
 // the first angle track sampled at the key; then the target, from entry 1's pose (or the origin), and the second
 // angle track (75 degrees before its first key). With a camera range (kind 2), the flags at +0xf8 take the angle
 // (4: +0xf0), the target (8: +0xe4) and the second angle (1: +0xf4) from this object instead.
+
+int Object_00022990::func_0001F340(unsigned int index, unsigned int key, Vector3 *position, int *value,
+                                    Vector3 *direction, int *out, int extra)
+{
+    Info_000214C0 *info = entries[index]->info;
+    int kind;
+    int range = func_0001EBE0(index, key, extra, &kind);
+    if (range < 0)
+        return 0;
+    switch (kind) {
+    case 1: {
+        int unused;
+        func_0001F340(info->parents[range], key, position, &unused, direction, out, 0);
+        position->x += info->offsets[range].x;
+        position->y += info->offsets[range].y;
+        position->z += info->offsets[range].z;
+        return 1;
+    }
+    case 2:
+        func_0001EDD0(index, range, key, position);
+        return 2;
+    default:
+        func_0001EFC0(index, range, key, position, direction, out);
+        *value = info->values[range];
+        return 1;
+    }
+}
+
 void Object_00022990::func_000214C0()
 {
     Vector3 origin = {0.0f, 0.0f, 0.0f};
     Object_00023A90 *object = (Object_00023A90 *)data_0022FCE0->func_000128C0(0x1ddc);
     object->func_00023AC0(1);
     int out;
+    int value;
     Vector3 position;
     Vector3 direction;
-    int kind = pose(0, &position, &direction, &out, 1);
+    int kind = func_0001F340(0, key, &position, &value, &direction, &out, 1);
     object->func_00023A30(&position);
     if (kind == 2 && (flags & 4))
         object->func_00023A90(unknown_f0);
@@ -117,7 +148,7 @@ void Object_00022990::func_000214C0()
         object->func_00023A90(entries[0]->info->sample(0, (float)(int)key, 0.0f));
     if (kind == 2 && (flags & 8))
         object->func_00023A60(&target);
-    else if (pose(1, &position, &direction, &out, 0))
+    else if (func_0001F340(1, key, &position, &value, &direction, &out, 0))
         object->func_00023A60(&position);
     else
         object->func_00023A60(&origin);
@@ -126,3 +157,4 @@ void Object_00022990::func_000214C0()
     else
         object->func_00023AA0(entries[0]->info->sample(1, (float)(int)key, 75.0f));
 }
+

@@ -1,4 +1,3 @@
-/* fuzzy: 73.2 */
 // What +0xc of an entry points at.
 struct Object_000800D0 {
     void func_000800D0(int value);
@@ -51,137 +50,121 @@ void Object_00022990::func_00022200(unsigned int index)
         entry->state = target;
     switch (entry->state) {
     case 0:
-        if (!entry->object->func_000801F0()) {
+        if (!entry->object->func_000801F0())
             entry->state = 1;
-            return;
-        }
         break;
     case 1:
         entry->object->func_000800D0(6);
         entry->state = 2;
-        return;
+        break;
     case 2:
         if (entry->distance == 0.0f)
             entry->object->func_000800D0(0);
         else
             entry->object->func_000800D0(6);
-        if (target == 4) {
+        if (target == 4)
             entry->state = 4;
-            return;
-        }
-        if (target == 13) {
+        else if (target == 13)
             entry->state = 13;
-            return;
-        }
-        if (target == 9) {
+        else if (target == 9)
             entry->state = 9;
-            return;
-        }
         break;
     case 3:
-        if (!entry->object->func_000801F0()) {
+        if (!entry->object->func_000801F0())
             entry->state = 4;
-            return;
-        }
         break;
     case 4:
         entry->object->func_000800D0(0x6a);
         entry->state = 5;
-        return;
+        break;
     case 5:
         if (entry->unknown_2c > entry->unknown_20) {
             entry->state = 6;
             entry->timer = 10;
-            return;
-        }
-        if (target == 1) {
+        } else if (target == 1) {
             entry->object->func_000800D0(0x6c);
             entry->state = 0;
-            return;
-        }
-        if (target == 9) {
+        } else if (target == 9) {
             entry->state = 9;
-            return;
-        }
-        if (target == 13)
+        } else if (target == 13) {
             entry->state = 13;
+        }
         break;
     case 6:
         if (--entry->timer <= 0) {
             entry->object->func_000800D0(0x6b);
             entry->state = 7;
             entry->timer = 60;
-            return;
+        } else if (target == 1) {
+            entry->object->func_000800D0(0x6c);
+            entry->state = 0;
+        } else if (target == 9) {
+            entry->state = 9;
+        } else if (target == 13) {
+            entry->state = 13;
         }
+        break;
     case 7:
         if (target == 1) {
             entry->object->func_000800D0(0x6c);
             entry->state = 0;
-            return;
-        }
-        if (target == 9) {
+        } else if (target == 9) {
             entry->state = 9;
-            return;
-        }
-        if (target == 13)
+        } else if (target == 13) {
             entry->state = 13;
+        }
         break;
     case 12:
-        if (!entry->object->func_000801F0()) {
+        if (!entry->object->func_000801F0())
             entry->state = 13;
-            return;
-        }
         break;
     case 13:
         entry->object->func_000800D0(0x18);
         entry->state = 14;
-        return;
+        break;
     case 14:
         if (target == 1) {
             entry->object->func_000800D0(0x1f);
             entry->state = 0;
-            return;
-        }
-        if (target == 4) {
+        } else if (target == 4) {
             entry->object->func_000800D0(0x1d);
             entry->state = 3;
-            return;
-        }
-        if (target == 9) {
+        } else if (target == 9) {
             entry->object->func_000800D0(0x1f);
             entry->state = 8;
-            return;
         }
         break;
     case 8:
-        if (!entry->object->func_000801F0()) {
+        if (!entry->object->func_000801F0())
             entry->state = 9;
-            return;
-        }
         break;
     case 9:
         entry->object->func_000800D0(0x7e);
         entry->state = 10;
         entry->timer = 180;
-        return;
+        break;
     case 10:
         if (--entry->timer <= 0) {
             entry->object->func_000800D0(0x80);
             entry->state = 11;
-            return;
+        } else if (target == 1) {
+            entry->object->func_000800D0(0x7f);
+            entry->state = 0;
+        } else if (target == 4) {
+            entry->state = 4;
+        } else if (target == 13) {
+            entry->state = 13;
         }
+        break;
     case 11:
         if (target == 1) {
             entry->object->func_000800D0(0x7f);
             entry->state = 0;
-            return;
-        }
-        if (target == 4) {
+        } else if (target == 4) {
             entry->state = 4;
-            return;
-        }
-        if (target == 13)
+        } else if (target == 13) {
             entry->state = 13;
+        }
         break;
     }
 }

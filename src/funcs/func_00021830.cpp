@@ -1,4 +1,3 @@
-/* fuzzy: 88.1 */
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" char *strcat(char *destination, const char *source);
 
@@ -64,7 +63,9 @@ int Object_00022990::func_00021830()
 {
     State_00021830 *block = state;
     char text[0x100];
-    if (block->counts[block->set] <= 0 || current >= (int)block->counts[block->set])
+    if (block->counts[block->set] <= 0)
+        return 1;
+    if (current >= (int)block->counts[block->set])
         return 1;
     if (delay) {
         delay--;
@@ -80,6 +81,26 @@ int Object_00022990::func_00021830()
         line = 5;
     int status = func_000FE620(line);
     switch (status) {
+    case 1:
+    case 3:
+        if (wait <= 0) {
+            wait = block->waits[block->set][current][repeat] - 1;
+            if (wait < 0)
+                wait = 0;
+        }
+        if (--wait > 0)
+            break;
+        func_000FE5E0(line);
+        repeat++;
+        if (status != 3)
+            break;
+        if (current + 1 < (int)block->counts[block->set])
+            delay = state->delays[state->set][current + 1] - 1;
+        else
+            delay = 0;
+        if (delay < 0)
+            delay = 0;
+        break;
     case 0: {
         current++;
         if (current >= (int)block->counts[block->set])
@@ -101,26 +122,7 @@ int Object_00022990::func_00021830()
         }
         break;
     }
-    case 1:
-    case 3:
-        if (wait <= 0) {
-            wait = block->waits[block->set][current][repeat] - 1;
-            if (wait < 0)
-                wait = 0;
-        }
-        if (--wait > 0)
-            break;
-        func_000FE5E0(line);
-        repeat++;
-        if (status != 3)
-            break;
-        if (current + 1 < (int)block->counts[block->set])
-            delay = state->delays[state->set][current + 1] - 1;
-        else
-            delay = 0;
-        if (delay < 0)
-            delay = 0;
-        break;
     }
     return 0;
 }
+
