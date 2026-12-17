@@ -135,8 +135,8 @@ Directives a unit may carry, each on a line of its own:
 - **One function per file, no global data of its own.** A unit may not define global data, dynamic initialisers
   or out-of-line copies of inline functions. Globals are `extern` and named `data_XXXXXXXX`. What the compiler
   itself adds to the object (string and float constants, vtables, switch tables, exception-handling funclets and
-  tables) is fine, because the matcher places each at its retail address and compares it there. Two owner
-  rulings (2026-12-11) allow more, each only with the evidence below cited in the PR
+  tables) is fine, because the matcher places each at its retail address and compares it there. Owner
+  rulings (2026-12-11 and 2026-12-17) allow more, each only with the evidence below cited in the PR
   ([MATCHING_GUIDE, "File-static data and riders"](docs/MATCHING_GUIDE.md#file-static-data-and-riders)):
   - **File-static data**: a unit may define `static data_XXXXXXXX` (file scope or function-local) when retail
     shows the data is referenced only by this unit's function, or only by the functions of one source file
@@ -146,6 +146,9 @@ Directives a unit may carry, each on a line of its own:
     compiles byte-identical to the callee's own unit in `src/funcs/` (named `func_XXXXXXXX` for the callee's
     address). Cite the callee's matched unit and the `xbx match --strict` line that shows the rider placed and
     equal at its address. The caller's unit gets no credit for the callee.
+  - **Static callees with a `conv` entry** (2026-12-17): a function with register arguments may be matched as an
+    ordinary `static` function when it has exactly one caller in the whole executable. Its unit then also holds
+    the body of that caller. See "Link-time code generation" below.
 - **No steering code.** A statement that exists only to push the compiler toward the retail bytes is banned:
   bare expression statements, self-assignments, empty branches, `do { } while (0)` wrappers, alias temporaries,
   untruthful callee declarations. The scan gate catches the first, second and fourth; all of them are rules.
@@ -186,13 +189,14 @@ Nothing is masked.
 
 The `conv` column of `config/functions.csv` lists the registers (`eax ebx esi edi`) a function reads at entry.
 Microsoft's standard calling conventions never pass arguments there. A non-empty `conv` means the retail linker
-gave the function a custom calling convention, which a per-object compile cannot reproduce.
+gave the function a custom calling convention. A per-object compile reproduces it only for a `static` function
+that is compiled together with its caller: the compiler then picks the argument registers itself.
 
-For now:
-
-- Skip a function whose `conv` is not empty. `xbx asm` prints `reads eax at entry` (or the registers it reads)
+- **One caller:** such a function may be matched (owner ruling, 2026-12-17) under the conditions in
+  [MATCHING_GUIDE, "Functions with a `conv` entry"](docs/MATCHING_GUIDE.md#functions-with-a-conv-entry).
+- Otherwise skip it. `xbx asm` prints `reads eax at entry` (or the registers it reads)
   in the header line.
-- Skip its callers where the call site is affected: the caller loads the register for the callee where a
+- Skip the callers of a skipped function where the call site is affected: the caller loads the register for the callee where a
   standard convention would push an argument.
 - Or write equivalent C++ and put it in the non-matching tier.
 
