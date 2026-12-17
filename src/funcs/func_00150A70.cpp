@@ -1,4 +1,3 @@
-/* fuzzy: 39.8 */
 // Laid out like Direct3D 8's D3DMATERIAL8 (the start of each 0x50-byte material entry).
 struct Material_44 {
     float diffuse[4];
@@ -36,7 +35,8 @@ extern unsigned int data_00264D50;
 
 void __fastcall func_00186A30(float *rgba, unsigned long color);
 void __fastcall func_001869E0(float *rgb, unsigned long color);
-int func_001509F0(unsigned long flags, const Record_001509F0 *a, const Record_001509F0 *b);
+static int func_001509F0(unsigned long flags, const Record_001509F0 *a, const Record_001509F0 *b);
+
 
 // The Direct3D device wrapper: table 0x1E0F00 (121 slots), constructor 0x14CDB0, 0xE4 bytes.
 struct Object_001E0F00 {
@@ -61,6 +61,15 @@ struct Object_001E0F00 {
     virtual long __stdcall func_00150C70(int index);  // slot 18
 };
 
+static int func_001509D0(const unsigned long *a, const unsigned long *b);
+static int func_001509F0(unsigned long flags, const Record_001509F0 *a, const Record_001509F0 *b);
+
+// Compares a colour with its alpha: the three dwords through func_001509D0, then the fourth.
+static inline int EqualColor4(const unsigned long *a, const unsigned long *b)
+{
+    return func_001509D0(a, b) && a[3] == b[3];
+}
+
 // Slot 16: stores a material in entry `argument1` of the material table and makes it current (slot 18).
 // `argument2` points at the material itself when bit 0x100 of `argument3` is set, otherwise at five dwords:
 // packed diffuse, specular, ambient and emissive colours and the power. When bit 0 or 1 of `argument3` is
@@ -70,41 +79,67 @@ struct Object_001E0F00 {
 long __stdcall Object_001E0F00::func_00150A70(unsigned long argument1, unsigned long argument2,
                                               unsigned long argument3)
 {
-    unsigned int index = argument1;
-    Material_44 material;
     unsigned int i;
 
-    if (index >= data_00264D50) {
-        return 0x80070057;
-    }
-    if (argument3 & 0x100) {
-        material = *(const Material_44 *)argument2;
-    } else {
-        const unsigned long *colors = (const unsigned long *)argument2;
-        func_00186A30(material.diffuse, colors[0]);
-        func_001869E0(material.ambient, colors[2]);
-        func_001869E0(material.specular, colors[1]);
-        func_001869E0(material.emissive, colors[3]);
-        material.power = *(const float *)&colors[4];
-    }
-    if (argument3 & 3) {
-        for (i = 0; i < data_00264D50; i++) {
-            if (data_00264D4C[i].used &&
-                func_001509F0(argument3, (const Record_001509F0 *)&material,
-                              (const Record_001509F0 *)&data_00264D4C[i].material)) {
-                func_00150C70(i);
-                return i;
+    if (argument1 < data_00264D50) {
+        Material_44 material;
+        if (argument3 & 0x100) {
+            material = *(const Material_44 *)argument2;
+        } else {
+            const unsigned long *colors = (const unsigned long *)argument2;
+            func_00186A30(material.diffuse, colors[0]);
+            func_001869E0(material.ambient, colors[2]);
+            func_001869E0(material.specular, colors[1]);
+            func_001869E0(material.emissive, colors[3]);
+            material.power = *(const float *)&colors[4];
+        }
+        if (argument3 & 3) {
+            for (i = 0; i < data_00264D50; i++) {
+                if (data_00264D4C[i].used &&
+                    func_001509F0(argument3, (const Record_001509F0 *)&material,
+                                  (const Record_001509F0 *)&data_00264D4C[i].material)) {
+                    func_00150C70(i);
+                    return i;
+                }
+            }
+            for (i = 0; i < data_00264D50; i++) {
+                if (!data_00264D4C[i].used) {
+                    argument1 = i;
+                    break;
+                }
             }
         }
-        for (i = 0; i < data_00264D50; i++) {
-            if (!data_00264D4C[i].used) {
-                index = i;
-                break;
-            }
-        }
+        data_00264D4C[argument1].material = material;
+        data_00264D4C[argument1].used = 1;
+        func_00150C70(argument1);
+        return argument1;
     }
-    data_00264D4C[index].material = material;
-    data_00264D4C[index].used = 1;
-    func_00150C70(index);
-    return index;
+    return 0x80070057;
+}
+
+// Rides along: the body of src/funcs/func_001509F0.cpp. The function is static, so the
+// compiler passes its pointers in registers.
+// Returns 1 when `a` and `b` are equal in the dwords at 0x00-0x0C and 0x20-0x28 and, when bit 0 of `flags` is set,
+// also at 0x10-0x18, 0x30-0x38 and the float at 0x40. The compiler inlines the first three compares (func_001509D0)
+// and calls the last.
+static int func_001509F0(unsigned long flags, const Record_001509F0 *a, const Record_001509F0 *b)
+{
+    if (EqualColor4(a->unknown_00, b->unknown_00) && func_001509D0(a->unknown_20, b->unknown_20)) {
+        if (!(flags & 1))
+            return 1;
+        if (func_001509D0(a->unknown_10, b->unknown_10) && func_001509D0(a->unknown_30, b->unknown_30) &&
+            a->unknown_40 == b->unknown_40)
+            return 1;
+    }
+    return 0;
+}
+
+// Rides along: the body of src/funcs/func_001509D0.cpp. The function is static, so the
+// compiler passes its pointers in registers.
+// Compares three dwords of `a` and `b` bit for bit; returns 1 when all are equal.
+static int func_001509D0(const unsigned long *a, const unsigned long *b)
+{
+    if (a[0] == b[0] && a[1] == b[1] && a[2] == b[2])
+        return 1;
+    return 0;
 }
