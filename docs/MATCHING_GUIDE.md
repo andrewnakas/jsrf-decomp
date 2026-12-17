@@ -776,3 +776,28 @@ How many `ret` blocks retail has, and what they load into `eax`, also comes from
    `break` to one shared call after the switch) gives them. In `func_0014EE50` a switch with a `return` per
    case keeps its three calls apart, but the same switch as the function's last statement still has its calls
    merged.
+
+#### Flags, shared tests and locals per scope
+
+Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
+
+1. **A flag set in each arm, read once.** When two arms each make their own test and then run the same code,
+   write `int found = 0; if (c) { if (a()) { found = 1; } } else if (b()) { found = 1; } if (found) { ... }`.
+   VC7 threads the jumps and leaves one `test eax, eax` / `je` shared by both calls. Storing the call's result
+   (`found = a();`), a ternary or `&&` / `||` gives `cmp eax, reg` against a register holding 0, or another
+   layout (`func_000982B0`, `func_00090640`, `func_000A0F10`, `func_0008B3E0`).
+2. **A failing return placed last.** `int blocked = 0; ... blocked = 1; ... if (!blocked) { tail; return 2; }
+   return g();` puts the failing path after the common tail (`func_0008FE10`).
+3. **One store after the chain.** An if / else-if chain followed by a single `x = 0;` gives retail's copies of
+   the tail and its jumps; leaving an arm early with its own `x = 0;` and a `goto` does not (`func_000A0F10`).
+4. **A pointer or vector per block.** Locals declared in the block that uses them get retail's stack slots where
+   one function-scope local shared by the blocks does not (the contact pointer of each ray in
+   `func_0008B3E0`).
+5. **Equal vectors side by side are an array.** Several `Vector3` at consecutive offsets in retail's frame, in
+   the order they are used, were `points[4]` in `func_0008B3E0` and `ends[3]` in `func_00090640`.
+6. **An unsigned flag word.** `unsigned int word = f(); if (word & 0x10) { flag = 1; } else { flag = 0; }` gives
+   `movzx; shr 4; and 1` (`func_00098CF0`).
+7. **Statements common to both arms move before the branch.** When both arms of an if / else open with the same
+   call, VC7 emits it once, ahead of the branch, and tests its result with `test eax, eax` even while a register
+   holds 0. In `func_0008D280` (#663) `if (entry) { if (f() && x) ... } else { if (f() && !x) ... }` matches; a
+   local holding `f()`'s result before the `if` gives `cmp eax, ebx`.
