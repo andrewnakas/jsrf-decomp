@@ -1,4 +1,4 @@
-/* fuzzy: 85.1 */
+/* fuzzy: 85.9 */
 struct Guid;
 struct Target;
 struct Unknown;
@@ -78,7 +78,7 @@ long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *d
             result = 0;
             for (unsigned int i = 0; i < description->count; i++) {
                 result = func_001695A0(&description->parts[i]);
-                if (result < 0)
+                if (0 > result)
                     break;
             }
             if (result < 0)
