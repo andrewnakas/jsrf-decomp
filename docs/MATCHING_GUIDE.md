@@ -806,3 +806,24 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    call, VC7 emits it once, ahead of the branch, and tests its result with `test eax, eax` even while a register
    holds 0. In `func_0008D280` (#663) `if (entry) { if (f() && x) ... } else { if (f() && !x) ... }` matches; a
    local holding `f()`'s result before the `if` gives `cmp eax, ebx`.
+
+#### Repeated work is an inline member, expanded in each branch
+
+Two or more branches that do the same thing are often one inline member (or file-local helper) called from each of
+them. The compiler expands every copy first and merges equal tails afterwards, so the code looks shared, but registers,
+stack slots and scheduling come out differently from source that does the work once after the join. When a unit is down
+to swapped registers, look for such work before trying declaration orders:
+
+- A step done on arrival, called from the rising and the falling arm, in place of a flag tested after both
+  (`func_00118410`: 25 to match; `func_00116440`: a swapped `this` and index, 11 to match).
+- A choice with one `return` per answer (`if (f(100) < 50) { return 0x85; } return 0x87;`). The conditional operator,
+  `(f(100) >= 50) * 2 + 0x85` and a local that is returned all give other code (`func_0008D040`).
+- A block repeated with other arguments (measuring one digit, three times: `func_00110330`, `func_00110B40`). A buffer
+  the helper fills stays a local of the caller when retail's frame has only one: as a local of the helper it made the
+  frame 4 bytes larger.
+- A run of zero stores shared by several functions of a class, called before the copy that retail's stores are
+  scheduled behind (`func_0008EAA0`: 39 to match; after the copy it changed nothing).
+- Without a helper, the same rule holds for statements: each arm of a merge computes its own length, normal and
+  distance (`func_00082FB0`: 124 to 21). The sign is an address formed before the comparison that picks the arm.
+
+It is not a cure-all: it changed nothing where the only difference is the place of one `lea`, `cmp` or `pop`.
