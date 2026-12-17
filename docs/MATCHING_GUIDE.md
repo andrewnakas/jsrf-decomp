@@ -44,6 +44,7 @@ For near misses. `xbx help` lists every command.
 | `xbx exemplars ADDR` | finds matched functions that look like this one |
 | `xbx idiom ADDR [file]` | shows where matched code uses an instruction that so far only the retail code has |
 | `xbx search ADDR [--time-limit S] [--beam N]` | runs a beam search over source mutators |
+| `xbx riders [ADDR...] [--workers N]` | finds open functions that need the body of a function they call (see "Riders"); a hit is a lead, not a unit |
 | `xbx names [ADDR...]` | prints the declaration the tree already uses for an address |
 
 A variant is a whole unit file; keep variants under `work/`. Every scored variant gets a line of numbers:
@@ -513,6 +514,14 @@ the unit that proves it.
 - `return p->x == 0;` gives `mov; xor eax, eax; test; sete al` (`func_00012910`).
 - The same constant stored in both arms of an if/else is hoisted above the branch and kept in a register
   (`func_001015E0`).
+- A dword compare after a mask (`and edx, 7; cmp edx, 7`) where ours compares the byte (`cmp dl, 7`): the value has
+  a definition in each arm. `(second ? a : b) >> n & 7` is one value and VC7 narrows its compare; an inline member
+  with `if (second) return a >> n & 7; return b >> n & 7;` is not narrowed, and the equal ends of the arms are
+  merged (`func_0003E7A0`, `func_0003E8B0`). For `x < 0 ? -x : x` it makes things worse.
+- `jb` where ours has `jl` on an up-counter that is also an argument: look at the callee's parameter type. An
+  `unsigned int` counter passed to an `int` parameter becomes a down-counter, passed to an `unsigned int` parameter
+  it stays an up-counter (`func_0004EAF0`, through the value parameter of `func_000127C0`). A parameter's type is part
+  of the name every unit uses for the address, so report it to a maintainer and do not change it in one unit.
 - `js`/`jns` after `test eax, eax` is a top-bit test of an unsigned field (`flags & 0x80000000`); `x >= 0` on an
   `int` gives `jl`/`jge` (`func_000B9960`).
 - `if (state < 3 && x) state = 3;` on an unsigned field loads 3 once and reuses it for the compare and the store
