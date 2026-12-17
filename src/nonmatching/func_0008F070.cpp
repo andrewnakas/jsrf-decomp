@@ -191,6 +191,18 @@ struct Object_000A1C50 {
     int func_0008BF30(Vector3 *to, int *angles, Vector3 *from);
     int func_0008EAA0(int *result, Vector3 *target);
     int func_0008F070(int *result, Vector3 *target);
+
+    // Clears the push and the wall step.
+    __forceinline void clearPush()
+    {
+        value_190 = 0;
+        value_194 = 0;
+        value_198 = 0;
+        value_19c = 0;
+        value_1ac.x = 0;
+        value_1ac.y = 0;
+        value_1ac.z = 0;
+    }
 };
 
 // Moves the player in the air: the start point is the position (+0xca4) lifted by +0xcdc and moved by the speed
@@ -222,14 +234,8 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
     func_001BAA60(0.0f, value_cdc, speed_cd4);
     func_001BAB20(&origin, &model_2a8->centre);
     func_001BAA50();
+    clearPush();
     position = origin;
-    value_190 = 0;
-    value_194 = 0;
-    value_198 = 0;
-    value_19c = 0;
-    value_1ac.x = 0;
-    value_1ac.y = 0;
-    value_1ac.z = 0;
     if (value_b04 == 0) {
         if (func_0008BF30(&position, &angle_cbc, &value_178) || func_0008BF30(&position, &angle_cbc, &value_184)) {
             return 2;

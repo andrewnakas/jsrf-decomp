@@ -1,4 +1,3 @@
-/* fuzzy: 96.3 */
 struct Vector3 {
     float x;
     float y;
@@ -107,6 +106,18 @@ struct Object_000A1C50 {
     int func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane);
     void func_0008BB60(Vector3 *position, int *angles);
     int func_0008EAA0(int *result, Vector3 *target);
+
+    // Clears the push and the wall step.
+    __forceinline void clearPush()
+    {
+        vec_190[0] = 0;
+        vec_190[1] = 0;
+        vec_190[2] = 0;
+        vec_190[3] = 0;
+        value_1ac.x = 0;
+        value_1ac.y = 0;
+        value_1ac.z = 0;
+    }
 };
 
 // Moves the player off a rail: rebuilds the matrix from the position (+0xca4) and angles, and the start point from
@@ -148,17 +159,11 @@ int Object_000A1C50::func_0008EAA0(int *result, Vector3 *target)
     func_001BB670(speed_cd4);
     func_001BAB20(&origin, 0);
     func_001BAA50();
+    clearPush();
     position = origin;
     angles[0] = angle_cbc;
     angles[1] = angle_cc0;
     angles[2] = angle_cc4;
-    vec_190[0] = 0;
-    vec_190[1] = 0;
-    vec_190[2] = 0;
-    vec_190[3] = 0;
-    value_1ac.x = 0;
-    value_1ac.y = 0;
-    value_1ac.z = 0;
     if (value_1e4 > 0 || value_1f4 > 0 || value_1ec > 0 || value_1fc > 0) {
         state = func_0008B3E0(&position, angles, &probe, &plane_e84);
         if (state) {
