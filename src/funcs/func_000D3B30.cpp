@@ -1,4 +1,3 @@
-/* fuzzy: 89.5 */
 struct Vector3 {
     float x;
     float y;
@@ -31,9 +30,15 @@ struct Object_000D27F0 {
 // is done, goes to state 3 with 2 at 0xf30. Then func_000D34B0.
 void Object_000D27F0::func_000D3B30()
 {
-    if (value_88 == 1 || func_000D2120(&points[point], 0x222)) {
+    if (value_88 == 1) {
         state = 3;
         value_f30 = 2;
+    } else {
+        Point_000D1700 *p = &points[point];
+        if (func_000D2120(p, 0x222)) {
+            state = 3;
+            value_f30 = 2;
+        }
     }
     func_000D34B0();
 }

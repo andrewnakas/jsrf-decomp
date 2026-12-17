@@ -1,4 +1,3 @@
-/* fuzzy: 93.6 */
 struct Vector3 {
     float x;
     float y;
@@ -32,10 +31,9 @@ void Object_000A1C50::func_0007EDC0(Vector3 *out, int array, int index, int coun
             j++;
         } while (func_0014C6B0(&diff) < 0.1f);
         func_0014C410(&diff, &diff);
-        float dist = (float)(-index) * 100.0f;
-        diff.x *= dist;
-        diff.y *= dist;
-        diff.z *= dist;
+        diff.x *= ((float)(-index) * 100.0f);
+        diff.y *= ((float)(-index) * 100.0f);
+        diff.z *= ((float)(-index) * 100.0f);
         func_0014C300(out, &pts[0].pos, &diff);
     } else if (index >= count) {
         int j = count - 2;
@@ -44,10 +42,9 @@ void Object_000A1C50::func_0007EDC0(Vector3 *out, int array, int index, int coun
             j--;
         } while (func_0014C6B0(&diff) < 0.1f);
         func_0014C410(&diff, &diff);
-        float dist = (float)(index - count + 1) * 100.0f;
-        diff.x *= dist;
-        diff.y *= dist;
-        diff.z *= dist;
+        diff.x *= ((float)(index - count + 1) * 100.0f);
+        diff.y *= ((float)(index - count + 1) * 100.0f);
+        diff.z *= ((float)(index - count + 1) * 100.0f);
         func_0014C300(out, &pts[count - 1].pos, &diff);
     } else {
         *out = pts[index].pos;

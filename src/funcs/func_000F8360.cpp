@@ -1,4 +1,3 @@
-/* fuzzy: 88.2 */
 extern "C" unsigned int strlen(const char *);
 
 struct Game {
@@ -33,13 +32,6 @@ struct Object_000F96A0 : Node {
     int position;
 };
 
-// Not matching yet: retail keeps the text pointer in edx across the call to func_000F81B0 and reads `mov dl, [edx]`
-// after the jump table; with func_000F81B0's body riding along below the compiler does the same. What is left is
-// the digit conversion: retail subtracts '0' with `add ecx, -0x30` after the position's increment, and for "$o"
-// computes (tens - '0') * 10 + (ones - '0') as `lea eax, [ecx + ecx*4 - 0xf0]; lea ecx, [edx + eax*2 - 0x30]`; this
-// compiler folds the constants (`sub ecx, 0x30` before the increment, one -0x210). Other groupings, char or int
-// locals and `+ -'0'` give the same code.
-//
 // Copies the next character or code of the current line to the buffer and keeps the buffer terminated: a plain
 // character (kind 0) or a two-byte one (1, "$$") ends the step; "$" codes of two (unknown, "$n"), three ("$c"),
 // four (kind 4) or five ("$x") bytes are copied and the next one follows at once; "$f", "$h", "$m" (one digit) and
@@ -121,26 +113,42 @@ void Object_000F96A0::func_000F8360()
         this->position++;
         func_000F8360();
         break;
-    case 18:
+    case 18: {
         this->position = position + 2;
-        data_0022FCE0->func_000127C0(0x193, line[this->position++] - '0');
+        int d = line[this->position];
+        this->position++;
+        d -= '0';
+        data_0022FCE0->func_000127C0(0x193, d);
         func_000F8360();
         break;
-    case 19:
+    }
+    case 19: {
         this->position = position + 2;
-        data_0022FCE0->func_000127C0(0x195, line[this->position++] - '0');
+        int d = line[this->position];
+        this->position++;
+        d -= '0';
+        data_0022FCE0->func_000127C0(0x195, d);
         func_000F8360();
         break;
-    case 20:
+    }
+    case 20: {
         this->position = position + 2;
-        data_0022FCE0->func_000127C0(0x194, line[this->position++] - '0');
+        int d = line[this->position];
+        this->position++;
+        d -= '0';
+        data_0022FCE0->func_000127C0(0x194, d);
         func_000F8360();
         break;
+    }
     case 21: {
         this->position = position + 2;
-        int tens = line[this->position++];
-        int ones = line[this->position++];
-        data_0022FCE0->func_000127C0(0x196, (tens - '0') * 10 + (ones - '0'));
+        int tens = line[this->position];
+        this->position++;
+        int ones = line[this->position];
+        this->position++;
+        tens -= '0';
+        ones -= '0';
+        data_0022FCE0->func_000127C0(0x196, tens * 10 + ones);
         func_000F8360();
         break;
     }

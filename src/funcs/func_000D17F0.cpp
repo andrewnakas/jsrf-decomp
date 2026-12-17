@@ -1,4 +1,3 @@
-/* fuzzy: 88.6 */
 struct Vector3 {
     float x;
     float y;
@@ -216,16 +215,17 @@ void Object_000D27F0::func_000D17F0()
         func_001BAA50();
         data_0022FCE8.func_000162A0(&item_f84);
     }
+    else if (owner->value_70 < 100.0f)
+    {
+        func_001BA9C0();
+        models[0]->func_00047970(data_f10, 0);
+        models[0]->func_000480C0(9);
+        data_0022FCE8.func_00019570(item_f84.mesh, &data_00216958);
+        func_001BAA50();
+        item_f84.value = 0;
+    }
     else
     {
-        if (owner->value_70 < 100.0f)
-        {
-            func_001BA9C0();
-            models[0]->func_00047970(data_f10, 0);
-            models[0]->func_000480C0(9);
-            data_0022FCE8.func_00019570(item_f84.mesh, &data_00216958);
-            func_001BAA50();
-        }
         item_f84.value = 0;
     }
     if (owner->flags & 0x8000000)

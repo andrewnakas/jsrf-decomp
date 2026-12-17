@@ -1,4 +1,3 @@
-/* fuzzy: 89.5 */
 double func_0017C61D(double value);
 double func_0017C54F(double value);
 unsigned int func_0014C690(float value);
@@ -31,7 +30,6 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
 int func_0005EC20(void *target, int first, int second, int third, int fourth, Motion_0005F060 *blend, float blendTime,
                   float weight)
 {
-    float last;
     for (;;)
     {
         if (weight == 0.0f)
@@ -56,7 +54,7 @@ int func_0005EC20(void *target, int first, int second, int third, int fourth, Mo
             if (rest > 0.0f)
             {
                 weight = rest;
-                last = (float)(int)func_0014C690((float)func_0017C54F(blendTime));
+                float last = (float)(int)func_0014C690((float)func_0017C54F(blendTime));
                 *(float *)&fourth = (float)(int)func_0014C690((float)func_0017C61D(blendTime));
                 third = (int)blend;
                 blendTime = last;
@@ -69,45 +67,44 @@ int func_0005EC20(void *target, int first, int second, int third, int fourth, Mo
         }
         else
         {
-            break;
+            Motion_0005F060 *motion = (Motion_0005F060 *)third;
+            float time = *(float *)&fourth;
+            Key_0005F060 *keys;
+            Sample_0005F060 sample;
+            Sample_0005F060 other;
+            int low = func_0014C690((float)func_0017C61D(time));
+            int high = func_0014C690((float)func_0017C54F(time));
+            int frames = motion->frames;
+            if (low >= frames)
+            {
+                low = 0;
+            }
+            if (high >= frames)
+            {
+                high = 0;
+            }
+            sample.keys = motion->keys;
+            sample.first = low;
+            sample.second = high;
+            sample.blend = time - (float)(int)func_0014C690((float)func_0017C61D(time));
+            low = func_0014C690((float)func_0017C61D(blendTime));
+            high = func_0014C690((float)func_0017C54F(blendTime));
+            frames = blend->frames;
+            if (low >= frames)
+            {
+                low = 0;
+            }
+            if (high >= frames)
+            {
+                high = 0;
+            }
+            other.keys = blend->keys;
+            other.first = low;
+            other.second = high;
+            other.blend = (blendTime - (float)(int)func_0014C690((float)func_0017C61D(blendTime)));
+            keys = ((Motion_0005F060 *)first)->keys;
+            func_0005E480(target, &keys, second, &sample, &other, weight);
+            return 1;
         }
     }
-    Motion_0005F060 *motion = (Motion_0005F060 *)third;
-    float time = *(float *)&fourth;
-    Sample_0005F060 sample;
-    Sample_0005F060 other;
-    int low = func_0014C690((float)func_0017C61D(time));
-    int high = func_0014C690((float)func_0017C54F(time));
-    int frames = motion->frames;
-    if (low >= frames)
-    {
-        low = 0;
-    }
-    if (high >= frames)
-    {
-        high = 0;
-    }
-    sample.keys = motion->keys;
-    sample.first = low;
-    sample.second = high;
-    sample.blend = time - (float)(int)func_0014C690((float)func_0017C61D(time));
-    low = func_0014C690((float)func_0017C61D(blendTime));
-    high = func_0014C690((float)func_0017C54F(blendTime));
-    frames = blend->frames;
-    if (low >= frames)
-    {
-        low = 0;
-    }
-    if (high >= frames)
-    {
-        high = 0;
-    }
-    other.keys = blend->keys;
-    other.first = low;
-    Key_0005F060 *keys;
-    other.second = high;
-    other.blend = blendTime - (float)(int)func_0014C690((float)func_0017C61D(blendTime));
-    keys = ((Motion_0005F060 *)first)->keys;
-    func_0005E480(target, &keys, second, &sample, &other, weight);
-    return 1;
 }
