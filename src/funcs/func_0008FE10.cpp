@@ -1,4 +1,3 @@
-/* fuzzy: 93.6 */
 struct Vector3 {
     float x;
     float y;
@@ -161,13 +160,14 @@ int Object_000A1C50::func_0008FE10(int *result)
     }
     position = origin;
     if (points) {
-        int index = index_af4;
+        int index;
         float length;
         float rest;
         int previous;
         Vector3 p[2];
         Vector3 q[2];
         if (reverse_afc) {
+            index = index_af4;
             if (index > 0) {
                 func_0007EDC0(&p[0], (int)points, index - 1, count);
                 func_0007EDC0(&p[1], (int)points, index, count);
@@ -216,55 +216,58 @@ int Object_000A1C50::func_0008FE10(int *result)
                     state = 0;
                 }
             }
-        } else if (index < count) {
-            func_0007EDC0(&p[0], (int)points, index - 1, count);
-            func_0007EDC0(&p[1], (int)points, index, count);
-            length = func_0014C530(&p[0], &p[1]);
-            rest = length * fraction_af8 + speed_cd4;
-            previous = index - 1;
-            do {
-                if (rest > length) {
-                    rest -= length;
-                    index++;
-                    previous++;
-                    func_0007EDC0(&p[0], (int)points, previous, count);
-                    func_0007EDC0(&p[1], (int)points, index, count);
-                    length = func_0014C530(&p[0], &p[1]);
-                } else if (rest < 0.0f) {
-                    index--;
-                    previous--;
-                    func_0007EDC0(&p[0], (int)points, previous, count);
-                    func_0007EDC0(&p[1], (int)points, index, count);
-                    length = func_0014C530(&p[0], &p[1]);
-                    rest += length;
-                }
-                if (length > 0.0f) {
-                    fraction_af8 = rest / length;
-                } else {
-                    fraction_af8 = 0.0f;
-                }
-                index_af4 = index;
-                func_0007EDC0(&p[0], (int)points, previous, count);
+        } else {
+            index = index_af4;
+            if (index < count) {
+                func_0007EDC0(&p[0], (int)points, index - 1, count);
                 func_0007EDC0(&p[1], (int)points, index, count);
-                float dx = p[1].x - p[0].x;
-                position.x = dx * fraction_af8 + p[0].x;
-                float dy = p[1].y - p[0].y;
-                position.y = dy * fraction_af8 + p[0].y;
-                float dz = p[1].z - p[0].z;
-                position.z = dz * fraction_af8 + p[0].z;
-                direction_b28.x = dx;
-                direction_b28.y = dy;
-                direction_b28.z = dz;
-                func_0007EF10(&q[0], points, previous, count);
-                func_0007EF10(&q[1], points, index, count);
-                point_b1c.x = (q[1].x - q[0].x) * fraction_af8 + q[0].x;
-                point_b1c.y = (q[1].y - q[0].y) * fraction_af8 + q[0].y;
-                point_b1c.z = (q[1].z - q[0].z) * fraction_af8 + q[0].z;
-                func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 0);
-                value_1120 = func_0007EF80(&direction_b28);
-            } while (rest > length || rest < 0.0f);
-            if (index <= 0 || index >= count) {
-                state = 0;
+                length = func_0014C530(&p[0], &p[1]);
+                rest = length * fraction_af8 + speed_cd4;
+                previous = index - 1;
+                do {
+                    if (rest > length) {
+                        rest -= length;
+                        index++;
+                        previous++;
+                        func_0007EDC0(&p[0], (int)points, previous, count);
+                        func_0007EDC0(&p[1], (int)points, index, count);
+                        length = func_0014C530(&p[0], &p[1]);
+                    } else if (rest < 0.0f) {
+                        index--;
+                        previous--;
+                        func_0007EDC0(&p[0], (int)points, previous, count);
+                        func_0007EDC0(&p[1], (int)points, index, count);
+                        length = func_0014C530(&p[0], &p[1]);
+                        rest += length;
+                    }
+                    if (length > 0.0f) {
+                        fraction_af8 = rest / length;
+                    } else {
+                        fraction_af8 = 0.0f;
+                    }
+                    index_af4 = index;
+                    func_0007EDC0(&p[0], (int)points, previous, count);
+                    func_0007EDC0(&p[1], (int)points, index, count);
+                    float dx = p[1].x - p[0].x;
+                    position.x = dx * fraction_af8 + p[0].x;
+                    float dy = p[1].y - p[0].y;
+                    position.y = dy * fraction_af8 + p[0].y;
+                    float dz = p[1].z - p[0].z;
+                    position.z = dz * fraction_af8 + p[0].z;
+                    direction_b28.x = dx;
+                    direction_b28.y = dy;
+                    direction_b28.z = dz;
+                    func_0007EF10(&q[0], points, previous, count);
+                    func_0007EF10(&q[1], points, index, count);
+                    point_b1c.x = (q[1].x - q[0].x) * fraction_af8 + q[0].x;
+                    point_b1c.y = (q[1].y - q[0].y) * fraction_af8 + q[0].y;
+                    point_b1c.z = (q[1].z - q[0].z) * fraction_af8 + q[0].z;
+                    func_00084E80(&position, &direction_b28, (int)points, count, index, fraction_af8, 0);
+                    value_1120 = func_0007EF80(&direction_b28);
+                } while (rest > length || rest < 0.0f);
+                if (index <= 0 || index >= count) {
+                    state = 0;
+                }
             }
         }
     }
@@ -273,6 +276,7 @@ int Object_000A1C50::func_0008FE10(int *result)
     up.z = 0.0f;
     func_0014C410(&direction_b28, &direction_b28);
     float slope = func_0014C800(&direction_b28, &up);
+    int blocked = 0;
     if (state == 2) {
         if (!onRail_aec) {
             data_0022FCE8.func_000179E0(key_af0, id, index_af4, fraction_af8, (float)settings_c90->value_04,
@@ -290,20 +294,23 @@ int Object_000A1C50::func_0008FE10(int *result)
             value_e04 = 0;
         }
     } else if (!func_0008C360(&origin, &position, &angle_cbc)) {
-        return func_0008EAA0(result, &position);
+        blocked = 1;
     }
-    func_001BAA00();
-    func_001BAAA0(&position.x);
-    func_001BB2E0(angle_cbc);
-    func_001BB380(angle_cc4);
-    func_001BB330(angle_cc0);
-    func_001BAB20(&position_ca4, 0);
-    func_001BAB20(&points_13c[0], &table_2a8->points[0]);
-    func_001BAB20(&points_13c[1], &table_2a8->points[1]);
-    func_001BAB20(&points_13c[2], &table_2a8->points[2]);
-    func_001BAB20(&points_13c[3], &table_2a8->points[3]);
-    func_001BAB20(&points_13c[4], &table_2a8->points[4]);
-    func_001BAA50();
-    height_dfc = position_ca4.y;
-    return 2;
+    if (!blocked) {
+        func_001BAA00();
+        func_001BAAA0(&position.x);
+        func_001BB2E0(angle_cbc);
+        func_001BB380(angle_cc4);
+        func_001BB330(angle_cc0);
+        func_001BAB20(&position_ca4, 0);
+        func_001BAB20(&points_13c[0], &table_2a8->points[0]);
+        func_001BAB20(&points_13c[1], &table_2a8->points[1]);
+        func_001BAB20(&points_13c[2], &table_2a8->points[2]);
+        func_001BAB20(&points_13c[3], &table_2a8->points[3]);
+        func_001BAB20(&points_13c[4], &table_2a8->points[4]);
+        func_001BAA50();
+        height_dfc = position_ca4.y;
+        return 2;
+    }
+    return func_0008EAA0(result, &position);
 }

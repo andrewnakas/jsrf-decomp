@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 struct Vector3 {
     float x;
     float y;
@@ -255,8 +254,15 @@ int Object_000A1C50::func_00090640(int *result)
         side.z = 0;
         func_001BAB20(&ends[2], &side);
         func_001BAA50();
-        if (value_e00 != 0 ? data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[2], &hit, 0x20, -1)
-                           : data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[1], &hit, 0x20, -1)) {
+        int found = 0;
+        if (value_e00 != 0) {
+            if (data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[2], &hit, 0x20, -1)) {
+                found = 1;
+            }
+        } else if (data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[1], &hit, 0x20, -1)) {
+            found = 1;
+        }
+        if (found) {
             Contact_000C4A90 *nearest;
             if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest)) {
                 EdgeContact_0008F070 *edge = (EdgeContact_0008F070 *)nearest;
