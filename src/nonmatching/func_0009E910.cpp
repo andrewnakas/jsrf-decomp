@@ -1,4 +1,4 @@
-/* fuzzy: 93.1 */
+/* fuzzy: 93.6 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -474,14 +474,14 @@ void Object_000A1C50::func_0009E910()
             if (weight_9d0 < 0.0f) {
                 weight_9d0 = 0.0f;
             }
-            speed = speed_9e0 * func_000A0120(motion_e6c)->speed0;
+            speed = (speed_9e0) * func_000A0120(motion_e6c)->speed0;
         } else {
             weight_9d0 += 0.083333336f;
             if (weight_9d0 > 1.0f) {
                 weight_9d0 = 1.0f;
             }
             if ((lean_a70 < 0.0f ? -lean_a70 : lean_a70) < 0.1f) {
-                speed = speed_9e0 * func_000A0120(motion_e6c)->speed0;
+                speed = (speed_9e0) * func_000A0120(motion_e6c)->speed0;
             } else {
                 float lean = lean_a70 < 0.0f ? -lean_a70 : lean_a70;
                 speed = (lean + 1.0f) * func_000A0120(motion_e6c)->speed0;
@@ -843,7 +843,7 @@ void Object_000A1C50::func_0009E910()
         handle_c84 = -1;
     }
     if (flags_e54 & 0x100) {
-        float mark = table_c90->value_08 * 30.0f;
+        float mark = (table_c90->value_08) * 30.0f;
         if (previous < mark && time_e80 >= mark) {
             func_000A1FE0();
         }
