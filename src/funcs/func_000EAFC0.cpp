@@ -1,4 +1,3 @@
-/* fuzzy: 99.2 */
 struct Vector3 {
     float x;
     float y;
@@ -123,7 +122,7 @@ void Object_000EAD20::func_000EAFC0()
     func_0014C410(&vertices[0].normal, &offset);
     vertices[0].position = corners[0];
     func_0014C4C0(&offset, &corners[1], &position);
-    func_0014C5C0(&offset, &offset, time + 8.0f);
+    func_0014C5C0(&offset, &offset, (time + 8.0f));
     func_0014C300(&corners[1], &position, &offset);
     func_0014C410(&vertices[1].normal, &offset);
     vertices[1].position = corners[1];

@@ -1,4 +1,3 @@
-/* fuzzy: 99.0 */
 /* const: 0x10000 */
 struct Vector3;
 
@@ -23,7 +22,7 @@ struct Interface_002589F4 {
     virtual long __stdcall slot17(unsigned int bank, int channel, int minimum, int volume);
 };
 
-struct Sound_001191D0 {
+struct BankEntry_00117BA0 {
     int unknown_00;
     unsigned int flags;
     char unknown_08[0xc];
@@ -50,7 +49,7 @@ struct Object_00118CB0 {
 };
 
 extern Interface_002589F4 *data_002589F4;
-extern Sound_001191D0 *data_00224ED8[100];
+extern BankEntry_00117BA0 *data_00224ED8[100];
 
 // Plays sound `sound` of bank `bank` (loaded at list slot `slot`) on voice `voice`: sets its level to 1, sets the
 // channel's volume from the fade at +0x3eb8 ((1 - fade)^2 * -2500, or -9999 at no fade; slot 17), places it
@@ -59,7 +58,7 @@ extern Sound_001191D0 *data_00224ED8[100];
 int Object_00118CB0::func_001191D0(unsigned int bank, int sound, int voice, Vector3 *position, int slot)
 {
     banks[slot]->levels[sound] = 1.0f;
-    float level = 1.0f - fade;
+    float level = (1.0f - fade);
     int channel = banks[slot]->voices * voice + sound + 1;
     int volume;
     if (level == 1.0f) {
