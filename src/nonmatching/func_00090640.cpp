@@ -1,4 +1,4 @@
-/* fuzzy: 97.3 */
+/* fuzzy: 99.5 */
 struct Vector3 {
     float x;
     float y;
@@ -210,9 +210,7 @@ int Object_000A1C50::func_00090640(int *result)
     Vector3 target;
     Vector3 side;
     Vector3 to[5];
-    Vector3 centre;
-    Vector3 right;
-    Vector3 left;
+    Vector3 ends[3];    // the centre, the right and the left end of the turned side axis
     Hit_00018260 hit;
     Vector3 again;
     Vector3 moved[5];
@@ -247,18 +245,18 @@ int Object_000A1C50::func_00090640(int *result)
         func_001BB330(angle_cc0);
         func_001BB2E0(-angle_b68);
         func_001BAAA0(&model_2a8->probe.x);
-        func_001BAB20(&centre, 0);
+        func_001BAB20(&ends[0], 0);
         side.x = *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 4);
         side.y = 0;
         side.z = 0;
-        func_001BAB20(&right, &side);
+        func_001BAB20(&ends[1], &side);
         side.x = -*(float *)(table_c90 + (index_1168 + 2) * 0x98 + 4);
         side.y = 0;
         side.z = 0;
-        func_001BAB20(&left, &side);
+        func_001BAB20(&ends[2], &side);
         func_001BAA50();
-        if (value_e00 != 0 ? data_0022FCE8.func_00018260(&model_1e0, &centre, &left, &hit, 0x20, -1)
-                           : data_0022FCE8.func_00018260(&model_1e0, &centre, &right, &hit, 0x20, -1)) {
+        if (value_e00 != 0 ? data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[2], &hit, 0x20, -1)
+                           : data_0022FCE8.func_00018260(&model_1e0, &ends[0], &ends[1], &hit, 0x20, -1)) {
             Contact_000C4A90 *nearest;
             if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest)) {
                 EdgeContact_0008F070 *edge = (EdgeContact_0008F070 *)nearest;

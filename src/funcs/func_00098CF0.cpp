@@ -1,4 +1,3 @@
-/* fuzzy: 96.2 */
 struct Object_000A1C50 {
     int func_0007F880();
     void func_00089E00();
@@ -21,7 +20,8 @@ void Object_000A1C50::func_00098CF0()
     func_00089E00();
     int index = func_00091380(&first, &second);
     int flag;
-    if (func_0007F880() & 0x10) {
+    unsigned int word = func_0007F880();
+    if (word & 0x10) {
         flag = 1;
     } else {
         flag = 0;
