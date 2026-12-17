@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 /* sym: ?func_00011C80_2@Object_00115900@@UAEXH@Z = 0x00115A40 */
 struct Vector3 {
     float x;
@@ -89,9 +88,12 @@ extern int data_002221F8[];
 // The places of the 24 marks.
 extern Vector3 data_00221A48[24];
 
-// The object 0x1167: its entry lists.
-struct Object_00077BF0 {
+struct Object_00077B70 {
     int func_00077B70(int index);
+};
+
+// The object 0x1167: its entry lists.
+struct Object_00077BF0 : Object_00077B70 {
     int func_00077BF0(int list, int index);
     int func_00077C10(int list, int index);
 };
@@ -108,8 +110,8 @@ struct Joint_00115A40 {
     Vector3 scale;
 };
 
-struct Object_00047470 {
-    virtual ~Object_00047470();
+struct Model_00133370 {
+    virtual ~Model_00133370();
     virtual void slot1();
     virtual void slot2();
     virtual void slot3();
@@ -154,15 +156,15 @@ struct Object_00115900 : Node {
     virtual void func_00011C80_2(int argument);
 
     char unknown_044[8];
-    Object_00047470 *frame;
-    Object_00047470 *board;
-    Object_00047470 *marks[24];
+    Model_00133370 *frame;
+    Model_00133370 *board;
+    Model_00133370 *marks[24];
     Vector3 position;
     char unknown_0c0[0x10];
-    Object_00047470 *figure;
+    Model_00133370 *figure;
     void *motion;
     float time;
-    Object_00047470 *backdrop;
+    Model_00133370 *backdrop;
     float phase;
 };
 
@@ -231,17 +233,17 @@ void Object_00115900::func_00011C80_2(int argument)
                 }
                 else
                 {
-                    unsigned int color = 0xff000000 | func_0014C690(phase * (130.0f - 255.0f) + 255.0f) << 16 |
-                                         func_0014C690(phase * (70.0f - 140.0f) + 140.0f) << 8 |
-                                         func_0014C690(phase * (0.0f - 0.0f) + 0.0f);
+                    unsigned int color = 0xff000000 | func_0014C690((phase * (130.0f - 255.0f)) + 255.0f) << 16 |
+                                         func_0014C690((phase * (70.0f - 140.0f)) + 140.0f) << 8 |
+                                         func_0014C690((phase * (0.0f - 0.0f)) + 0.0f);
                     marks[i]->func_00047F40(color);
                     marks[i]->func_00047690(0, 0);
                     marks[i]->func_00047F40(0xff94ffdb);
                 }
                 func_001BAA50();
-                float half = func_0003D750(0.6f, (int)data_0021BC60[data_001FC724.func_00043700()]
-                                                     [data_0021C450[entries->func_00077BF0(1, i)]]) * 0.5f;
-                func_0003D5D0(data_00221A48[i].x * 10.0f - half, data_00221A48[i].y * -10.0f + 18.0f, 1.1f,
+                float half = (func_0003D750(0.6f, (int)data_0021BC60[data_001FC724.func_00043700()]
+                                                     [data_0021C450[entries->func_00077BF0(1, i)]])) * 0.5f;
+                func_0003D5D0(data_00221A48[i].x * 10.0f - half, (data_00221A48[i].y * -10.0f) + 18.0f, 1.1f,
                               0xffffffff, 0.6f, 0.6f,
                               (int)data_0021BC60[data_001FC724.func_00043700()]
                                                 [data_0021C450[entries->func_00077BF0(1, i)]]);

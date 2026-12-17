@@ -1,4 +1,3 @@
-/* fuzzy: 97.1 */
 struct Object_00039BE0 {
     void func_0003A4C0(int *first, int *second);
 };
@@ -15,6 +14,7 @@ struct Object_00116A10 {
     int state;
 
     void func_001162E0();
+    float level(int channel, float setting) const { return 1.0f - volumes[channel] * volumes[channel] * setting; }
 };
 
 extern Object_00039BE0 data_001EFFB0;
@@ -40,8 +40,8 @@ void Object_00116A10::func_001162E0()
     data_001EFFB0.func_0003A4C0((int *)&first, (int *)&second);
     effects = second;
     music = first;
-    func_0013A980(handles[0], attenuation(1.0f - volumes[0] * volumes[0] * music));
-    func_0013A980(handles[1], attenuation(1.0f - (state == 2 ? volumes[1] * volumes[1] * effects : music * volumes[1] * volumes[1])));
-    func_0013A980(handles[2], attenuation(1.0f - volumes[2] * volumes[2] * effects));
-    func_0013A980(handles[3], attenuation(1.0f - volumes[3] * volumes[3] * effects));
+    func_0013A980(handles[0], attenuation(level(0, music)));
+    func_0013A980(handles[1], attenuation(state == 2 ? level(1, effects) : level(1, music)));
+    func_0013A980(handles[2], attenuation(level(2, effects)));
+    func_0013A980(handles[3], attenuation(level(3, effects)));
 }
