@@ -3,7 +3,7 @@ void func_0004EAF0();
 void func_001165D0(int value);
 
 struct Game {
-    void func_000127C0(int id, int value);
+    void func_000127C0(int id, unsigned int value);
     int func_000127E0(int id);
 };
 

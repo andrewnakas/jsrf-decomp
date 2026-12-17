@@ -1,6 +1,5 @@
-/* fuzzy: 97.6 */
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;
@@ -9,7 +8,7 @@ extern Game *data_0022FCE0;
 // 0x170 to -1 and 0x172 to 0.
 void func_0004EAF0()
 {
-    for (int i = 0; i < 0x20; i++) {
+    for (unsigned int i = 0; i < 0x20; i++) {
         data_0022FCE0->func_000127C0(i + 0x4d, i);
         data_0022FCE0->func_000127C0(i + 0xad, -1);
         data_0022FCE0->func_000127C0(i + 0xed, -1);

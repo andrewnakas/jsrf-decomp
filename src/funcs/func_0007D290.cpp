@@ -2,7 +2,7 @@ void func_00025740(unsigned int index, int argument);
 void func_00024620(unsigned int colour, float speed);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

@@ -2,7 +2,7 @@
 struct Node;
 
 struct Game {
-    void func_000127C0(int id, int value);
+    void func_000127C0(int id, unsigned int value);
     void *func_000128C0(int id);
 };
 

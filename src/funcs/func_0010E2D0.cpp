@@ -1,6 +1,6 @@
 /* sym: ?func_00011C90@Object_0010E2C0@@UAEXXZ = 0x0010E2D0 */
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

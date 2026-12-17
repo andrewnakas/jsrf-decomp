@@ -40,7 +40,7 @@ struct Entry_0006C840 {
 };
 
 struct Game {
-    void func_000127C0(int id, int value);
+    void func_000127C0(int id, unsigned int value);
     int func_000127E0(int id);
     int func_00012910(int id);
 };

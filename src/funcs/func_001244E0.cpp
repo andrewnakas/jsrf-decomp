@@ -61,7 +61,7 @@ struct Object_00039BE0 {
 };
 
 struct Game {
-    void func_000127C0(int first, int second);
+    void func_000127C0(int first, unsigned int second);
     void *func_000128C0(int id);
 };
 

@@ -5,7 +5,7 @@ void func_00025740(unsigned int index, int argument);
 void func_0004EAF0();
 
 struct Game {
-    void func_000127C0(int first, int second);
+    void func_000127C0(int first, unsigned int second);
     int func_000127E0(int id);
 };
 

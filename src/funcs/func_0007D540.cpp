@@ -1,7 +1,7 @@
 void func_00024620(unsigned int color, float step);
 
 struct Game {
-    void func_000127C0(int first, int second);
+    void func_000127C0(int first, unsigned int second);
 };
 
 extern Game *data_0022FCE0;

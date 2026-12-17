@@ -2,7 +2,7 @@ int func_00145CCB(char *buffer, const char *format, ...);
 void func_0006F580(int value);
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 extern Game *data_0022FCE0;

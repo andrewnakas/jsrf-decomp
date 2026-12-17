@@ -3,7 +3,7 @@ int func_000256C0(unsigned int index, int argument);
 void func_0004EAF0();
 
 struct Game {
-    void func_000127C0(int first, int second);
+    void func_000127C0(int first, unsigned int second);
 };
 
 extern Game *data_0022FCE0;

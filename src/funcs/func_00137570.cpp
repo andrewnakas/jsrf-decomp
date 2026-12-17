@@ -67,7 +67,7 @@ struct Object_00046670 {
 };
 
 struct Game {
-    void func_000127C0(int index, int value);
+    void func_000127C0(int index, unsigned int value);
 };
 
 struct Object_00039BE0 {
