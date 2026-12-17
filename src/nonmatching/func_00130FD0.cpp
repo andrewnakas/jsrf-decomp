@@ -1,4 +1,4 @@
-/* fuzzy: 92.7 */
+/* fuzzy: 99.1 */
 // A layout of the canvas (0x2c bytes): the row length in pixels, then its size as floats at +0xc and +0x10.
 struct Layout_00130DD0 {
     int pitch;
@@ -59,7 +59,7 @@ void Object_00120420::func_00130FD0()
     func_0014C2B0();
     for (unsigned int i = 0; i < size; i++) {
         for (unsigned int j = 0; j < size; j++) {
-            if (i + x >= data_0022C158[mode * 5 + layout].width || j + y >= data_0022C158[mode * 5 + layout].height) {
+            if ((i + x) >= data_0022C158[mode * 5 + layout].width || j + y >= data_0022C158[mode * 5 + layout].height) {
                 continue;
             }
             if (screen == 1) {

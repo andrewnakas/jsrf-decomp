@@ -1,4 +1,4 @@
-/* fuzzy: 95.4 */
+/* fuzzy: 98.7 */
 struct Vector3 {
     float x;
     float y;
@@ -140,9 +140,9 @@ void Object_00015D50::func_00015520()
         point->position.x = point->anchor.x;
         point->position.y = point->anchor.y;
         point->position.z = point->anchor.z;
+        point++;
         phase += 0x800;
         int angle = phase;
-        point++;
         for (j = 0; j < rows; j++) {
             point->position.x = point->anchor.x;
             point->position.y = point->anchor.y;
@@ -158,8 +158,8 @@ void Object_00015D50::func_00015520()
                     func_001BAC00(&normal.xyz, &point->bend);
                 } else {
                     way.xyz.x = point->up.x;
-                    way.xyz.y = point->up.y;
                     way.xyz.z = point->up.z;
+                    way.xyz.y = point->up.y;
                     if (way.xyz.z != 0.0f) {
                         normal.xyz.x = 1.0f;
                         normal.xyz.y = 1.0f;
@@ -170,8 +170,8 @@ void Object_00015D50::func_00015520()
                         normal.xyz.y = -(way.xyz.x + way.xyz.z) / way.xyz.y;
                     } else {
                         normal.xyz.z = 1.0f;
-                        normal.xyz.x = -(way.xyz.y + way.xyz.z) / way.xyz.x;
                         normal.xyz.y = 1.0f;
+                        normal.xyz.x = -(way.xyz.y + way.xyz.z) / way.xyz.x;
                     }
                     func_0014C410(&normal.xyz, &normal.xyz);
                     rotation.axis.x = way.xyz.x;
@@ -221,7 +221,7 @@ void Object_00015D50::func_00015520()
             for (j = 0; j < rows; j++) {
                 point++;
                 frame++;
-                for (unsigned int i = 1; i < columns; i++, point++, frame++) {
+                for (unsigned int i = 1; i < columns; point++, frame++, i++) {
                     float reach = frame->radius + spheres[k].radius;
                     if (func_0014C530(&point->position, &spheres[k].centre) < reach) {
                         func_0014C4C0(&offset.xyz, &point->position, &spheres[k].centre);
@@ -232,7 +232,7 @@ void Object_00015D50::func_00015520()
             }
         }
         point = points;
-        for (i = 0; i < owner->count; i++, point++) {
+        for (i = 0; i < owner->count; point++, i++) {
             func_0014C4C0(&point->velocity, &point->position, &point->previous);
             point->previous.x = point->position.x;
             point->previous.y = point->position.y;

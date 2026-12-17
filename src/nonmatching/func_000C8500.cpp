@@ -1,4 +1,4 @@
-/* fuzzy: 91.4 */
+/* fuzzy: 93.1 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -217,7 +217,7 @@ int Object_000C7910::func_000C8500()
                 point.x = position.x;
                 point.y = position.y;
                 point.z = position.z;
-                point.y += height;
+                point.y = (point.y + height);
                 return 1;
             }
         }
