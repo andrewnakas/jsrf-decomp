@@ -1,4 +1,3 @@
-/* fuzzy: 82.1 */
 /* sym: ?func_00011C80@Object_0010E2C0@@UAEXH@Z = 0x0010E750 */
 struct Node {
     virtual ~Node();
@@ -102,6 +101,7 @@ struct Object_0010E2C0 : Node {
     int current;
     unsigned int state;
     unsigned int timer;
+    Model_00133370 *getModel(int i) const { return models[i]; }
 };
 
 // Slot 3: on pass 7 sets depth to 0.9; on passes 0, 3, 5, 8 (while state != 5) draws up to four scaled/faded banner
@@ -119,17 +119,16 @@ void Object_0010E2C0::func_00011C80(int argument)
             func_001BAAA0(position);
             for (int i = 0; i < 4; i++) {
                 func_001BA9C0();
-                Model_00133370 *m = models[i];
-                if (m) {
+                if (models[i]) {
                     if (0.0f < alphas[i] && alphas[i] < 1.0f) {
-                        m->func_00047F40((func_0014C690(alphas[i] * 255.0f) << 24) | 0xffffff);
+                        models[i]->func_00047F40((func_0014C690(alphas[i] * 255.0f) << 24) | 0xffffff);
                     }
                     if (alphas[i] > 0.0f) {
                         func_001BAAA0(models[i]->data->pivot);
                         float s = scales[i] * 3.0f + 1.5f;
                         func_001BB230(s, s, s);
                         func_001BAAE0(models[i]->data->pivot);
-                        models[i]->draw(0, 0);
+                        getModel(i)->draw(0, 0);
                     }
                     if (0.0f < alphas[i] && alphas[i] < 1.0f) {
                         models[i]->func_00047F40(-1);

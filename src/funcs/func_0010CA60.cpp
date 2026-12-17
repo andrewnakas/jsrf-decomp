@@ -1,4 +1,3 @@
-/* fuzzy: 96.0 */
 /* sym: ?func_00011C80@Object_0010C2B0@@UAEXH@Z = 0x0010CA60 */
 struct Node {
     virtual ~Node();
@@ -362,7 +361,7 @@ void Object_0010C2B0::func_00011C80(int argument)
                     {
                         float left = entry->pos1.x * 10.0f + 16.0f;
                         entry->quad1[0].x = left;
-                        float top = -(entry->pos1.y * 10.0f) - 4.0f;
+                        float top = ((-(entry->pos1.y * 10.0f)) - 4.0f);
                         entry->quad1[0].y = top;
                         entry->quad1[1].x = 16.0f + left;
                         entry->quad1[1].y = top;
@@ -381,9 +380,9 @@ void Object_0010C2B0::func_00011C80(int argument)
                         entry->quad1[3].v = data_002206A8[entry->score / 10].v1;
                         batch->slot5(entry->quad1, 0);
 
-                        left = entry->pos1.x * 10.0f + 32.0f;
+                        left = ((entry->pos1.x * 10.0f) + 32.0f);
                         entry->quad2[0].x = left;
-                        top = -(entry->pos1.y * 10.0f) - 4.0f;
+                        top = ((-(entry->pos1.y * 10.0f)) - 4.0f);
                         entry->quad2[0].y = top;
                         entry->quad2[1].x = 16.0f + left;
                         entry->quad2[1].y = top;
