@@ -1,11 +1,10 @@
-/* fuzzy: 36.6 */
 /* const: 0x2bf20 */
 /* const: 0x1a5e0 */
 struct Record_00073440 {
     int score;
     int value;
-    int first;
-    int second;
+    unsigned int first;
+    unsigned int second;
     int year;
     int month;
     int day;
@@ -42,7 +41,7 @@ void func_00077400()
 
     for (int i = 0; i < 13; i++) {
         unsigned int stage = data_0021C098[data_0021C0F8[i]];
-        for (unsigned int j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             Record_00073440 record;
             record.value = characters[j];
             if (j < 4) {
@@ -63,7 +62,7 @@ void func_00077400()
 
     for (int i = 0; i < 13; i++) {
         unsigned int stage = data_0021C098[data_0021C12C[i]];
-        for (unsigned int j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             Record_00073440 record;
             record.value = characters[j];
             if (j < 4) {
@@ -84,7 +83,7 @@ void func_00077400()
 
     for (int i = 0; i < 6; i++) {
         unsigned int stage = data_0021C098[data_0021C160[i]];
-        for (unsigned int j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             Record_00073440 record;
             record.value = characters[j];
             if (j < 4) {
@@ -105,7 +104,7 @@ void func_00077400()
 
     for (int i = 0; i < 7; i++) {
         unsigned int stage = data_0021C098[data_0021C194[i]];
-        for (unsigned int j = 0; j < 5; j++) {
+        for (int j = 0; j < 5; j++) {
             Record_00073440 record;
             record.value = characters[j];
             if (j < 4) {

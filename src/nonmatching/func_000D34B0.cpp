@@ -1,4 +1,4 @@
-/* fuzzy: 75.2 */
+/* fuzzy: 90.3 */
 struct Vector3 {
     float x;
     float y;
@@ -106,6 +106,7 @@ struct Object_000D27F0 {
 // and the model poses at the owner turned a half turn (data at 0xf10, frame 9) to place the position at 0x14.
 void Object_000D27F0::func_000D34B0()
 {
+    int back = 0;
     for (Frame_000C1490 *frame = frames; frame; frame = frame->next) {
         if (frame->kind == 0) {
             if (value_88 == 0) {
@@ -130,6 +131,9 @@ void Object_000D27F0::func_000D34B0()
                     func_000D27A0();
                     owner->func_000C5B10(0x10, &owner->position);
                     return;
+                } else {
+                    back = 1;
+                    break;
                 }
             } else {
                 data_00257CE8->func_000C1300(&owner->angles, &direction);
@@ -147,14 +151,15 @@ void Object_000D27F0::func_000D34B0()
                 func_001BAA50();
                 return;
             }
-            owner->climb = 0.9259259f;
-            state = 0x17;
-            value_f30 = 0x12;
-            owner->flags &= 0xf9ff7fff;
-            owner->flags |= 0x1000000;
-            func_000D27A0();
-            owner->func_000C5B10(0x10, &owner->position);
-            return;
         }
+    }
+    if (back) {
+        owner->climb = 0.9259259f;
+        state = 0x17;
+        value_f30 = 0x12;
+        owner->flags &= 0xf9ff7fff;
+        owner->flags |= 0x1000000;
+        func_000D27A0();
+        owner->func_000C5B10(0x10, &owner->position);
     }
 }

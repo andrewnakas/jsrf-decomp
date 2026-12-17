@@ -1,4 +1,3 @@
-/* fuzzy: 97.6 */
 /* sym: ?func_000F51A0@Object_000E2F60@@UAEXXZ = 0x000E2BF0 */
 struct Vector3 {
     float x;
@@ -138,14 +137,14 @@ void Object_000E2F60::func_000F51A0()
     unknown_15c = 0;
     unknown_158 = 0;
     unknown_178 = 0;
-    unknown_10c = 0;
+    unknown_064 = 0;
     unknown_060 = 0;
     unknown_0a0 = 0;
     unknown_0d8 = 0;
     unknown_09c = 0;
     rotation.y = value_12c;
     unknown_0bc = 1;
-    unknown_064 = 0;
+    unknown_10c = 0;
     unknown_110 = 1.0f;
     unknown_114 = 1.0f;
     flags_90 |= 0x1000;

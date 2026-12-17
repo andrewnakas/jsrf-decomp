@@ -1,4 +1,3 @@
-/* fuzzy: 99.3 */
 /* sym: ??0Object_000BAC20@@QAE@PAUNode@@HIH@Z = 0x000BB1A0 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
@@ -9,6 +8,7 @@ struct Item_0006F7B0;
 
 struct Game {
     void func_000127C0(int index, int value);
+    int func_000127E0(int index);
 };
 
 extern Game *data_0022FCE0;
@@ -21,6 +21,9 @@ struct Object_00039BE0 {
 };
 
 extern Object_00039BE0 data_001EFFB0;
+
+// The 32 entries of the ring that object 0xd's value is looked up in.
+extern unsigned int data_001F9808[32];
 
 struct Object_0001DEF0 {
     Item_0006F7B0 *func_0006F7B0(const Quad_0001DE00 *quad, const Vector3 *position);
@@ -176,6 +179,46 @@ struct Object_0004ABA0 {
     unsigned int func_0004D5F0(unsigned int *ids);
     int func_00051780(int restart);
 };
+
+
+// Rider from src/funcs/func_0004D5F0.cpp (same source file, Object_0004ABA0).
+unsigned int Object_0004ABA0::func_0004D5F0(unsigned int *list)
+{
+    unsigned int count = 0;
+    unsigned int current = data_0022FCE0->func_000127E0(0xd);
+    unsigned int start;
+    for (start = 0; start < 32; start++) {
+        if (data_001F9808[start] == current)
+            break;
+    }
+    unsigned int index = start - 1;
+    unsigned int n;
+    unsigned int j;
+    for (n = 0; n < 5; n++) {
+        do {
+            index = (index + 1) & 0x1f;
+        } while (!data_001EFFB0.func_00039D10(data_001F9808[index]));
+        for (j = 0; j < count; j++) {
+            if (list[j] == data_001F9808[index])
+                break;
+        }
+        if (j == count)
+            list[count++] = data_001F9808[index];
+    }
+    index = start;
+    for (n = 0; n < 4; n++) {
+        do {
+            index = (index - 1) & 0x1f;
+        } while (!data_001EFFB0.func_00039D10(data_001F9808[index]));
+        for (j = 0; j < count; j++) {
+            if (list[j] == data_001F9808[index])
+                break;
+        }
+        if (j == count)
+            list[count++] = data_001F9808[index];
+    }
+    return count;
+}
 
 // Starts (restart != 0) or carries on loading the stage: on a start, loads the stage data for the area at +0x58
 // (func_00025700, kept at +0x1040; its first word at +0x104c, the kind-3 block at +0x1050) and copies its records

@@ -1,4 +1,3 @@
-/* fuzzy: 60.1 */
 /* sym: ?func_000CD390@Object_000DB8F0@@UAEHPAUVector3@@M0@Z = 0x000DC290 */
 struct Vector3 {
     float x;
@@ -63,9 +62,10 @@ int Object_000DB8F0::func_000CD390(Vector3 *position, float value, Vector3 *dire
         if (turn > limit) {
             turn = limit;
         }
-        turn = data_00257CE8->func_000C1450(speed, turn, limits->step);
+        speed = data_00257CE8->func_000C1450(speed, turn, limits->step);
+    } else {
+        speed = turn;
     }
-    speed = turn;
     angles->x = data_00257CE8->func_000C1450(angles->x, target.x, speed);
     angles->y = data_00257CE8->func_000C1450(angles->y, target.y, speed);
     angles->z = 0;
