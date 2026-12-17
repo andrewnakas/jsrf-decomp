@@ -1,4 +1,4 @@
-/* fuzzy: 68.6 */
+/* sym: ?func_00011C90@Object_000F96A0@@UAEXXZ = 0x000F8B10 */
 /* sym: ??0Object_000F98B0@@QAE@PAUNode@@HIPAH1HPBDH@Z = 0x000F98B0 */
 struct Node {
     virtual ~Node();
@@ -65,6 +65,15 @@ struct Object_000F98B0 : Node {
 
 // A direct child of Node (table 0x1D07B0) that shows its lines of text a character or a code at a time.
 struct Object_000F96A0 : Node {
+    virtual ~Object_000F96A0();
+    virtual void func_00011C90();
+    virtual void func_00011C80(int argument);
+    virtual void func_00011C90_2();
+    virtual void func_00011C80_1(int argument);
+    virtual void func_00011C90_6();
+    virtual void func_00011C80_3(int argument);
+    virtual void func_00011C80_4(int argument);
+
     char unknown_040[4];
     unsigned int state;
     char unknown_048[8];
@@ -92,7 +101,11 @@ struct Object_000F96A0 : Node {
     int func_000F8700(int line);
     void func_000F8930();
     void func_000F86A0();
-    void func_000F8B10();
+
+    int choice() const
+    {
+        return second;
+    }
 };
 
 // The four controller ports (64 bytes each): flags first.
@@ -117,7 +130,7 @@ extern Entry_00251DE8 data_00251DE8[];
 // lets port flag 4 go on (func_000F8930) and moves a kind 3 line on after 60 frames; 6 follows the answer (0x180 /
 // 0x184: the step or the alternate step of the next line, recorded in 0x18c[0x188]); 7 fades 0x19c out, then 8
 // takes the box out. Afterwards bit 27 of the parent's flags forces mode 7 and bit 26 moves on a line.
-void Object_000F96A0::func_000F8B10()
+void Object_000F96A0::func_00011C90()
 {
     Object_000FDDC0 *owner = (Object_000FDDC0 *)func_00011BD0();
     switch (mode) {
@@ -160,8 +173,9 @@ void Object_000F96A0::func_000F8B10()
             mode = 3;
         }
         break;
-    case 3:
-        if (lines[current + lines[current].step].kind != 1) {
+    case 3: {
+        unsigned int following = current + lines[current].step;
+        if (lines[following].kind != 1) {
             value_174 = 0;
             mode = 4;
         } else {
@@ -169,6 +183,7 @@ void Object_000F96A0::func_000F8B10()
             mode = 6;
         }
         break;
+    }
     case 4:
         owner->flags_80 |= 0x2000000;
         if (lines[next].kind == 4 || next > count) {
@@ -191,7 +206,7 @@ void Object_000F96A0::func_000F8B10()
     case 6:
         if (first == 1) {
             unsigned int line = current + lines[current].step;
-            if (second == 0) {
+            if (choice() == 0) {
                 current = lines[line].step + line;
                 if (answers != 0) {
                     answers[answer] = 1;

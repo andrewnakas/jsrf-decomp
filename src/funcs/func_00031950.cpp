@@ -1,4 +1,3 @@
-/* fuzzy: 95.2 */
 /* sym: ??0Object_000416C0@@QAE@XZ = 0x000416C0 */
 /* sym: ??0Object_0003D790@@QAE@XZ = 0x0003D790 */
 /* sym: ??0Object_00069F00@@QAE@XZ = 0x00069A30 */
@@ -75,6 +74,11 @@ struct Entry_00031950 {
     unsigned int data;
     unsigned int next;
     unsigned int size;
+
+    unsigned int dataOffset() const
+    {
+        return data;
+    }
 };
 
 struct Table_00031950 {
@@ -128,7 +132,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 for (j = 0; j < sub->count && j < 13; j++) {
                     if (item->size) {
                         player->blocks[j] = operator new(item->size);
-                        memcpy(player->blocks[j], (char *)sub + item->data, item->size);
+                        memcpy(player->blocks[j], (char *)sub + item->dataOffset(), item->size);
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
@@ -140,7 +144,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count && j < 13; j++) {
                     if (item->size) {
-                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
+                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->dataOffset());
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->parts[j] = new Object_000416C0;
@@ -169,7 +173,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         player->shadowBlock[j] = operator new(item->size);
-                        memcpy(player->shadowBlock[j], (char *)sub + item->data, item->size);
+                        memcpy(player->shadowBlock[j], (char *)sub + item->dataOffset(), item->size);
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
@@ -181,7 +185,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
-                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
+                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->dataOffset());
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->shadow[j] = new Object_0003D790;
@@ -202,7 +206,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         player->lineBlock[j] = operator new(item->size);
-                        memcpy(player->lineBlock[j], (char *)sub + item->data, item->size);
+                        memcpy(player->lineBlock[j], (char *)sub + item->dataOffset(), item->size);
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
@@ -214,7 +218,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
-                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
+                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->dataOffset());
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->line[j] = new Object_00069F00;
@@ -234,7 +238,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 for (j = 0; j < sub->count && j < 10; j++) {
                     if (item->size) {
                         player->extraBlocks[j] = operator new(item->size);
-                        memcpy(player->extraBlocks[j], (char *)sub + item->data, item->size);
+                        memcpy(player->extraBlocks[j], (char *)sub + item->dataOffset(), item->size);
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
@@ -246,7 +250,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count && j < 10; j++) {
                     if (item->size) {
-                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
+                        Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->dataOffset());
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->extras[j] = new Object_000416C0;
@@ -270,7 +274,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count; j++) {
                     if (item->size) {
-                        player->textures[player->textureCount] = data_00252790.func_0006E1C0((char *)sub + item->data);
+                        player->textures[player->textureCount] = data_00252790.func_0006E1C0((char *)sub + item->dataOffset());
                         player->textureCount++;
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
@@ -283,7 +287,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                 item = &sub->first;
                 for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size)
-                        (&player->texture)[j] = data_00252790.func_0006E1C0((char *)sub + item->data);
+                        (&player->texture)[j] = data_00252790.func_0006E1C0((char *)sub + item->dataOffset());
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
             }

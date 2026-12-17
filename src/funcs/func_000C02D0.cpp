@@ -1,4 +1,3 @@
-/* fuzzy: 97.2 */
 struct Vector3 {
     float x;
     float y;
@@ -46,8 +45,9 @@ struct Object_000BFF60 {
     void func_000C02D0(Entry_000C5EA0 *head, int from, int to);
 };
 
-// V1: try `int &` / `Box_000CBE60 *b = data->boxes`? Wait: retail reloads `data` (`mov edi, [esi]; mov edi, [edi+4]`).
-// Try `Box_000CBE60 *box = &data->boxes[path[j]]; entry->center = &box->center;`
+// Finds the way from box `from` to box `to` (func_000C0050 does the search over `visits`) and writes it into the ring
+// of entries at `head`: each box's centre is replaced by the point of the door that leads to the next box, the last
+// box keeps its centre, and an entry with key -1 ends the list. Without a way the list is `from` alone.
 void Object_000BFF60::func_000C02D0(Entry_000C5EA0 *head, int from, int to)
 {
     for (int i = 0; i < data->count; i++) {
@@ -66,9 +66,8 @@ void Object_000BFF60::func_000C02D0(Entry_000C5EA0 *head, int from, int to)
     if (func_000C0050()) {
         int *path = (int *)&visits[data->count];
         int count = 0;
-        for (int box = to; box != from; box = visits[box].from) {
+        for (int box = to; box != from; box = visits[box].from, count++) {
             path[count] = box;
-            count++;
         }
         path[count] = from;
 
