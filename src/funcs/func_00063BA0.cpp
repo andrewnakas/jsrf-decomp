@@ -1,4 +1,3 @@
-/* fuzzy: 95.1 */
 struct Vector3 {
     float x;
     float y;
@@ -215,14 +214,16 @@ void Object_00062390::func_00063BA0()
     }
 
     int turn[4];
-    turn[0] = (int)(angles[0] * 182.04445f);
-    turn[1] = (int)(angles[1] * 182.04445f);
-    turn[2] = (int)(angles[2] * 182.04445f);
-    turn[3] = (int)(angles[3] * 182.04445f);
+    for (int k = 0; k < 4; k++) {
+        turn[k] = (int)(angles[k] * 182.04445f);
+    }
     func_001BAC50(turn, 0);
 
-    Quaternion_00060220 made;
-    Quaternion_00060220 rotation = *func_00060220(&made, axis, angles[3]);
+    Quaternion_00060220 rotation;
+    {
+        Quaternion_00060220 made;
+        rotation = *func_00060220(&made, axis, angles[3]);
+    }
     func_001BB7C0(&rotation);
 
     int vertCount = 0;
@@ -233,10 +234,9 @@ void Object_00062390::func_00063BA0()
         Vector3 pos;
         if (morphBlend_58 > 0.0f && morphTargets_5c) {
             Vector3 *target = &morphTargets[p->targetIndex];
-            float inv = 1.0f - morphBlend_58;
-            pos.x = p->pos.x * inv + target->x * morphBlend_58;
-            pos.y = target->y * morphBlend_58 + p->pos.y * inv;
-            pos.z = target->z * morphBlend_58 + p->pos.z * inv;
+            pos.x = target->x * morphBlend_58 + p->pos.x * (1.0f - morphBlend_58);
+            pos.y = target->y * morphBlend_58 + p->pos.y * (1.0f - morphBlend_58);
+            pos.z = target->z * morphBlend_58 + p->pos.z * (1.0f - morphBlend_58);
         } else {
             pos.x = p->pos.x;
             pos.y = p->pos.y;

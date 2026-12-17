@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 /* sym: ?func_000D77D0@Object_000EDC30@@UAEXXZ = 0x000EFB20 */
 struct Vector3 {
     float x;
@@ -172,7 +171,7 @@ void Object_000EDC30::func_000D77D0()
 {
     if (mode_0dc == 0) {
         Vector3 way;
-        Vector3 ahead;
+        float ahead[4];
         func_0014C4C0(&way, &data_00257CE4->position, &owner->position);
         float distance = func_0014C460(&way, &way);
         if (!(owner->flags & 0x2000000)) {
@@ -183,8 +182,8 @@ void Object_000EDC30::func_000D77D0()
                 angles.x = 0;
                 angles.y = owner->angles.y + turn;
                 angles.z = 0;
-                data_00257CE8->func_000C1300(&angles, &ahead);
-                if (func_0014C800(&way, &ahead) > 0.7f) {
+                data_00257CE8->func_000C1300(&angles, (Vector3 *)ahead);
+                if (func_0014C800(&way, (Vector3 *)ahead) > 0.7f) {
                     mode_0dc = 1;
                 }
             }
@@ -193,8 +192,8 @@ void Object_000EDC30::func_000D77D0()
             angles.y = angles_388.y;
             angles.x = 0;
             angles.z = 0;
-            data_00257CE8->func_000C1300(&angles, &ahead);
-            if (func_0014C800(&way, &ahead) > 0.7f) {
+            data_00257CE8->func_000C1300(&angles, (Vector3 *)ahead);
+            if (func_0014C800(&way, (Vector3 *)ahead) > 0.7f) {
                 mode_0dc = 6;
             }
         }
@@ -242,16 +241,16 @@ void Object_000EDC30::func_000D77D0()
         }
     }
     if (!(owner->flags & 0x2000000)) {
-        Vector3 point;
-        func_001BAB20(&point, &data_0021A98C);
+        float point[4];
+        func_001BAB20((Vector3 *)point, &data_0021A98C);
         Object_000607B0 *object = (Object_000607B0 *)data_0022FCE0->func_000128C0(0xe8);
         if (object) {
-            object->func_000606C0(key_39c, &point);
+            object->func_000606C0(key_39c, (Vector3 *)point);
         }
-        func_001BAB20(&point, &data_0021A998);
+        func_001BAB20((Vector3 *)point, &data_0021A998);
         object = (Object_000607B0 *)data_0022FCE0->func_000128C0(0xe8);
         if (object) {
-            object->func_000606C0(key_3a0, &point);
+            object->func_000606C0(key_3a0, (Vector3 *)point);
         }
         if (owner->value_70 < 300.0f) {
             if (state != 2) {
