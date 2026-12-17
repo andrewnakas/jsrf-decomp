@@ -1,4 +1,3 @@
-/* fuzzy: 98.4 */
 struct Guid;
 struct SoundBuffer;
 
@@ -161,8 +160,10 @@ long __stdcall Object_001E3B90::func_0016F4B0(unsigned long flags)
                 if (result >= 0) {
                     if (flags & 0x40)
                         state = 0xd;
+                    else if (flags & 2)
+                        state = 5;
                     else
-                        state = ((unsigned char)flags & 2) * 2 + 1;
+                        state = 1;
                     if (flags & 4) {
                         if (unknown_258)
                             unknown_250 &= ~1;
