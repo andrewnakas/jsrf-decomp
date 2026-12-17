@@ -1,8 +1,9 @@
-/* fuzzy: 90.6 */
+/* fuzzy: 96.4 */
 struct Vector3 {
     float x;
     float y;
     float z;
+    void clear() { x = 0; y = 0; z = 0; }
 };
 
 // A face: a point on it, its distance and its normal (+0x10).
@@ -199,9 +200,7 @@ struct Object_000A1C50 {
         value_194 = 0;
         value_198 = 0;
         value_19c = 0;
-        value_1ac.x = 0;
-        value_1ac.y = 0;
-        value_1ac.z = 0;
+        value_1ac.clear();
     }
 };
 
