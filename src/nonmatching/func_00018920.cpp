@@ -1,4 +1,4 @@
-/* fuzzy: 50.1 */
+/* fuzzy: 54.6 */
 struct Vector3 {
     float x;
     float y;
@@ -167,6 +167,7 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
     hits->items = 0;
     hits->count = 0;
     int result = 0;
+    int behind;
     Segment_0006F8C0 segment;
     func_0014B910(&segment, from, to);
     Box_00017A50 box;
@@ -191,12 +192,11 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
     Vector3 closest;
     unsigned int i;
     unsigned int n;
-    unsigned int k;
     if (mask & 1) {
         for (i = 0; i < shape->pathCount; i++) {
             if (!((mask & 0x10) && !(shape->paths[i]->flags & 2)) && !((mask & 0x20) && (shape->paths[i]->flags & 2)))
                 continue;
-            int behind = ((shape->paths[i]->flags & 2) ? (unsigned char)mask >> 3 : (unsigned char)mask >> 2) & 1;
+            behind = ((shape->paths[i]->flags & 2) ? (unsigned char)mask >> 3 : (unsigned char)mask >> 2) & 1;
             for (n = 0; n < i; n++) {
                 if (same(&shape->paths[i], &shape->paths[n]))
                     break;
@@ -220,15 +220,18 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                     continue;
                 func_0014B910(&edge, &path->points[n - 1].position, &path->points[n].position);
                 plane.point = path->points[n - 1].position;
-                plane.normal = edge.direction;
+                plane.normal.x = edge.direction.x;
+                plane.normal.y = edge.direction.y;
+                plane.normal.z = edge.direction.z;
                 func_0014C410(&plane.normal, &plane.normal);
                 plane.distance = func_0014C800(&plane.point, &plane.normal);
-                corners[0].x = plane.point.x + path->points[n - 1].offset.x;
-                corners[0].y = plane.point.y + path->points[n - 1].offset.y;
-                corners[0].z = plane.point.z + path->points[n - 1].offset.z;
-                corners[1].x = plane.point.x + path->points[n].offset.x;
-                corners[1].y = plane.point.y + path->points[n].offset.y;
-                corners[1].z = plane.point.z + path->points[n].offset.z;
+                Point_00018920 *current = &path->points[n];
+                corners[0].x = plane.point.x + current[-1].offset.x;
+                corners[0].y = plane.point.y + current[-1].offset.y;
+                corners[0].z = plane.point.z + current[-1].offset.z;
+                corners[1].x = plane.point.x + current[0].offset.x;
+                corners[1].y = plane.point.y + current[0].offset.y;
+                corners[1].z = plane.point.z + current[0].offset.z;
                 func_0014BD00(&corners[0], &corners[0], &plane);
                 func_0014BD00(&corners[1], &corners[1], &plane);
                 sides[0].x = corners[0].x - plane.point.x;
@@ -239,12 +242,14 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                 sides[1].z = corners[1].z - plane.point.z;
                 func_0014C410(&sides[0], &sides[0]);
                 func_0014C410(&sides[1], &sides[1]);
-                for (k = 0; k < 2; k++) {
+                for (unsigned int k = 0; k < 2; k++) {
                     if (sides[k].y < 0.0f)
                         continue;
                     if (!(func_0014C800(&segment.direction, &sides[k]) <= 0.0f) && !behind)
                         continue;
-                    plane.normal = sides[k];
+                    plane.normal.x = sides[k].x;
+                    plane.normal.y = sides[k].y;
+                    plane.normal.z = sides[k].z;
                     plane.distance = func_0014C800(&plane.point, &plane.normal);
                     if (!func_0014C100(&point, &segment, (const Triangle_0006F8C0 *)&plane))
                         continue;
@@ -261,12 +266,16 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                     item->point = closest;
                     item->segment = n;
                     item->path = path;
+                    Point_00018920 *edgeEnd = &path->points[n];
                     item->distOnSeg = func_0014C530(&closest, &path->points[n - 1].position) /
-                                  func_0014C530(&path->points[n - 1].position, &path->points[n].position);
-                    item->reverse = func_0014C800(&edge.direction,
-                                               func_0014C7F0(func_0014C800(&edge.direction, &up)) > 0.9848f
-                                                   ? (const Vector3 *)second
-                                                   : (const Vector3 *)first) < 0.0f;
+                                  func_0014C530(&edgeEnd[-1].position, &edgeEnd[0].position);
+                    if (func_0014C800(&edge.direction,
+                                      func_0014C7F0(func_0014C800(&edge.direction, &up)) > 0.9848f
+                                          ? (const Vector3 *)second
+                                          : (const Vector3 *)first) < 0.0f)
+                        item->reverse = 1;
+                    else
+                        item->reverse = 0;
                     item->distance = func_0014C530(from, &closest);
                     pathHitCount++;
                     hits->count++;
@@ -291,7 +300,7 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                 continue;
             if (!((mask & 0x10) && !(object->flags & 2)) && !((mask & 0x20) && (object->flags & 2)))
                 continue;
-            int behind = ((object->flags & 2) ? (unsigned char)mask >> 3 : (unsigned char)mask >> 2) & 1;
+            behind = ((object->flags & 2) ? (unsigned char)mask >> 3 : (unsigned char)mask >> 2) & 1;
             for (n = 1; n < object->count; n++) {
                 Point_00018920 *next = &object->sets[object->set][n];
                 Point_00018920 *last = next - 1;
@@ -309,13 +318,15 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                 if (box.high.y < edgeBox.low.y)
                     continue;
                 func_0014B910(&edge, &last->position, &next->position);
-                plane.point = last->position;
-                plane.normal = edge.direction;
+                plane.point = next[-1].position;
+                plane.normal.x = edge.direction.x;
+                plane.normal.y = edge.direction.y;
+                plane.normal.z = edge.direction.z;
                 func_0014C410(&plane.normal, &plane.normal);
                 plane.distance = func_0014C800(&plane.point, &plane.normal);
-                corners[0].x = plane.point.x + last->offset.x;
-                corners[0].y = plane.point.y + last->offset.y;
-                corners[0].z = plane.point.z + last->offset.z;
+                corners[0].x = plane.point.x + next[-1].offset.x;
+                corners[0].y = plane.point.y + next[-1].offset.y;
+                corners[0].z = plane.point.z + next[-1].offset.z;
                 corners[1].x = plane.point.x + next->offset.x;
                 corners[1].y = plane.point.y + next->offset.y;
                 corners[1].z = plane.point.z + next->offset.z;
@@ -329,12 +340,14 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                 sides[1].z = corners[1].z - plane.point.z;
                 func_0014C410(&sides[0], &sides[0]);
                 func_0014C410(&sides[1], &sides[1]);
-                for (k = 0; k < 2; k++) {
+                for (unsigned int k = 0; k < 2; k++) {
                     if (sides[k].y < 0.0f)
                         continue;
                     if (!(func_0014C800(&segment.direction, &sides[k]) <= 0.0f) && !behind)
                         continue;
-                    plane.normal = sides[k];
+                    plane.normal.x = sides[k].x;
+                    plane.normal.y = sides[k].y;
+                    plane.normal.z = sides[k].z;
                     plane.distance = func_0014C800(&plane.point, &plane.normal);
                     if (!func_0014C100(&point, &segment, (const Triangle_0006F8C0 *)&plane))
                         continue;
@@ -353,10 +366,13 @@ int Object_00016200::func_00018920(void *target, const Vector3 *from, const Vect
                     item->path = object;
                     item->extra = shape->links[i].id;
                     item->distOnSeg = func_0014C530(&closest, &last->position) / func_0014C530(&last->position, &next->position);
-                    item->reverse = func_0014C800(&edge.direction,
-                                               func_0014C7F0(func_0014C800(&edge.direction, &up)) > 0.9848f
-                                                   ? (const Vector3 *)second
-                                                   : (const Vector3 *)first) < 0.0f;
+                    if (func_0014C800(&edge.direction,
+                                      func_0014C7F0(func_0014C800(&edge.direction, &up)) > 0.9848f
+                                          ? (const Vector3 *)second
+                                          : (const Vector3 *)first) < 0.0f)
+                        item->reverse = 1;
+                    else
+                        item->reverse = 0;
                     item->distance = func_0014C530(from, &closest);
                     objectHitCount++;
                     hits->otherCount++;

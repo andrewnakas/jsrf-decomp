@@ -157,8 +157,8 @@ void Object_00015D50::func_00015520()
                 if (rows > 1) {
                     func_001BAC00(&normal.xyz, &point->bend);
                 } else {
-                    way.xyz.x = point->up.x;
                     way.xyz.z = point->up.z;
+                    way.xyz.x = point->up.x;
                     way.xyz.y = point->up.y;
                     if (way.xyz.z != 0.0f) {
                         normal.xyz.x = 1.0f;

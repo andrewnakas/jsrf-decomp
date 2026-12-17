@@ -1,4 +1,3 @@
-/* fuzzy: 62.5 */
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 /* sym: ??0Object_0003D790@@QAE@XZ = 0x0003D790 */
 /* sym: ??0Object_00069F00@@QAE@XZ = 0x00069A30 */
@@ -105,27 +104,30 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
     Table_0002F7F0 *table = (Table_0002F7F0 *)data;
     Entry_0002F7F0 *entry = &table->first;
     for (unsigned int i = 0; i < table->count; i++) {
-        Table_0002F7F0 *sub;
-        Entry_0002F7F0 *item;
+        unsigned int j;
         switch (i) {
         case 0:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 3; j++) {
-                    if (item->size)
-                        record->textures[j] = data_00252790.func_0006E1C0((char *)sub + item->data);
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 3; j++) {
+                    if (item->size) {
+                        void *texture = (char *)sub + item->data;
+                        record->textures[j] = data_00252790.func_0006E1C0(texture);
+                    }
                     item = (Entry_0002F7F0 *)((char *)sub + item->next);
                 }
             }
             break;
         case 1:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 10; j++) {
-                    if (item->size)
-                        record->others[j] = data_00252790.func_0006E1C0((char *)sub + item->data);
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 10; j++) {
+                    if (item->size) {
+                        void *texture = (char *)sub + item->data;
+                        record->others[j] = data_00252790.func_0006E1C0(texture);
+                    }
                     record->otherCount++;
                     item = (Entry_0002F7F0 *)((char *)sub + item->next);
                 }
@@ -133,9 +135,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 2:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 18; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 18; j++) {
                     if (item->size) {
                         record->blocks[j] = operator new(item->size);
                         memcpy(record->blocks[j], (char *)sub + item->data, item->size);
@@ -146,9 +148,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 3:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 18; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 18; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
@@ -160,9 +162,6 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
                         loading->models[j]->unknown_60 = loading->blocks[j];
                         switch (j) {
                         case 0:
-                            loading->models[j]->func_00047470(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 2;
-                            break;
                         case 1:
                             loading->models[j]->func_00047470(data_00251D6C, data_00251D74, frame);
                             loading->models[j]->mode = 2;
@@ -177,30 +176,16 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
                             loading->models[j]->func_00047470(data_00251D6C, data_00251D74, frame);
                             loading->models[j]->mode = 5;
                             break;
+                        case 5:
+                            loading->models[j]->flags &= ~0x2;
+                            loading->models[j]->flags |= 0x2;
+                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
+                            loading->models[j]->mode = 5;
+                            break;
                         case 6:
-                            loading->models[j]->flags &= ~0x2;
-                            loading->models[j]->flags |= 0x2;
-                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 5;
-                            break;
                         case 7:
-                            loading->models[j]->flags &= ~0x2;
-                            loading->models[j]->flags |= 0x2;
-                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 5;
-                            break;
                         case 8:
-                            loading->models[j]->flags &= ~0x2;
-                            loading->models[j]->flags |= 0x2;
-                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 5;
-                            break;
                         case 9:
-                            loading->models[j]->flags &= ~0x2;
-                            loading->models[j]->flags |= 0x2;
-                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 5;
-                            break;
                         case 10:
                             loading->models[j]->flags &= ~0x2;
                             loading->models[j]->flags |= 0x2;
@@ -222,12 +207,6 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
                         case 14:
                             loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
                             loading->models[j]->mode = 2;
-                            break;
-                        case 5:
-                            loading->models[j]->flags &= ~0x2;
-                            loading->models[j]->flags |= 0x2;
-                            loading->models[j]->func_00048190(data_00251D6C, data_00251D74, frame);
-                            loading->models[j]->mode = 5;
                             break;
                         case 16:
                             loading->models[j]->flags &= ~0x2;
@@ -253,9 +232,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 4:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         record->shadowBlock[j] = operator new(item->size);
                         memcpy(record->shadowBlock[j], (char *)sub + item->data, item->size);
@@ -266,9 +245,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 5:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
@@ -290,9 +269,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 6:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         record->lineBlock[j] = operator new(item->size);
                         memcpy(record->lineBlock[j], (char *)sub + item->data, item->size);
@@ -303,9 +282,9 @@ void Object_000265A0::func_0002F7F0(void *data, void **misc)
             break;
         case 7:
             if (entry->size) {
-                sub = (Table_0002F7F0 *)((char *)table + entry->data);
-                item = &sub->first;
-                for (unsigned int j = 0; j < sub->count && j < 1; j++) {
+                Table_0002F7F0 *sub = (Table_0002F7F0 *)((char *)table + entry->data);
+                Entry_0002F7F0 *item = &sub->first;
+                for (j = 0; j < sub->count && j < 1; j++) {
                     if (item->size) {
                         Header_0006E970 *header = (Header_0006E970 *)((char *)sub + item->data);
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
