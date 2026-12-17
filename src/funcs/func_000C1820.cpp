@@ -1,4 +1,3 @@
-/* fuzzy: 97.8 */
 struct Vector3 {
     float x;
     float y;
@@ -47,21 +46,22 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
     pos = path->point;
 
     float segLen = func_0014C530(&points[segment - 1].pos, &points[segment].pos);
+    float remain;
     int dirStep;
     if (path->reverse)
     {
         dirStep = -1;
-        step = (1.0f - t) * segLen + step;
+        remain = (1.0f - t) * segLen + step;
     }
     else
     {
-        step = segLen * t + step;
+        remain = segLen * t + step;
         dirStep = 1;
     }
 
     do
     {
-        if (step > segLen)
+        if (remain > segLen)
         {
             segment += dirStep;
             if (segment <= 0)
@@ -69,7 +69,7 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
                 pos = points[0].pos;
                 func_0014C4C0(&dir, &points[1].pos, &points[0].pos);
                 func_0014C410(&dir, &dir);
-                func_0014C730(&pos, &dir, step - segLen);
+                func_0014C730(&pos, &dir, remain - segLen);
                 done = 1;
                 break;
             }
@@ -78,15 +78,15 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
                 pos = points[count - 1].pos;
                 func_0014C4C0(&dir, &points[count - 1].pos, &points[count - 2].pos);
                 func_0014C410(&dir, &dir);
-                func_0014C730(&pos, &dir, step - segLen);
+                func_0014C730(&pos, &dir, remain - segLen);
                 done = 1;
                 break;
             }
-            step -= segLen;
+            remain -= segLen;
             segLen = func_0014C530(&points[segment - 1].pos, &points[segment].pos);
-            t = step / segLen;
+            t = remain / segLen;
         }
-        else if (step < 0.0f)
+        else if (remain < 0.0f)
         {
             segment -= dirStep;
             if (segment <= 0)
@@ -94,7 +94,7 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
                 pos = points[0].pos;
                 func_0014C4C0(&dir, &points[1].pos, &points[0].pos);
                 func_0014C410(&dir, &dir);
-                func_0014C730(&pos, &dir, -step);
+                func_0014C730(&pos, &dir, -remain);
                 done = 1;
                 break;
             }
@@ -103,17 +103,17 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
                 pos = points[count - 1].pos;
                 func_0014C4C0(&dir, &points[count - 1].pos, &points[count - 2].pos);
                 func_0014C410(&dir, &dir);
-                func_0014C730(&pos, &dir, step);
+                func_0014C730(&pos, &dir, remain);
                 done = 1;
                 break;
             }
             segLen = func_0014C530(&points[segment - 1].pos, &points[segment].pos);
-            step += segLen;
-            t = (step / segLen);
+            remain = remain + segLen;
+            t = remain / segLen;
         }
         else
         {
-            t = step / segLen;
+            t = remain / segLen;
         }
         func_0014C4C0(&dir, &points[segment].pos, &points[segment - 1].pos);
         if (path->reverse)
@@ -123,7 +123,7 @@ int Object_00157F10::func_000C1820(Path_000C1820 *path, float step, Vector3 *dir
         pos = points[segment - 1].pos;
         func_0014C730(&pos, &dir, t);
         func_0014C410(&dir, &dir);
-    } while (step > segLen);
+    } while (remain > segLen);
 
     path->point = pos;
     path->segment = segment;
