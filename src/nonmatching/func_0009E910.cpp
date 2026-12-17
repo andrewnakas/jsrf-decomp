@@ -1,4 +1,4 @@
-/* fuzzy: 93.6 */
+/* fuzzy: 93.9 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -892,7 +892,7 @@ void Object_000A1C50::func_0009E910()
         if (speed_cd4 < table_c90->value_a8) {
             target = 0.0f;
         } else {
-            target = data_00251F5C.func_000694A0(0x2a) * length_df4 * length_df4;
+            target = (data_00251F5C.func_000694A0(0x2a) * length_df4) * length_df4;
         }
         fall = data_00251F5C.func_000694A0(0x2c);
         rise = data_00251F5C.func_000694A0(0x2b);
