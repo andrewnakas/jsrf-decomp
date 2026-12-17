@@ -1,4 +1,3 @@
-/* fuzzy: 95.9 */
 /* const: 0x10000 */
 /* const: 0x80000 */
 /* const: 0x100000 */
@@ -203,8 +202,16 @@ int Object_000A1C50::func_000982B0()
     }
 
     if ((func_0007F880() & 0x80000) || trickB) {
-        if (!lockedOut_b3c && ((trickTimer_b40 >= minWindow_b44 && trickTimer_b40 <= maxWindow_b48) ||
-                               trickTimer_b40 > cooldown_b4c)) {
+        int landed = 0;
+        if (!lockedOut_b3c) {
+            if ((trickTimer_b40 >= minWindow_b44 && trickTimer_b40 <= maxWindow_b48) ||
+                trickTimer_b40 > cooldown_b4c) {
+                landed = 1;
+            } else {
+                lockedOut_b3c = 1;
+            }
+        }
+        if (landed) {
             int m = func_000A0400();
             motion_11c = m;
             func_0009BF70(m, 2);
@@ -219,9 +226,6 @@ int Object_000A1C50::func_000982B0()
             trickTimer_b40 = 0;
             func_0009BCA0();
         } else {
-            if (!lockedOut_b3c) {
-                lockedOut_b3c = 1;
-            }
             func_000A24D0();
             func_0009BB10();
             func_0009BB30();
@@ -231,8 +235,16 @@ int Object_000A1C50::func_000982B0()
             trickTimer_b40 = 0;
         }
     } else if ((func_0007F880() & 0x100000) || trickA) {
-        if (!lockedOut_b3c && ((trickTimer_b40 >= minWindow_b44 && trickTimer_b40 <= maxWindow_b48) ||
-                               trickTimer_b40 > cooldown_b4c)) {
+        int landed = 0;
+        if (!lockedOut_b3c) {
+            if ((trickTimer_b40 >= minWindow_b44 && trickTimer_b40 <= maxWindow_b48) ||
+                trickTimer_b40 > cooldown_b4c) {
+                landed = 1;
+            } else {
+                lockedOut_b3c = 1;
+            }
+        }
+        if (landed) {
             int m = func_000A0490();
             motion_11c = m;
             func_0009BF70(m, 2);
@@ -247,9 +259,6 @@ int Object_000A1C50::func_000982B0()
             trickTimer_b40 = 0;
             func_0009BCA0();
         } else {
-            if (!lockedOut_b3c) {
-                lockedOut_b3c = 1;
-            }
             func_000A24D0();
             func_0009BB10();
             func_0009BB30();
