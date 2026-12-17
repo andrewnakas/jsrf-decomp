@@ -1,4 +1,4 @@
-/* fuzzy: 75.4 */
+/* fuzzy: 90.6 */
 struct Vector3 {
     float x;
     float y;
@@ -203,15 +203,15 @@ struct Object_000A1C50 {
 // heading is probed left and right (func_00018260, mask 0x20); the nearest face or edge becomes the wall plane
 // (+0xea4, kept at +0xb70 and pointed to by +0xb6c) and the player is put against it (state 3) unless the old wall
 // faces the same way and the new point is on the old wall's back. Last the matrix, +0x184 and the points are stored.
+// Not matching: retail keeps 0 in ebp and the wall pointers and old count in esi, ours the other way round.
 int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
 {
+    int state = 0;
     Vector3 position;
     Vector3 origin;
-    Vector3 point;
     Vector3 to[5];
     Move_0007F110 move;
     unsigned int count = 0;
-    int state = 0;
 
     func_001BAA00();
     func_001BAAA0(&position_ca4.x);
@@ -264,7 +264,7 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
             Vector3 high[5];
             Vector3 moved[5];
             Move_0007F110 floors;
-            unsigned int more;
+            unsigned int before;
             func_00089950(&step, &move, count, 0);
             func_0014C300(&moved[0], &to[0], &step);
             func_0014C300(&moved[1], &to[1], &step);
@@ -272,14 +272,14 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
             func_0014C300(&moved[3], &to[3], &step);
             func_0014C300(&moved[4], &to[4], &step);
             func_0014C340(&position, &step);
-            more = func_00088F30(moved, to, move.walls, count, 0x1124,
+            before = count;
+            count = func_00088F30(moved, to, move.walls, count, 0x1124,
                                  *(float *)(table_c90 + (index_1168 + 2) * 0x98));
-            if (more > count) {
+            if (count > before) {
                 position = origin;
-                func_00089950(&step, &move, more, 0);
+                func_00089950(&step, &move, count, 0);
                 func_0014C340(&position, &step);
             }
-            count = more;
             up.x = 0.0f;
             up.y = origin.y - position.y;
             up.z = 0.0f;
@@ -322,8 +322,10 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
                     found++;
                     func_00089950(&step, &floors, found, 0);
                     func_0014C340(&position, &step);
+                    position.y = origin.y;
+                } else {
+                    position.y = origin.y;
                 }
-                position.y = origin.y;
             }
             if (target) {
                 *result = func_0007F6F0(target, &position, -angle_ac0);
@@ -359,11 +361,7 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
         int turn = func_0004A7F0(angle_cc0, heading);
         int limit = settings_2a0->limit;
         if (turn < limit && turn > -limit) {
-            Vector3 side;
-            Vector3 foot;
-            Vector3 back;
             Hit_00018260 hit;
-            Contact_000C4A90 *nearest;
             Vector3 left;
             func_0014C7D0(move.walls[0].plane.point.x, move.walls[0].plane.point.z);
             func_001BAA00();
@@ -381,52 +379,63 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
             left.z = 0;
             func_001BAB20(&to[2], &left);
             func_001BAA50();
+            int found = 0;
             if (data_0022FCE8.func_00018260(&model_1e0, &to[0], &to[1], &hit, 0x20, -1)) {
                 value_e00 = 0;
+                found = 1;
             } else if (data_0022FCE8.func_00018260(&model_1e0, &to[0], &to[2], &hit, 0x20, -1)) {
                 value_e00 = 1;
-            } else {
-                goto done;
+                found = 1;
             }
-            if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest)) {
-                EdgeContact_0008F070 *edge = (EdgeContact_0008F070 *)nearest;
-                point = edge->point;
-                side = edge->normal;
-                attr_114c = edge->attr;
-                func_0014BD80((Plane_0007F030 *)&plane_ea4, &edge->start, &edge->corners[1], &edge->corners[2]);
-            } else {
-                FaceContact_0008F070 *face = (FaceContact_0008F070 *)nearest;
-                point = face->point;
-                side = face->normal;
-                attr_114c = face->attr;
-                func_0014BD80((Plane_0007F030 *)&plane_ea4, &face->corners[0], &face->corners[1], &face->corners[2]);
-            }
-            side.y = 0;
-            func_0014C410(&side, &side);
-            back.x = side.x * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.x;
-            back.y = side.y * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.y;
-            back.z = side.z * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.z;
-            if (wall_b6c && func_0014C800(&wall_b6c->normal, &plane_ea4.normal) > 0.0f) {
-                Vector3 offset;
-                if (func_0014BD00(&foot, &point, (Plane_0007F030 *)wall_b6c) < 1.0f) {
-                    goto done;
+            if (found) {
+                Vector3 point;
+                Vector3 side;
+                Vector3 foot;
+                Vector3 back;
+                Contact_000C4A90 *nearest;
+                if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest)) {
+                    EdgeContact_0008F070 *edge = (EdgeContact_0008F070 *)nearest;
+                    point = edge->point;
+                    side = edge->normal;
+                    attr_114c = edge->attr;
+                    func_0014BD80((Plane_0007F030 *)&plane_ea4, &edge->start, &edge->corners[1], &edge->corners[2]);
+                } else {
+                    FaceContact_0008F070 *face = (FaceContact_0008F070 *)nearest;
+                    point = face->point;
+                    side = face->normal;
+                    attr_114c = face->attr;
+                    func_0014BD80((Plane_0007F030 *)&plane_ea4, &face->corners[0], &face->corners[1], &face->corners[2]);
                 }
-                offset.x = point.x - foot.x;
-                offset.y = point.y - foot.y;
-                offset.z = point.z - foot.z;
-                if (func_0014C800(&offset, &wall_b6c->normal) < 0.0f) {
-                    goto done;
+                side.y = 0;
+                func_0014C410(&side, &side);
+                back.x = side.x * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.x;
+                back.y = side.y * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.y;
+                back.z = side.z * *(float *)(table_c90 + (index_1168 + 2) * 0x98 + 8) + point.z;
+                int behind = 0;
+                if (wall_b6c && func_0014C800(&wall_b6c->normal, &plane_ea4.normal) > 0.0f) {
+                    if (func_0014BD00(&foot, &point, (Plane_0007F030 *)wall_b6c) < 1.0f) {
+                        behind = 1;
+                    } else {
+                        Vector3 offset;
+                        offset.x = point.x - foot.x;
+                        offset.y = point.y - foot.y;
+                        offset.z = point.z - foot.z;
+                        if (func_0014C800(&offset, &wall_b6c->normal) < 0.0f) {
+                            behind = 1;
+                        }
+                    }
+                }
+                if (!behind) {
+                    angle_cc0 = heading;
+                    position = back;
+                    angle_b68 = angle_ac0;
+                    plane_b70 = plane_ea4;
+                    wall_b6c = &plane_b70;
+                    state = 3;
                 }
             }
-            angle_cc0 = heading;
-            position = back;
-            angle_b68 = angle_ac0;
-            plane_b70 = plane_ea4;
-            wall_b6c = &plane_b70;
-            state = 3;
         }
     }
-done:
     value_178 = position;
     func_001BAA00();
     func_001BAAA0(&position.x);
