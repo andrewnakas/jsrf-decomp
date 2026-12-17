@@ -1,4 +1,4 @@
-/* fuzzy: 95.0 */
+/* fuzzy: 96.6 */
 struct Vector3 {
     float x;
     float y;
@@ -60,6 +60,13 @@ struct Animation_00062F50 {
     short unknown_0;
     short frames;
 };
+
+// Brings an angle of 360 degrees or more back into [0, 360) by whole turns.
+inline float wrapAngle(float a)
+{
+    a -= (float)(int)(a * (1.0f / 360.0f)) * 360.0f;
+    return a;
+}
 
 // One of the effect's particles.
 struct Particle_00062F50 {
@@ -270,10 +277,9 @@ void Object_00062390::func_00062F50()
         }
         k = 0;
         do {
-            float angle = p->rot[k] + p->rotVel[k];
-            p->rot[k] = angle;
-            if (angle >= 360.0f) {
-                p->rot[k] = angle - (float)(int)(angle * (1.0f / 360.0f)) * 360.0f;
+            p->rot[k] += p->rotVel[k];
+            if (p->rot[k] >= 360.0f) {
+                p->rot[k] = wrapAngle(p->rot[k]);
             }
             p->rotVel[k] += p->rotAcc[k];
             k++;
