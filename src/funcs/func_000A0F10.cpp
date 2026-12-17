@@ -1,4 +1,4 @@
-/* fuzzy: 95.9 */
+/* const: 0x80000 */
 struct Vector3 {
     float x;
     float y;
@@ -154,13 +154,8 @@ struct Object_000A1C50 {
     void func_000A22F0();
 };
 
-// Not matching yet: the branch layout. Retail and this source merge different identical tails: at +0x512 retail
-// jumps into the `idle_a80 = 0` tail at +0x227 (this source stores it before the branch), at +0x7e5 retail keeps its
-// own func_000A0E20 exit (this source jumps into the first one at +0xca), and at +0x47b retail shares the `je` after
-// the trick test. The two turn steps with stick or target set the kind and fall through to the common `idle_a80 = 0`
-// (no early `goto end`), which puts the kind 0xb / 0xc tail where retail has it (+0x896). The
-// register part is solved: retail keeps `this` in ecx across func_000A0DA0 (calls func_0007FB10 and func_0007FAF0
-// with it), and with func_000A0DA0's body riding along below the compiler does the same.
+// Retail keeps `this` in ecx across func_000A0DA0 (it calls func_0007FB10 and func_0007FAF0 with it); with
+// func_000A0DA0's body riding along below the compiler does the same.
 //
 // The player's ground-steering step. A landing countdown (+0x1170) slows to +0xc64 first. With a target from
 // data_00251F78 (key +0xe64) while +0xe60 is set, or towards the point at +0xe40 with +0xa54, it turns toward the point
@@ -192,36 +187,35 @@ void Object_000A1C50::func_000A0F10()
         if (func_0007F9E0() && !value_128 && !((Object_0007F570 *)this)->func_0007F570()) {
             func_000A0E20();
             value_e60 = 0;
-            idle_a80 = 0;
-            goto end;
-        }
-        Vector3 d;
-        d.x = target->point.x - position_ca4.x;
-        d.y = target->point.y - position_ca4.y;
-        d.z = target->point.z - position_ca4.z;
-        func_001BAA00();
-        func_001BB2E0(angle_cbc);
-        func_001BB380(angle_cc4);
-        func_001BB5E0();
-        Vector3 local;
-        func_001BAC00(&local, &d);
-        func_001BAA50();
-        int heading = func_0014C7D0(local.x, local.z);
-        int turn = func_0004A7F0(heading, value_cc0);
-        int size = turn < 0 ? -turn : turn;
-        func_0007F8B0(turn, size / (float)table->entries[entry].range);
-        value_cc0 = func_0004A820(value_cc0, heading, 0x71c);
-        if (!func_0007F9E0()) {
-            value_128 = 0;
-        }
-        func_000A0B30();
-        if (!value_118) {
-            if (flags_a78 & 0x10) {
-                int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
-                                                                    : func_0004A7F0(value_cc0, value_1128);
-                kind_11c = (off < 0x4000) + 0xb;
-            } else if (!value_e60) {
-                kind_11c = 7;
+        } else {
+            Vector3 d;
+            d.x = target->point.x - position_ca4.x;
+            d.y = target->point.y - position_ca4.y;
+            d.z = target->point.z - position_ca4.z;
+            func_001BAA00();
+            func_001BB2E0(angle_cbc);
+            func_001BB380(angle_cc4);
+            func_001BB5E0();
+            Vector3 local;
+            func_001BAC00(&local, &d);
+            func_001BAA50();
+            int heading = func_0014C7D0(local.x, local.z);
+            int turn = func_0004A7F0(heading, value_cc0);
+            int size = turn < 0 ? -turn : turn;
+            func_0007F8B0(turn, size / (float)table->entries[entry].range);
+            value_cc0 = func_0004A820(value_cc0, heading, 0x71c);
+            if (!func_0007F9E0()) {
+                value_128 = 0;
+            }
+            func_000A0B30();
+            if (!value_118) {
+                if (flags_a78 & 0x10) {
+                    int off = func_0004A7F0(value_cc0, value_1128) < 0 ? -func_0004A7F0(value_cc0, value_1128)
+                                                                        : func_0004A7F0(value_cc0, value_1128);
+                    kind_11c = (off < 0x4000) + 0xb;
+                } else if (!value_e60) {
+                    kind_11c = 7;
+                }
             }
         }
         idle_a80 = 0;
@@ -259,8 +253,15 @@ void Object_000A1C50::func_000A0F10()
         } else {
             rate = (1.0f - (speed < 0.0f ? -speed : speed) / table->entries[entry].limit) * table->entries[entry].scale + table->entries[entry].base;
         }
-        if (((Object_0007F570 *)this)->func_0007F570() ? value_e70 && !value_118 && value_e6c != 0x11
-                            : !value_e60 && (func_0007F880() & 0x80000)) {
+        int start = 0;
+        if (((Object_0007F570 *)this)->func_0007F570()) {
+            if (value_e70 && !value_118 && value_e6c != 0x11) {
+                start = 1;
+            }
+        } else if (!value_e60 && (func_0007F880() & 0x80000)) {
+            start = 1;
+        }
+        if (start) {
             value_120 = 0;
             value_124 = 0;
             value_128 = 1;
@@ -276,17 +277,13 @@ void Object_000A1C50::func_000A0F10()
                 value_124 = 0;
                 value_128 = 1;
                 value_118 = 0;
-                idle_a80 = 0;
-                goto end;
+            } else {
+                func_000A0DA0();
+                if (value_9d8) {
+                    value_120 = 0;
+                    kind_11c = value_fb4 == 10 ? 0xb9 : 0;
+                }
             }
-            func_000A0DA0();
-            if (value_9d8) {
-                value_120 = 0;
-                idle_a80 = 0;
-                kind_11c = value_fb4 == 10 ? 0xb9 : 0;
-                goto end;
-            }
-            idle_a80 = 0;
         } else if (value_e74) {
             if (!value_118) {
                 kind_11c = 0x83;
@@ -297,75 +294,64 @@ void Object_000A1C50::func_000A0F10()
                 value_e74 = 0;
                 kind_11c = 0x84;
                 value_118 = 1;
-                idle_a80 = 0;
-                goto end;
-            }
-            if (func_0007F9E0() && !value_128) {
+            } else if (func_0007F9E0() && !value_128) {
                 func_000A0E20();
                 value_e60 = 0;
                 value_e74 = 0;
-                idle_a80 = 0;
-                goto end;
-            }
-            if (value_464) {
-                int wanted = func_0008A1D0(value_cc0);
-                int turn = func_0004A7F0(wanted, value_cc0);
-                if (turn > 0) {
-                    lean_130 += 0.1f;
-                    if (lean_130 > 1.0f) {
-                        lean_130 = 1.0f;
-                    }
-                } else if (turn < 0) {
-                    lean_130 -= 0.1f;
-                    if (lean_130 < -1.0f) {
-                        lean_130 = -1.0f;
-                    }
-                }
-                value_cc0 = func_0004A820(value_cc0, wanted, 0x111);
-                value_134 = 0;
             } else {
-                if (func_0007FB80()) {
+                if (value_464) {
+                    int wanted = func_0008A1D0(value_cc0);
+                    int turn = func_0004A7F0(wanted, value_cc0);
+                    if (turn > 0) {
+                        lean_130 += 0.1f;
+                        if (lean_130 > 1.0f) {
+                            lean_130 = 1.0f;
+                        }
+                    } else if (turn < 0) {
+                        lean_130 -= 0.1f;
+                        if (lean_130 < -1.0f) {
+                            lean_130 = -1.0f;
+                        }
+                    }
+                    value_cc0 = func_0004A820(value_cc0, wanted, 0x111);
                     value_134 = 0;
                 } else {
-                    if (lean_130 > 0.0f) {
-                        lean_130 -= 0.1f;
-                        if (lean_130 < 0.0f) {
-                            lean_130 = 0.0f;
-                        }
-                    }
-                    if (lean_130 < 0.0f) {
-                        lean_130 += 0.1f;
+                    if (func_0007FB80()) {
+                        value_134 = 0;
+                    } else {
                         if (lean_130 > 0.0f) {
-                            lean_130 = 0.0f;
+                            lean_130 -= 0.1f;
+                            if (lean_130 < 0.0f) {
+                                lean_130 = 0.0f;
+                            }
+                        }
+                        if (lean_130 < 0.0f) {
+                            lean_130 += 0.1f;
+                            if (lean_130 > 0.0f) {
+                                lean_130 = 0.0f;
+                            }
                         }
                     }
+                    value_cc0 += (int)(lean_130 * -182.0f);
                 }
-                value_cc0 += (int)(lean_130 * -182.0f);
+                if (speed <= 0.23148148f) {
+                    value_e74 = 0;
+                }
             }
-            if (speed <= 0.23148148f) {
-                value_e74 = 0;
-            }
-            idle_a80 = 0;
+        } else if ((func_0007FAA0() || value_a58) && speed > settings->jumpSpeed) {
+            value_e60 = 0;
+            value_e74 = 1;
+            value_134 = 0;
+            lean_130 = 0.0f;
+            speed -= settings->jumpCost;
+            value_12c = -(speed / settings->jumpRate);
+            kind_11c = 0x83;
+            value_118 = 0;
+            func_000A22F0();
+        } else if (func_0007F9E0() && !value_128) {
+            func_000A0E20();
+            value_e60 = 0;
         } else {
-            if ((func_0007FAA0() || value_a58) && speed > settings->jumpSpeed) {
-                value_e60 = 0;
-                value_e74 = 1;
-                value_134 = 0;
-                lean_130 = 0.0f;
-                speed -= settings->jumpCost;
-                value_12c = -(speed / settings->jumpRate);
-                kind_11c = 0x83;
-                value_118 = 0;
-                func_000A22F0();
-                idle_a80 = 0;
-                goto end;
-            }
-            if (func_0007F9E0() && !value_128) {
-                func_000A0E20();
-                value_e60 = 0;
-                idle_a80 = 0;
-                goto end;
-            }
             int wanted = func_0007F850();
             if (value_464) {
                 wanted = func_0008A1D0(value_cc0);
@@ -387,8 +373,8 @@ void Object_000A1C50::func_000A0F10()
                     kind_11c = 7;
                 }
             }
-            idle_a80 = 0;
         }
+        idle_a80 = 0;
     } else if (value_120) {
         func_000A0DA0();
         if (value_9d8) {
@@ -481,7 +467,6 @@ void Object_000A1C50::func_000A0F10()
             }
         }
     }
-end:
     if (flags_a78 & 0x10) {
         if (value_a7c >= 0) {
             if (speed > settings->maxSpeed) {

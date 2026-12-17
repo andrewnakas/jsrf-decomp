@@ -1,4 +1,3 @@
-/* fuzzy: 95.0 */
 struct Vector3 {
     float x;
     float y;
@@ -187,12 +186,11 @@ struct Object_000A1C50 {
 // moving-triangle attachment for an edge contact, and the contact point as the new position; gives 1, or 0 for no
 // contact.
 //
-// Not matching yet: retail tests the two path sweeps' results with `test eax, eax` where this source compares them with
-// the register that holds zero, and keeps `result` two slots lower (+0x24), stored after func_000194B0 returns. The
-// three model points and the raised one are one array (retail +0x4c to +0x7b). Retail's offset vector reuses the
-// turned axis's slot, which the inline TurnedForward gives (its axis dies with it). Retail keeps the triangle pointer
-// in edx across the call to func_000881C0 and pushes it again for func_00088400; with func_000881C0's body riding
-// along below the compiler does the same. Retail also orders the two edge cases' triangle arguments differently (the
+// Each ray has its own contact pointer (retail +0x20), which puts `result` at +0x24. The three model
+// points and the raised one are one array (retail +0x4c to +0x7b). Retail's offset vector reuses the turned axis's
+// slot, which the inline TurnedForward gives (its axis dies with it). Retail keeps the triangle pointer in edx across
+// the call to func_000881C0 and pushes it again for func_00088400; with func_000881C0's body riding along below the
+// compiler does the same. Retail also orders the two edge cases' triangle arguments differently (the
 // target ray passes the edge, then its corners; the side ray the corners, then the edge); the source keeps both orders.
 int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane)
 {
@@ -219,23 +217,26 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
     int result = 0;
     if (func_0014C530(&points[0], &points[3]) > 0.0f && value_b98 == 0 && value_b04 == 0) {
         Hits_000F4390 hits;
-        int found;
+        int found = 0;
         if (state_e50 == 5) {
             Vector3 offset;
             offset.x = points[3].x - points[0].x;
             offset.y = points[3].y - points[0].y;
             offset.z = points[3].z - points[0].z;
-            found = data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
-                                                *(float *)(table_c90 + index_1168 * 0x98 + 0x140), &hits,
-                                                (int)&offset, 0, 0x3f, -1);
+            if (data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
+                                            *(float *)(table_c90 + index_1168 * 0x98 + 0x140), &hits,
+                                            (int)&offset, 0, 0x3f, -1)) {
+                found = 1;
+            }
         } else {
-            found = data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
-                                                *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
-                                                (int)&forward, 0, 0x3b, -1);
-            if (!found) {
-                found = data_0022FCE8.func_00018920(&shape, &points[1], &points[2],
-                                                *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
-                                                (int)&forward, 0, 0x3b, -1);
+            if (data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
+                                            *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
+                                            (int)&forward, 0, 0x3b, -1)) {
+                found = 1;
+            } else if (data_0022FCE8.func_00018920(&shape, &points[1], &points[2],
+                                            *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
+                                            (int)&forward, 0, 0x3b, -1)) {
+                found = 1;
             }
         }
         if (found) {
@@ -280,16 +281,16 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
     const Triangle_000881C0 *triB = 0;
     const Vector3 *triPt = 0;
     Hit_00018260 contacts;
-    void *nearest;
     Vector3 point;
     Vector3 normal;
-    int flags;
     int attr;
+    int flags;
     if (func_0014C530(target, &points[0]) > 0.0f &&
         data_0022FCE8.func_00018260((Model_00018260 *)&shape, target, &points[0], &contacts, 0x3293, -1)) {
-        result = 1;
+        void *nearest;
         if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&contacts, (Contact_000C4A90 **)&nearest)) {
             EdgeContact_0008C790 *edge = (EdgeContact_0008C790 *)nearest;
+            result = 1;
             point = edge->point;
             normal = edge->normal;
             attr = edge->attr;
@@ -301,6 +302,7 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
             triPt = &edge->point;
         } else {
             FaceContact_0008C790 *face = (FaceContact_0008C790 *)nearest;
+            result = 1;
             point = face->point;
             normal = face->normal;
             attr = face->attr;
@@ -309,9 +311,10 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
             value_a8c = -1;
         }
     } else if (data_0022FCE8.func_00018260((Model_00018260 *)&shape, &points[1], &points[2], &contacts, 0x3293, -1)) {
-        result = 1;
+        void *nearest;
         if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&contacts, (Contact_000C4A90 **)&nearest)) {
             EdgeContact_0008C790 *edge = (EdgeContact_0008C790 *)nearest;
+            result = 1;
             point = edge->point;
             normal = edge->normal;
             attr = edge->attr;
@@ -323,6 +326,7 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
             triPt = &edge->point;
         } else {
             FaceContact_0008C790 *face = (FaceContact_0008C790 *)nearest;
+            result = 1;
             point = face->point;
             normal = face->normal;
             attr = face->attr;

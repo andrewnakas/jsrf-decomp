@@ -1,4 +1,4 @@
-/* fuzzy: 99.3 */
+/* fuzzy: 99.8 */
 struct Vector3 {
     float x;
     float y;
@@ -224,28 +224,33 @@ int Object_000A1C50::func_00090CA0(int *result, int flag)
     unsigned int more;
     int state = 0;
 
+    int lifted = 0;
     if (value_bd8 != 0) {
         Vector3 ground;
         angle_bd0 = func_0008CB40(&ground);
         if (position_ca4.y >= ground.y) {
+            lifted = 1;
             ground.y = position_ca4.y;
             func_001BAA00();
             func_001BAAA0(&ground.x);
             func_001BB330(angle_bd0);
             func_001BAA60(0.0f, value_cdc, 0.0f);
-            goto moved;
+            func_001BAB20(&origin, 0);
+            func_001BAA50();
+        } else {
+            value_bd8 = 0;
         }
-        value_bd8 = 0;
     }
-    func_001BAA00();
-    func_001BAAA0(&position_ca4.x);
-    func_001BAAA0(&value_1a0.x);
-    func_001BAAA0(&value_1ac.x);
-    func_001BB330(angle_bd0);
-    func_001BAA60(0.0f, value_cdc, speed_cd4);
-moved:
-    func_001BAB20(&origin, 0);
-    func_001BAA50();
+    if (!lifted) {
+        func_001BAA00();
+        func_001BAAA0(&position_ca4.x);
+        func_001BAAA0(&value_1a0.x);
+        func_001BAAA0(&value_1ac.x);
+        func_001BB330(angle_bd0);
+        func_001BAA60(0.0f, value_cdc, speed_cd4);
+        func_001BAB20(&origin, 0);
+        func_001BAA50();
+    }
     func_001BAA00();
     func_001BAAA0(&origin.x);
     func_001BB2E0(angle_cbc);
