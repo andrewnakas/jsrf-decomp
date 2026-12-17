@@ -1,4 +1,3 @@
-/* fuzzy: 97.8 */
 struct Vector3 {
     float x;
     float y;
@@ -226,9 +225,9 @@ int Object_00016200::func_0001B5C0(Shape_000EC910 *shape, Sphere_000EC910 *spher
         item->normal.x = triangle->normal.x;
         item->normal.y = triangle->normal.y;
         item->normal.z = triangle->normal.z;
-        item->offset.x = distance * triangle->normal.x;
-        item->offset.y = distance * triangle->normal.y;
-        item->offset.z = distance * triangle->normal.z;
+        item->offset.x = (distance * triangle->normal.x);
+        item->offset.y = (distance * triangle->normal.y);
+        item->offset.z = (distance * triangle->normal.z);
         hit[1]++;
         faceHitCount++;
     }
@@ -322,9 +321,9 @@ int Object_00016200::func_0001B5C0(Shape_000EC910 *shape, Sphere_000EC910 *spher
         item->normal.x = triangle->normal.x;
         item->normal.y = triangle->normal.y;
         item->normal.z = triangle->normal.z;
-        item->offset.x = distance * triangle->normal.x;
-        item->offset.y = distance * triangle->normal.y;
-        item->offset.z = distance * triangle->normal.z;
+        item->offset.x = (distance * triangle->normal.x);
+        item->offset.y = (distance * triangle->normal.y);
+        item->offset.z = (distance * triangle->normal.z);
         hit[3]++;
         quadHitCount++;
     }
