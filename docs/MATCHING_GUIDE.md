@@ -458,6 +458,9 @@ retail's code shows the caller was compiled seeing the callee (link-time code ge
 - The caller's unit gets no credit for the rider's bytes; the callee's own unit keeps them.
 - A rider is the callee's real source, not a variant written to steer the caller. A body that differs from the
   callee's matched unit is not a rider.
+- Check the rider's field types against its own unit. With the wrong type a rider compiles to other code and
+  can hide the effect it is there for: in the `func_00092100` family a `float` field was `int` in the caller's
+  struct, so the rider called `__ftol2`, which overwrites `ecx`, and the caller then had to reload `this`.
 
 ### Case values
 
@@ -572,6 +575,16 @@ the unit that proves it.
   (`func_00016A30`).
 - Float literals need the digits that round to retail's bits: `5.5555556f` is one bit off `0x40B1C71C`,
   `5.5555553f` matches (`func_000C55F0`).
+- Where retail stores the last word of a struct copy (`a = b;`) several stores later than ours, write the copy
+  after the stores retail does first. VC7 still loads the source words and stores the first ones where the
+  statement is, and leaves the last store in place (`func_0009AA70`, `func_000836F0`; `func_00090640` 96.8 ->
+  97.3, not matching yet).
+- A run of element copies written as a loop (`for (k = 0; k < 3; k++) angles[k] = start[k] = ...;`) and the same
+  copies unrolled into six statements give different schedules. In `func_000836F0` only the loop put retail's
+  `lea edi, &position` in the right place.
+- A pointer local to an array element (`Entry *row = &table->entries[entry];`) makes the compiler compute the
+  address once and share it. Where retail computes the address again in each if/else arm, write
+  `table->entries[entry].x` in each arm (`func_000A0F10` 81.4 -> 94.9 together with its rider, not matching yet).
 
 **Classes**
 - A pointer to a member of a class that is only forward-declared takes the 16-byte general form and a thunked
@@ -622,6 +635,8 @@ only under these rules (lane 1, round 99; small models compiled with `xbx cc`):
    `func_0001F340`, and the sampled track's time then takes its slot (frame equal to retail's, 78.6 -> 87.9).
    `func_00088F30`: `hits` and `plane` declared in the sweep loop's body instead of at function scope give
    retail's 0x70 frame (was 0x7C).
+   `func_0008B3E0`: the turned +z axis is a local of an inline helper, so the later `offset` vector takes its
+   slot, as in retail (frame 0x90 -> 0x84, retail 0x88; 69.8 -> 72.8, not matching yet).
 2. **Size.** A later local reuses a freed slot only if it is at least half the slot's size: 4 in 8, 8 in 12,
    20 in 24, 36 or 24 in 48, 48 in 96 share; 20 in 48, 44 in 96, 4 in 32 do not. The types do not matter
    (int arrays, structs and `double` in the two arms of an if/else).

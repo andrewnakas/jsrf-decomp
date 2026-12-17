@@ -1,4 +1,4 @@
-/* fuzzy: 96.8 */
+/* fuzzy: 97.3 */
 struct Vector3 {
     float x;
     float y;
@@ -233,7 +233,6 @@ int Object_000A1C50::func_00090640(int *result)
     func_001BAA60(0.0f, 0.0f, speed_cd4);
     func_001BAB20(&target, &model_2a8->probe);
     func_001BAA50();
-    start = target;
     value_190 = 0;
     value_194 = 0;
     value_198 = 0;
@@ -241,6 +240,7 @@ int Object_000A1C50::func_00090640(int *result)
     value_1ac.x = 0;
     value_1ac.y = 0;
     value_1ac.z = 0;
+    start = target;
     if (model_1e0.count_04 > 0 || model_1e0.count_14 > 0 || model_1e0.count_0c > 0 || model_1e0.count_1c > 0) {
         func_001BAA00();
         func_001BAAA0(&start.x);
