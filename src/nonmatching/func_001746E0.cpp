@@ -1,4 +1,4 @@
-/* fuzzy: 77.6 */
+/* fuzzy: 81.6 */
 struct Stream {
     virtual void slot0();
     virtual void slot1();
@@ -28,11 +28,13 @@ long __stdcall Object_001E3DE4::func_001746E0(void *argument1, void *argument2)
     if (input) {
         result = func_00173BB0(input, header);
         if (result >= 0) {
-            long size = header[1];
-            if (header[2])
-                result = func_00174550(input, size - 4);
-            else
-                result = input->slot5(size + (size & 1), 1);
+            if (header[2]) {
+                long size = header[1];
+                size -= 4;
+                result = func_00174550(input, size);
+            } else {
+                result = input->slot5(header[1] + (header[1] & 1), 1);
+            }
             if (result >= 0) {
                 stream = input;
                 source = argument2;

@@ -1,4 +1,4 @@
-/* fuzzy: 74.4 */
+/* fuzzy: 78.5 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" unsigned int __cdecl strlen(const char *text);
@@ -41,19 +41,19 @@ int func_000FB2E0(unsigned int index);
 // one is there already.
 void Object_000FB530::func_000FB680(int name)
 {
-    long ch;
-    const char *text = data_0025889C[line].text;
-    if (!text) {
+    char ch;
+    if (!data_0025889C[line].text) {
         return;
     }
     char buffer[0x100];
     char *out = buffer;
     memset(buffer, 0, sizeof(buffer));
-    const char *p = text;
+    const char *p = data_0025889C[line].text;
     while ((ch = *p) != 0) {
         unsigned short c = ch & 0xff;
+        int wide = 0;
         if (c >= 0x80 && c < 0xa0) {
-            goto copy;
+            wide = 1;
         } else if (c == '$') {
             switch (p[1]) {
             case 'E':
@@ -63,10 +63,7 @@ void Object_000FB530::func_000FB680(int name)
             case 'e':
             case 'n':
             case 'r':
-            copy:
-                *(short *)out = *(const short *)p;
-                out += 2;
-                p += 2;
+                wide = 1;
                 break;
             case 'P':
             case 'p': {
@@ -74,9 +71,16 @@ void Object_000FB530::func_000FB680(int name)
                 memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[name]], length);
                 out += length;
                 p += 2;
-                break;
+                continue;
             }
+            default:
+                continue;
             }
+        }
+        if (wide) {
+            memcpy(out, p, 2);
+            out += 2;
+            p += 2;
         } else {
             *out++ = ch;
             p++;

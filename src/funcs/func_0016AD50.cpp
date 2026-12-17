@@ -42,6 +42,31 @@ struct BufferList {
 
 // A std::vector of those lists (a voice's list at +0x20).
 struct GroupList {
+    // The vector's iterator: a class around the element pointer.
+    struct iterator {
+        BufferList *pointer;
+
+        iterator(BufferList *pointer) : pointer(pointer)
+        {
+        }
+        iterator(const iterator &other) : pointer(other.pointer)
+        {
+        }
+        BufferList &operator*() const
+        {
+            return *pointer;
+        }
+        iterator &operator++()
+        {
+            ++pointer;
+            return *this;
+        }
+        bool operator!=(const iterator &other) const
+        {
+            return pointer != other.pointer;
+        }
+    };
+
     Allocator allocator;
     BufferList *first;
     BufferList *last;
@@ -49,7 +74,7 @@ struct GroupList {
 };
 
 // Assigns `value` to every list from `first` up to `last` (the list's assignment, 0x16AAD0).
-void func_0016AD50(BufferList *first, BufferList *last, const BufferList &value)
+void func_0016AD50(GroupList::iterator first, GroupList::iterator last, const BufferList &value)
 {
     for (; first != last; ++first)
         *first = value;

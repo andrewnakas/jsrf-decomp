@@ -1,4 +1,4 @@
-/* fuzzy: 91.5 */
+/* sym: ??4BufferList@@QAEAAU0@ABU0@@Z = 0x0016AAD0 */
 /* sym: ??0BufferList@@QAE@ABU0@@Z = 0x0016AA30 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
@@ -31,6 +31,7 @@ struct BufferList {
         end = 0;
     }
     BufferList &operator=(const BufferList &other);
+    void func_0016A680() const;
 
     Allocator allocator;
     Buffer **first;
@@ -49,6 +50,27 @@ struct GroupList {
         iterator(const iterator &other) : pointer(other.pointer)
         {
         }
+        BufferList &operator*() const
+        {
+            return *pointer;
+        }
+        iterator &operator--()
+        {
+            --pointer;
+            return *this;
+        }
+        bool operator!=(const iterator &other) const
+        {
+            return pointer != other.pointer;
+        }
+        iterator operator+(unsigned int n) const
+        {
+            return iterator(pointer + n);
+        }
+        iterator operator-(unsigned int n) const
+        {
+            return iterator(pointer - n);
+        }
     };
 
     // The vector's iterator over constant lists: a class around the element pointer.
@@ -56,6 +78,9 @@ struct GroupList {
         const BufferList *pointer;
 
         const_iterator(const BufferList *pointer) : pointer(pointer)
+        {
+        }
+        const_iterator(const iterator &other) : pointer(other.pointer)
         {
         }
         const_iterator(const const_iterator &other) : pointer(other.pointer)
@@ -76,7 +101,6 @@ struct GroupList {
         return 0x0fffffff;
     }
     BufferList *ucopy(const_iterator from, const_iterator to, BufferList *destination);
-    void func_0016A680_1() const;  // the length error, shared with BufferList (folded)
     void func_0016AF60(BufferList *first, BufferList *last);
     BufferList *func_0016B060(const_iterator first, const_iterator last, BufferList *destination);
     BufferList *func_0016B0D0(BufferList *where, unsigned int count, const BufferList &value);
@@ -93,7 +117,7 @@ BufferList *func_0016ADC0(GroupList::const_iterator first, GroupList::const_iter
 void func_0016AF80(BufferList *first, unsigned int count, const BufferList &value, Allocator &allocator, Tag);
 void func_0016AC50(BufferList *first, BufferList *last, Allocator &, Tag) throw();
 GroupList::iterator func_0016AD80(GroupList::iterator first, GroupList::iterator last, GroupList::iterator destination);
-void func_0016AD50(BufferList *first, BufferList *last, const BufferList &value);
+void func_0016AD50(GroupList::iterator first, GroupList::iterator last, const BufferList &value);
 
 inline BufferList *GroupList::ucopy(const_iterator from, const_iterator to, BufferList *destination)
 {
@@ -109,7 +133,7 @@ void GroupList::func_0016B2D0(iterator where, unsigned int count, const BufferLi
     unsigned int cap = capacity();
     if (count != 0) {
         if (max_size() - size() < count) {
-            func_0016A680_1();
+            ((const BufferList *)this)->func_0016A680();  // the linker kept one copy of the length error
         } else if (cap < size() + count) {
             cap = max_size() - cap / 2 < cap ? 0 : cap + cap / 2;
             if (cap < size() + count)
@@ -135,7 +159,7 @@ void GroupList::func_0016B2D0(iterator where, unsigned int count, const BufferLi
             last = block + count;
             first = block;
         } else if ((unsigned int)(last - where.pointer) < count) {
-            func_0016B060(const_iterator(where.pointer), const_iterator(last), where.pointer + count);
+            func_0016B060(where, iterator(last), where.pointer + count);
             try {
                 func_0016B0D0(last, count - (last - where.pointer), copy);
             } catch (...) {
@@ -143,12 +167,31 @@ void GroupList::func_0016B2D0(iterator where, unsigned int count, const BufferLi
                 throw;
             }
             last += count;
-            func_0016AD50(where.pointer, last - count, copy);
+            func_0016AD50(where, iterator(last) - count, copy);
         } else {
             BufferList *oldLast = last;
             last = func_0016B060(const_iterator(oldLast - count), const_iterator(oldLast), last);
             func_0016AD80(where, iterator(oldLast - count), iterator(oldLast));
-            func_0016AD50(where.pointer, where.pointer + count, copy);
+            func_0016AD50(where, where + count, copy);
         }
     }
+}
+
+GroupList::iterator func_0016AC90(GroupList::iterator first, GroupList::iterator last, GroupList::iterator destination,
+                                  Tag);
+
+// Rides along: the body of src/funcs/func_0016AD80.cpp, the backward copy the insert calls. With it and the loop below
+// in view the compiler gives the returned iterator the slot of `where`.
+GroupList::iterator func_0016AD80(GroupList::iterator first, GroupList::iterator last, GroupList::iterator destination)
+{
+    return func_0016AC90(first, last, destination, Tag());
+}
+
+// Rides along: the body of src/funcs/func_0016AC90.cpp, the copy loop.
+GroupList::iterator func_0016AC90(GroupList::iterator first, GroupList::iterator last, GroupList::iterator destination,
+                                  Tag)
+{
+    while (first != last)
+        *--destination = *--last;
+    return destination;
 }

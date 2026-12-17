@@ -1,4 +1,4 @@
-/* fuzzy: 67.2 */
+/* fuzzy: 68.6 */
 struct Guid;
 
 void *__stdcall func_0014A838();
@@ -37,34 +37,32 @@ struct MemStream : FirstInterface, SecondInterface {
 // size is zero (mode 1), or a block of that size from the heap (mode 3; 0x8007000E when out of memory).
 long __stdcall MemStream::func_00174CB0(void *data, unsigned long size)
 {
-    long result;
-    if (mode) {
-        result = 0x800401F1;
-    } else if (data) {
-        mode = 1;
-        this->data = data;
-        if (size) {
-            length = size;
-            capacity = length;
-        } else {
+    if (!mode) {
+        if (data) {
+            mode = 1;
+            this->data = data;
+            if (size) {
+                length = size;
+                capacity = length;
+                return 0;
+            }
             length = -1;
             capacity = -1;
+            return 0;
         }
-        result = 0;
-    } else if (!size) {
-        growable = 1;
-        mode = 1;
-        result = 0;
-    } else {
+        if (!size) {
+            growable = 1;
+            mode = 1;
+            return 0;
+        }
         this->data = func_001497DC(func_0014A838(), 0, size);
         if (this->data) {
             length = size;
             capacity = size;
             mode = 3;
-            result = 0;
-        } else {
-            result = 0x8007000E;
+            return 0;
         }
+        return 0x8007000E;
     }
-    return result;
+    return 0x800401F1;
 }
