@@ -1,4 +1,3 @@
-/* fuzzy: 77.3 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Vector3 {
@@ -24,23 +23,26 @@ struct Animation_0005D9C0 {
 };
 
 // Allocates a cleared animation of `count` tracks with `frames` keys each (the rotation keys padded to 4 bytes),
-// all in one block after the header, with every scale key at 1. Retail takes `count` in eax and `frames` in ecx
-// (a link-time convention); here they are ordinary parameters.
-Animation_0005D9C0 *func_0005D9C0(unsigned int count, int frames)
+// all in one block after the header, with every scale key at 1. Static with its single caller func_0005E790 in view,
+// so the compiler passes `count` in eax and `frames` in ecx.
+static Animation_0005D9C0 *func_0005D9C0(int frames, unsigned int count)
 {
     unsigned int tracks = count * 0x10;
     unsigned int size = tracks + 8;
-    if (count > 0) {
-        size += (frames * 15 + (frames & 1)) * count * 2;
+    for (unsigned int k = 0; k < count; k++) {
+        size += frames * sizeof(Vector3);
+        size += (frames * 3 + (frames & 1)) * sizeof(short);
+        size += frames * sizeof(Vector3);
     }
     Animation_0005D9C0 *animation = (Animation_0005D9C0 *)operator new(size);
     if (!animation) {
         return 0;
     }
     memset(animation, 0, size);
-    Track_0005D9C0 *track = (Track_0005D9C0 *)(animation + 1);
-    animation->tracks = track;
-    char *data = (char *)track + tracks;
+    char *data = (char *)(animation + 1);
+    animation->tracks = (Track_0005D9C0 *)data;
+    Track_0005D9C0 *track = (Track_0005D9C0 *)data;
+    data += tracks;
     animation->flags = 0x15;
     animation->frames = frames;
     animation->count = count;
@@ -56,9 +58,15 @@ Animation_0005D9C0 *func_0005D9C0(unsigned int count, int frames)
     for (i = 0; i < count; i++) {
         Vector3 *scale = animation->tracks[i].scales;
         for (int j = 0; j < animation->frames; j++) {
-            scale->x = scale->y = scale->z = 1.0f;
-            scale++;
+            scale[j].x = scale[j].y = scale[j].z = 1.0f;
         }
     }
     return animation;
+}
+
+// Rides along: the body of src/funcs/func_0005E790.cpp, the only caller. The function above is static, so it needs the
+// caller in view; that is also why the compiler passes `count` in eax and `frames` in ecx.
+int func_0005E790(void *source, int flags)
+{
+    return (int)func_0005D9C0(flags, ((Animation_0005D9C0 *)source)->count);
 }

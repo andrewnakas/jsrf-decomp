@@ -1,4 +1,4 @@
-/* fuzzy: 84.2 */
+/* const: 0x10000 */
 struct Vector3 {
     float x;
     float y;
@@ -127,7 +127,25 @@ struct Particle_000649D0 {
     int value_84;
 };
 
-int func_00060BD0(const Vector3 *direction);
+float __fastcall func_0014C800(const Vector3 *a, const Vector3 *b);
+int func_0014C7A0(float cosine);
+void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
+// The heading of `direction` about the y axis (16-bit angle, 65536 a turn): the angle between its level part and
+// -z, taken the other way round when it points to +x. Static with its single caller func_000649D0 in view, so the
+// compiler passes `direction` in eax.
+static int func_00060BD0(const Vector3 *direction)
+{
+    Vector3 forward = { 0.0f, 0.0f, -1.0f };
+    Vector3 level = *direction;
+    level.y = 0.0f;
+    func_0014C410(&level, &level);
+    float cosine = func_0014C800(&level, &forward);
+    int angle = func_0014C7A0(cosine);
+    if (level.x > 0.0f) {
+        return 0x10000 - angle;
+    }
+    return angle;
+}
 void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
 int func_0014C770(float y);
 void __fastcall func_001BA9C0();
@@ -209,6 +227,7 @@ static inline int Angle(float degrees)
     } \
     func_001BAA50();
 
+// Rides along: the body of src/funcs/func_000649D0.cpp, the only caller.
 // Draws the live particles (the list at +0x80, +0x90 of them) with the model at +0x154c, alpha from each particle's
 // colour; a particle with a trail (+0x70) is drawn again that many times back towards its previous position (+0x14d8)
 // by +0x74 / +0x3d8 per step. Stops after +0x3c8 draws. The texture stage cache data_001FA1CC follows +0x780.
@@ -244,16 +263,15 @@ void Object_00062390::func_000649D0()
             return;
         }
         if (particle->trail) {
-            Vector3 step;
-            step.x = (particle->position.x - previous[index].x) * particle->length / steps;
-            step.y = (particle->position.y - previous[index].y) * particle->length / steps;
-            step.z = (particle->position.z - previous[index].z) * particle->length / steps;
+            float stepX = (particle->position.x - previous[index].x) * particle->length / steps;
+            float stepY = (particle->position.y - previous[index].y) * particle->length / steps;
+            float stepZ = (particle->position.z - previous[index].z) * particle->length / steps;
             for (i = 0; i < particle->trail; i++) {
                 float k = (float)(i + 1);
                 Vector3 at;
-                at.x = particle->position.x - step.x * k;
-                at.y = particle->position.y - step.y * k;
-                at.z = particle->position.z - step.z * k;
+                at.x = particle->position.x - stepX * k;
+                at.y = particle->position.y - stepY * k;
+                at.z = particle->position.z - stepZ * k;
                 func_001BA9C0();
                 func_001BAAA0(&at.x);
                 DRAW_PARTICLE()

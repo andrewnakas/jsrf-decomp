@@ -1,4 +1,3 @@
-/* fuzzy: 46.2 */
 struct Node {
     virtual ~Node();
     virtual void func_00011C90();
@@ -76,29 +75,27 @@ struct Object_000F96A0 : Node {
 // With bit 30 of last each line gets y = 240 - 13 * line number and the object's x; with bit 31 every line starts
 // with "$x000" whose digits become the colour func_0014C690(320 - 0.5 * width) of the text since the last "$x" (or
 // "$n" pair).
-//
-// Not matching yet: the frame is 0x110 against retail's 0x114 and the registers are allocated differently from the
-// start (retail counts the lines in eax over a second pointer in edi). Retail keeps 0x80000000 in edx across the
-// func_000F81B0 call and tests last with it in the default case and in the "$n" case; with func_000F81B0's body
-// riding along below the compiler keeps it too. At the end of a line (code 7) with bit 31 set, retail also reloads
-// the remaining length from the stack slot that the width func_0014C690 gave was just stored to, so the remaining
-// length becomes that width; this source does the same.
 void Object_000F96A0::func_000F9090()
 {
     const char *text = this->text;
+    int column = 0;
     unsigned int step = 0;
     unsigned int remaining = func_000FE690(text);
     const char *scan = this->text;
     unsigned int lines = 0;
-    do {
-        while (*scan++ != '$' || *scan++ != 'r') {
+    for (;;) {
+        if (*scan++ == '$') {
+            if (*scan++ == 'r') {
+                lines++;
+                if (*scan++ == 0) {
+                    break;
+                }
+            }
         }
-        lines++;
-    } while (*scan++ != 0);
+    }
     count = lines;
     this->lines = (Line_000F8930 *)operator new(lines * sizeof(Line_000F8930));
     memset(this->lines, 0, count * sizeof(Line_000F8930));
-    int column = 0;
     unsigned int number = 0;
     int digits;
     char colour[0x100];
@@ -116,15 +113,14 @@ void Object_000F96A0::func_000F9090()
         switch (func_000F81B0(text)) {
         case 7: {
             this->lines[filled].text[column] = 0;
-            Line_000F8930 *line = &this->lines[filled];
             text += 2;
             remaining -= 2;
             column = 0;
-            if (line->kind != 1) {
+            if (this->lines[filled].kind != 1) {
                 if (step == 0) {
-                    line->step = 1;
+                    this->lines[filled].step = 1;
                 } else {
-                    line->step = step - filled;
+                    this->lines[filled].step = step - filled;
                 }
             }
             if (last & 0x40000000) {
@@ -141,8 +137,8 @@ void Object_000F96A0::func_000F9090()
                 this->lines[filled].text[digits + 2] = colour[2];
                 used = 0;
             }
-            filled++;
             step = 0;
+            filled++;
             break;
         }
         case 9:
@@ -176,7 +172,8 @@ void Object_000F96A0::func_000F9090()
             if (last & 0x80000000) {
                 colour[used] = 0;
                 unsigned int width = func_0014C690(func_0003D750(1.0f, (int)colour));
-                func_00145CCB(colour, "%03d", func_0014C690(320.0f - (float)width * 0.5f));
+                float pos = 320.0f - (float)width * 0.5f;
+                func_00145CCB(colour, "%03d", func_0014C690(pos));
                 this->lines[filled].text[digits] = colour[0];
                 this->lines[filled].text[digits + 1] = colour[1];
                 this->lines[filled].text[digits + 2] = colour[2];
