@@ -1,4 +1,3 @@
-/* fuzzy: 92.5 */
 /* const: 0x20000 */
 /* sym: ??0Object_00097350@@QAE@PAUNode@@HIHH@Z = 0x00097190 */
 struct Vector3 {
@@ -139,6 +138,11 @@ struct Object_000A1C50 : Object_0007FC90 {
     void func_000A2410();
     void func_000A2430();
     int func_0009C690(int allow);
+
+    int valueE50() const
+    {
+        return value_e50;
+    }
 };
 
 int Object_000A1C50::func_0009C690(int allow)
@@ -192,7 +196,7 @@ int Object_000A1C50::func_0009C690(int allow)
                 Pad_0009C690 *pad = (Pad_0009C690 *)data_0022FCE0->func_000128C0(i + 0xc);
                 if (pad) {
                     Object_000A1C50 *other = (Object_000A1C50 *)data_0022FCE0->func_000128C0(pad->player);
-                    if (other && other->value_ca0 == value_ca0 && other->value_c9c != value_c9c && other->value_e50 != 0x15 &&
+                    if (other && other->value_ca0 == value_ca0 && other->value_c9c != value_c9c && other->valueE50() != 0x15 &&
                         func_0014C530(&other->position, &position) < 350.0f) {
                         target = pad->player;
                         found = 1;
