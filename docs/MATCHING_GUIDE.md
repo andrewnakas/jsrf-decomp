@@ -346,12 +346,29 @@ All of these are legal in a unit, because all of them are verified.
 
 The `conv` column of `config/functions.csv` lists the registers (`eax ebx esi edi`) a function reads at entry.
 No standard convention passes arguments there. A non-empty `conv` means the retail linker's link-time code
-generation gave the function a custom calling convention, and a per-object compile cannot reproduce it.
+generation gave the function a custom calling convention. `xbx asm` prints `reads ... at entry` in its header line.
 
-- Skip the function. `xbx asm` prints `reads ... at entry` in its header line.
+**With exactly one caller it can match** (owner ruling, 2026-12-17). Written as an ordinary `static` function
+with its caller in the same unit, the compiler picks the argument registers itself, and they can be retail's:
+`func_0014E580` takes its table in `eax`, `func_001509F0` its records in `edi` and `esi`. The conditions:
+
+- It has exactly one caller in the whole executable: one function calls it and no data holds a pointer to it.
+  The PR cites the call sites (`xbx callsites 0xADDR`).
+- Caller and callee each have their own unit in `src/funcs/` (already, or in the same PR), and each matches byte
+  for byte. The callee's unit carries the caller's body, because the compiler emits a static function only when
+  something in view calls it; the caller's unit carries the callee as a rider. Each unit gets credit for its own
+  function only.
+- Both bodies are the same source in both units. A chain (A calls B, B calls C) follows the same rule at
+  each link.
+- The argument registers are the compiler's own choice. No inline assembly, no `__declspec(naked)`, no
+  convention keyword and no steering code to get them.
+
+**Otherwise:**
+
+- Skip the function.
 - Before you start any function, check the functions it calls (the `calls` column, or `xbx asm` on each). If
   one has a `conv` entry, the call site in your function loads a register for it where a standard convention
-  would push an argument, and it will not match either. Skip it too.
+  would push an argument, and it will not match either unless that function can be matched as above. Skip it too.
 - If you want the C++ on record anyway, write it as equivalent code (the register value becomes an ordinary
   parameter, with a comment saying which register retail uses) and put it in the non-matching tier.
 - Never chase a custom convention with inline assembly, `__declspec(naked)` or steering code.

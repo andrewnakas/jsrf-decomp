@@ -58,5 +58,6 @@ automatically.
 > and `tools/gate.sh match`, and open PRs of up to 20 matched functions using the PR template. Plain C++ only: no
 > inline asm, no `#pragma` except `pack`, no hard-coded addresses, every other function and global named
 > `func_XXXXXXXX` or `data_XXXXXXXX` after its own address, no edits outside `src/funcs/` and `src/nonmatching/`.
-> Skip functions whose `conv` column is not empty. If a function doesn't match after about 15 compiles (25 for a
+> Skip functions whose `conv` column is not empty, unless they have exactly one caller (see the matching guide,
+> "Functions with a `conv` entry"). If a function doesn't match after about 15 compiles (25 for a
 > large one), stop, note why in `work/`, and move on.
