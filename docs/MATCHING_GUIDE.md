@@ -678,6 +678,11 @@ the unit that proves it.
 - VC7 does not move a store ahead of a load that may alias it. When retail loads `*src`, stores a constant and then
   stores the loaded value, the value existed before the first store: an inline setter taking both values gives that
   (`SetColors` in `func_0015DCE0`).
+- A store into a local struct that retail does after the pushes of the next call, right before `call`, while ours
+  does it before the loads for the arguments: the struct reached the call through an inline member that takes it
+  **by value** (`void insert(iterator where, Value value)`), not by `const Value &`. The copy of a small struct is
+  removed, and the compiler then knows the list's loads cannot touch it. `func_00172540` and `func_0016F760` matched
+  with that change. A 24-byte struct is copied instead (`func_00177E40`, `func_00175DC0` stay open).
 - `sub r, N` where ours has `add r, -N`: the field and every local it passes through are `unsigned` (`func_001746E0`).
 - `x->word > 0x40 ? x->word : 0x40` on an `unsigned short` field keeps the 16-bit compare (`func_0016C310`).
 
