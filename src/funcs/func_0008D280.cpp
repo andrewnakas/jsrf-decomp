@@ -1,4 +1,3 @@
-/* fuzzy: 97.7 */
 /* sym: ??0Object_00080070@@QAE@PAUNode@@HIHPBH@Z = 0x00080020 */
 // A point or direction.
 struct Vector3 {
@@ -179,8 +178,6 @@ struct Object_000A1C50 {
 // (+0xc9c) takes the team and colour (+0xca0) in its 3-bit fields at +0xa4 / +0xb4, with an Object_00080070 timer,
 // mark object 0xe8 and the sounds of the target object +0xc98 (func_001070A0, func_00106BD0, func_00106D90). Then
 // +0x43c re-arms the spray every 0xb4 frames while held.
-// Not matching: retail tests func_0007F570's result with `test eax, eax` where ours uses `cmp eax, ebx` (ebx is 0),
-// and loads +0xc9c after the shift in the first cell loop (ours before it, in other registers).
 void Object_000A1C50::func_0008D280()
 {
     int pressed = 0;
@@ -211,9 +208,8 @@ void Object_000A1C50::func_0008D280()
     }
 
     Entry_0003E720 *entry = data_002314B0.func_0003E720(key_2c0);
-    int scripted = ((Object_0007F570 *)this)->func_0007F570();
     if (entry) {
-        if (scripted && unknown_a5c) {
+        if (((Object_0007F570 *)this)->func_0007F570() && unknown_a5c) {
             unknown_a5c = 0;
         }
         int cell = func_00089C50((Region_00089C50 *)entry);
@@ -238,7 +234,8 @@ void Object_000A1C50::func_0008D280()
                 float nearest = 1000.0f;
                 int best = -1;
                 for (unsigned int i = 0; i < entry->count; i++) {
-                    if (((entry->teams >> (i * 3)) & 7) != team_c9c &&
+                    int team = (entry->teams >> (i * 3)) & 7;
+                    if (team != team_c9c &&
                         func_0004A6F0(&position_ca4, (Cell_000A6DC0 *)&entry->cells[i])) {
                         float distance;
                         if (key_450 != entry->key) {
@@ -364,7 +361,8 @@ void Object_000A1C50::func_0008D280()
                 float nearest = 1000.0f;
                 int best = -1;
                 for (unsigned int i = 0; i < entry->count; i++) {
-                    if (((entry->teams >> (i * 3)) & 7) != team_c9c &&
+                    int team = (entry->teams >> (i * 3)) & 7;
+                    if (team != team_c9c &&
                         func_0004A6F0(&position_ca4, (Cell_000A6DC0 *)&entry->cells[i])) {
                         float distance;
                         if (key_450 != entry->key) {
@@ -456,7 +454,7 @@ void Object_000A1C50::func_0008D280()
             }
         }
     } else {
-        if (scripted && !unknown_a5c) {
+        if (((Object_0007F570 *)this)->func_0007F570() && !unknown_a5c) {
             unknown_a5c = 1;
         }
         Target_0008D280 *target = (Target_0008D280 *)data_0022FCE0->func_000128C0(target_c98);
