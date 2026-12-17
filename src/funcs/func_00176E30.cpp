@@ -1,4 +1,3 @@
-/* fuzzy: 87.6 */
 struct Guid;
 
 // The stream the object reads a window of: slot 5 moves to an absolute position, slot 6 reads the position.
@@ -28,31 +27,27 @@ struct Object_001E3FB0 {
 // the window. 0x800401F0 without a stream, 0x80070057 (invalid argument) for another origin.
 long __stdcall Object_001E3FB0::func_00176E30(long offset, unsigned long origin)
 {
-    long result;
     if (inner) {
         unsigned __int64 current;
-        long position;
-        result = 0;
+        long result = 0;
         if (origin == 0) {
-            position = offset + start;
+            offset += start;
         } else if (origin == 1) {
             result = inner->slot6(&current);
             if (result >= 0)
-                position = offset + (long)current;
+                offset += (long)current;
         } else if (origin == 2) {
-            position = offset + end;
+            offset += end;
         } else {
             result = 0x80070057;
         }
-        if (result >= 0) {
-            if (position < start)
-                position = start;
-            else if (position >= end)
-                position = end;
-            result = inner->slot5(position, 0);
-        }
-    } else {
-        result = 0x800401F0;
+        if (result < 0)
+            return result;
+        if (offset < start)
+            offset = start;
+        else if (offset >= end)
+            offset = end;
+        return inner->slot5(offset, 0);
     }
-    return result;
+    return 0x800401F0;
 }

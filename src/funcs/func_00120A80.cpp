@@ -1,4 +1,3 @@
-/* fuzzy: 98.3 */
 // One corner of a textured quad (0x18 bytes).
 struct Vertex_00120A80 {
     float x;
@@ -177,20 +176,20 @@ void Object_00120420::func_00120A80(int index, unsigned int color)
         data_00258B00[0].value_0c = 0;
         data_00258B00[0].u = x;
         data_00258B00[0].v = y;
-        data_00258B00[1].x = data_00225B4C[index].width * data_00225C7C[index].scale + data_00225C7C[index].x;
+        data_00258B00[1].x = (data_00225B4C[index].width * data_00225C7C[index].scale) + data_00225C7C[index].x;
         data_00258B00[1].y = data_00225C7C[index].y;
         data_00258B00[1].color = color;
         data_00258B00[1].value_0c = 0;
         data_00258B00[1].u = data_00225B4C[index].width + x;
         data_00258B00[1].v = y;
         data_00258B00[2].x = data_00225C7C[index].x;
-        data_00258B00[2].y = data_00225B4C[index].height * data_00225C7C[index].scale + data_00225C7C[index].y;
+        data_00258B00[2].y = (data_00225B4C[index].height * data_00225C7C[index].scale) + data_00225C7C[index].y;
         data_00258B00[2].color = color;
         data_00258B00[2].value_0c = 0;
         data_00258B00[2].u = x;
         data_00258B00[2].v = data_00225B4C[index].height + y;
-        data_00258B00[3].x = data_00225B4C[index].width * data_00225C7C[index].scale + data_00225C7C[index].x;
-        data_00258B00[3].y = data_00225B4C[index].height * data_00225C7C[index].scale + data_00225C7C[index].y;
+        data_00258B00[3].x = (data_00225B4C[index].width * data_00225C7C[index].scale) + data_00225C7C[index].x;
+        data_00258B00[3].y = (data_00225B4C[index].height * data_00225C7C[index].scale) + data_00225C7C[index].y;
         data_00258B00[3].color = color;
         data_00258B00[3].value_0c = 0;
         data_00258B00[3].u = data_00225B4C[index].width + x;
