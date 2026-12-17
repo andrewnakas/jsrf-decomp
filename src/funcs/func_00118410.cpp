@@ -1,4 +1,3 @@
-/* fuzzy: 88.4 */
 struct Interface_002589F4 {
     virtual long __stdcall slot0();
     virtual long __stdcall slot1();
@@ -50,6 +49,28 @@ struct Object_00118CB0 {
 
     int func_00117F40(int id, unsigned int index);
     void func_00118410();
+
+    // Voice `i` of `bank` arrived at its target: takes it and runs its mode.
+    __forceinline void arrive(Bank_00117EB0 *bank, int i)
+    {
+        bank->current[i] = bank->target[i];
+        switch (bank->mode[i]) {
+        case 1: {
+            int handle = bank->id << 16 | i;
+            func_00117F40(handle >> 16 & 0xffff, handle & 0xffff);
+            break;
+        }
+        case 2: {
+            int handle = bank->id << 16 | i;
+            if (handle >= 0) {
+                int id = handle >> 16 & 0xffff;
+                unsigned int index = handle & 0xffff;
+                data_002589F4->slot23(id, index, 1);
+            }
+            break;
+        }
+        }
+    }
 };
 
 // Fades every voice of every enabled bank: its level steps toward the target and, on arrival, takes it and runs the
@@ -66,35 +87,15 @@ void Object_00118CB0::func_00118410()
             if (bank->current[i] == bank->target[i]) {
                 continue;
             }
-            int arrived = 0;
             if (bank->current[i] > bank->target[i]) {
                 bank->current[i] -= bank->step[i];
                 if (bank->current[i] <= bank->target[i]) {
-                    arrived = 1;
+                    arrive(bank, i);
                 }
             } else {
                 bank->current[i] += bank->step[i];
                 if (bank->current[i] >= bank->target[i]) {
-                    arrived = 1;
-                }
-            }
-            if (arrived) {
-                bank->current[i] = bank->target[i];
-                switch (bank->mode[i]) {
-                case 1: {
-                    int handle = bank->id << 16 | i;
-                    func_00117F40(handle >> 16 & 0xffff, handle & 0xffff);
-                    break;
-                }
-                case 2: {
-                    int handle = bank->id << 16 | i;
-                    if (handle >= 0) {
-                        int id = handle >> 16 & 0xffff;
-                        unsigned int index = handle & 0xffff;
-                        data_002589F4->slot23(id, index, 1);
-                    }
-                    break;
-                }
+                    arrive(bank, i);
                 }
             }
             float level = bank->current[i];

@@ -1,4 +1,4 @@
-/* fuzzy: 82.7 */
+/* fuzzy: 97.9 */
 struct Vector3 {
     float x;
     float y;
@@ -70,7 +70,9 @@ struct Object_000A1C50 {
 // depths; each wall's surface is its plane moved back out of the wall by its depth. Retail addresses every wall
 // field from `move` directly, as written out here (inline helpers taking a wall pointer keep that pointer).
 // Every case returns on its own (retail keeps a separate call and epilogue for each), and the 1/2 merge comes
-// before the three-wall case. Not matching: `this` is saved below the plane local in ours, above it in retail.
+// before the three-wall case. Each arm of a merge measures, normalises and places its own plane: retail takes the
+// normal's address before the depth comparison. Not matching: where the two address operands of the three surface
+// distances are formed, a few instructions earlier in retail.
 void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
 {
     Wall_00082FB0 *walls = move->walls;
@@ -92,6 +94,7 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
         return;
     }
     if (func_00019800(&edge, (Plane_0007F030 *)&walls[0], (Plane_0007F030 *)&walls[1]) > 0.0f) {
+        float length;
         if (walls[0].depth > walls[1].depth) {
             float depth = walls[0].depth - walls[1].depth;
             plane.normal.x = walls[0].plane.normal.x * depth;
@@ -100,6 +103,9 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
             plane.point.x = plane.normal.x + walls[0].plane.point.x;
             plane.point.y = plane.normal.y + walls[0].plane.point.y;
             plane.point.z = plane.normal.z + walls[0].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
         } else {
             float depth = walls[1].depth - walls[0].depth;
             plane.normal.x = walls[1].plane.normal.x * depth;
@@ -108,16 +114,17 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
             plane.point.x = plane.normal.x + walls[1].plane.point.x;
             plane.point.y = plane.normal.y + walls[1].plane.point.y;
             plane.point.z = plane.normal.z + walls[1].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
         }
-        float length = func_0014C6B0(&plane.normal);
-        func_0014C410(&plane.normal, &plane.normal);
-        plane.distance = func_0014C800(&plane.point, &plane.normal);
         walls[1].plane = plane;
         walls[1].depth = length;
         func_0007F140(out, move);
         return;
     }
     if (func_00019800(&other, (Plane_0007F030 *)&walls[0], (Plane_0007F030 *)&walls[2]) > 0.0f) {
+        float length;
         if (walls[0].depth > walls[2].depth) {
             float depth = walls[0].depth - walls[2].depth;
             plane.normal.x = walls[0].plane.normal.x * depth;
@@ -126,6 +133,9 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
             plane.point.x = plane.normal.x + walls[0].plane.point.x;
             plane.point.y = plane.normal.y + walls[0].plane.point.y;
             plane.point.z = plane.normal.z + walls[0].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
         } else {
             float depth = walls[2].depth - walls[0].depth;
             plane.normal.x = walls[2].plane.normal.x * depth;
@@ -134,38 +144,42 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
             plane.point.x = plane.normal.x + walls[2].plane.point.x;
             plane.point.y = plane.normal.y + walls[2].plane.point.y;
             plane.point.z = plane.normal.z + walls[2].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
         }
-        float length = func_0014C6B0(&plane.normal);
-        func_0014C410(&plane.normal, &plane.normal);
-        plane.distance = func_0014C800(&plane.point, &plane.normal);
         walls[1].plane = plane;
         walls[1].depth = length;
         func_0007F140(out, move);
         return;
     }
     if (func_00019800(&other, (Plane_0007F030 *)&walls[1], (Plane_0007F030 *)&walls[2]) > 0.0f) {
-    if (walls[1].depth > walls[2].depth) {
-        float depth = walls[1].depth - walls[2].depth;
-        plane.normal.x = walls[1].plane.normal.x * depth;
-        plane.normal.y = walls[1].plane.normal.y * depth;
-        plane.normal.z = walls[1].plane.normal.z * depth;
-        plane.point.x = plane.normal.x + walls[1].plane.point.x;
-        plane.point.y = plane.normal.y + walls[1].plane.point.y;
-        plane.point.z = plane.normal.z + walls[1].plane.point.z;
-    } else {
-        float depth = walls[2].depth - walls[1].depth;
-        plane.normal.x = walls[2].plane.normal.x * depth;
-        plane.normal.y = walls[2].plane.normal.y * depth;
-        plane.normal.z = walls[2].plane.normal.z * depth;
-        plane.point.x = plane.normal.x + walls[2].plane.point.x;
-        plane.point.y = plane.normal.y + walls[2].plane.point.y;
-        plane.point.z = plane.normal.z + walls[2].plane.point.z;
-    }
-    float length = func_0014C6B0(&plane.normal);
-    func_0014C410(&plane.normal, &plane.normal);
-    plane.distance = func_0014C800(&plane.point, &plane.normal);
-    walls[1].plane = plane;
-    walls[1].depth = length;
+        float length;
+        if (walls[1].depth > walls[2].depth) {
+            float depth = walls[1].depth - walls[2].depth;
+            plane.normal.x = walls[1].plane.normal.x * depth;
+            plane.normal.y = walls[1].plane.normal.y * depth;
+            plane.normal.z = walls[1].plane.normal.z * depth;
+            plane.point.x = plane.normal.x + walls[1].plane.point.x;
+            plane.point.y = plane.normal.y + walls[1].plane.point.y;
+            plane.point.z = plane.normal.z + walls[1].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
+        } else {
+            float depth = walls[2].depth - walls[1].depth;
+            plane.normal.x = walls[2].plane.normal.x * depth;
+            plane.normal.y = walls[2].plane.normal.y * depth;
+            plane.normal.z = walls[2].plane.normal.z * depth;
+            plane.point.x = plane.normal.x + walls[2].plane.point.x;
+            plane.point.y = plane.normal.y + walls[2].plane.point.y;
+            plane.point.z = plane.normal.z + walls[2].plane.point.z;
+            length = func_0014C6B0(&plane.normal);
+            func_0014C410(&plane.normal, &plane.normal);
+            plane.distance = func_0014C800(&plane.point, &plane.normal);
+        }
+        walls[1].plane = plane;
+        walls[1].depth = length;
         func_0007F140(out, move);
         return;
     }
