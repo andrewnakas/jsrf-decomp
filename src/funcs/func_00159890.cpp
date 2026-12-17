@@ -1,5 +1,4 @@
 /* cflags: /Oy- */
-/* fuzzy: 65.7 */
 // The device object at 0x265110: slot 9 gives a stage's three scale factors (asked with 7 or 8 and 0), slot 29 takes
 // a stage's 4x4 matrix.
 struct Interface_00265110 {
@@ -64,6 +63,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = scale[2] * values[2];
         data_0022E9C0[3][0] = values[1];
         data_0022E9C0[3][1] = values[3];
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 1:
         data_0022E9C0[0][0] = values[0];
@@ -74,6 +74,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = 0.0f;
         data_0022E9C0[3][0] = values[1];
         data_0022E9C0[3][1] = values[3];
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 5:
         scale = data_00265110->slot9(8, 0);
@@ -86,7 +87,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[3][0] = values[1];
         data_0022E9C0[3][1] = values[3];
         data_00265110->slot29(index, &data_0022E9C0[0][0]);
-        return;
+        break;
     case 2:
         data_0022E9C0[0][0] = values[0];
         data_0022E9C0[0][1] = 0.0f;
@@ -96,6 +97,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = 0.0f;
         data_0022E9C0[3][0] = values[1];
         data_0022E9C0[3][1] = values[3];
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 3:
         data_0022E9C0[0][0] = values[0];
@@ -106,6 +108,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = -values[2];
         data_0022E9C0[3][0] = values[1];
         data_0022E9C0[3][1] = values[3];
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 6:
         data_0022E9C0[0][0] = values[0];
@@ -116,6 +119,7 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = values[6];
         data_0022E9C0[3][0] = values[3];
         data_0022E9C0[3][1] = values[7];
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 7:
         data_0022E9C0[0][0] = values[0];
@@ -126,12 +130,10 @@ void __stdcall Object_001E1640::func_00159890(unsigned long index, const float *
         data_0022E9C0[2][1] = values[5];
         data_0022E9C0[3][0] = 0.0f;
         data_0022E9C0[3][1] = 0.0f;
+        data_00265110->slot29(index, &data_0022E9C0[0][0]);
         break;
     case 8:
         data_00265110->slot29(index, values);
-        return;
-    default:
-        return;
+        break;
     }
-    data_00265110->slot29(index, &data_0022E9C0[0][0]);
 }
