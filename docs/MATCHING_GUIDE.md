@@ -456,6 +456,11 @@ retail's code shows the caller was compiled seeing the callee (link-time code ge
   caller's unit.
 - The PR cites the callee's matched unit and the `xbx match --strict` note `rides along at 0x...`.
 - The caller's unit gets no credit for the rider's bytes; the callee's own unit keeps them.
+- When a callee returns a class by value, the compiler can give the returned temporary the slot of a dead argument
+  only if it sees that the callee keeps no pointer to it. That takes the whole chain: a rider that only calls
+  another function out of sight changes nothing, with the body of that function riding along too the slot is
+  retail's (`func_00164C20`, `func_001612B0`, `func_0016EB90`, `func_0016B2D0`). The sign is `lea eax, [ebp+8]` for
+  the return slot where ours has a new slot or another argument's.
 - A rider is the callee's real source, not a variant written to steer the caller. A body that differs from the
   callee's matched unit is not a rider.
 - Check the rider's field types against its own unit. With the wrong type a rider compiles to other code and
@@ -505,6 +510,16 @@ the unit that proves it.
 - Where retail keeps a short "back out and return" path inline and puts the long path last, a flag set by the
   test gives that order: `int turn = 0; if (cond) turn = 1; if (!turn) { ...; return; } ...` (`func_000D4860`,
   `func_000E24B0`, `func_000D9220`). About 20 spellings with `break`, `goto`, if/else and switch did not.
+  The same holds for a compound condition with both arms written out: `bool lifted = a || b; if (lifted) {A} else
+  {B}` keeps A inline with its own `ret` and puts B after it, where `if (a || b) {A} else {B}` puts B first
+  (`func_00132BC0`).
+- `break` to a `return` after the switch and a `return` in the case are different: they decide which of several
+  identical `f(); state = 5; return;` tails survives. With `break` in the first such case retail keeps that copy
+  inline and the later cases jump back to it (`func_00129180`).
+- `if (a && b) {X}` as a function's last test compares memory directly (`cmp [esi+N], ebx`); the nested
+  `if (a) { if (b) {X} }` loads the field first (`func_0012F600`).
+- A compare that cannot fail (`cmp ecx, ecx; jne`) is a condition the source tests twice: `if (mode >= 3 &&
+  (column != 1 || row == 1))` followed by a separate `column == 1` test inside it (`func_00138290`).
 - A `goto` to a shared tail gives retail's load, operate, store with one cross-jumped store (`func_000D87E0`).
 
 **Registers and evaluation order**
@@ -573,6 +588,15 @@ the unit that proves it.
 - `return f() != 0;` and `if (f()) return 1; return 0;` place the shared return differently
   (`func_00016DA0`); success returns written out on each path keep retail's duplicated blocks
   (`func_00016A30`).
+- The same call or the same tail written out in every switch case (then `break`) and one shared copy after the
+  switch merge to the same blocks but give different registers (`func_0012B0A0`, `func_001247F0`).
+- A conditional expression in one of several stores through the same base (`p[3] = x ? 0 : 0xff`) moves the
+  loop's strength-reduced base away from that store; an if/else with two stores keeps retail's `+3` pointer as the
+  base (`func_0012DFC0`).
+- Stack words that are stored but hardly read can be the fields of a small local struct: `func_00127080` keeps
+  four words for a `{alpha, red, green, blue}` local although two of the fields live in registers.
+- An `unsigned int` outer index with `table[row * 4 + column]` keeps retail's countdown counter in memory; an `int`
+  index or walking pointers do not (`func_001387A0`).
 - Float literals need the digits that round to retail's bits: `5.5555556f` is one bit off `0x40B1C71C`,
   `5.5555553f` matches (`func_000C55F0`).
 - Where retail stores the last word of a struct copy (`a = b;`) several stores later than ours, write the copy
