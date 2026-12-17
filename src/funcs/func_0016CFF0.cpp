@@ -1,4 +1,3 @@
-/* fuzzy: 88.4 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
@@ -32,6 +31,24 @@ long __stdcall func_0019F1F4(SoundBuffer *buffer, unsigned long *play, unsigned 
 long __stdcall func_0019F214(SoundBuffer *buffer, unsigned long position);
 long __stdcall func_0019F17C(SoundBuffer *buffer, unsigned long reserved, unsigned long priority, unsigned long flags);
 long __stdcall func_0019FE28(void *sound);
+struct SoundBuffer {
+    long Position(unsigned long *play, unsigned long *write)
+    {
+        return func_0019F1F4(this, play, write);
+    }
+    long Play(unsigned long reserved, unsigned long priority, unsigned long flags)
+    {
+        return func_0019F17C(this, reserved, priority, flags);
+    }
+    long Stop()
+    {
+        return func_0019F1A0(this);
+    }
+    long Seek(unsigned long position)
+    {
+        return func_0019F214(this, position);
+    }
+};
 
 // The system library's process heap and heap free.
 void *__stdcall func_0014A838();
@@ -412,7 +429,7 @@ long __stdcall Object_001E3B90::func_0016CFF0()
         }
         else if (unknown_24c & 4)
         {
-            func_0019F1F4(buffer, &play, 0);
+            buffer->Position(&play, 0);
             if (play >= unknown_278 && play < unknown_27c)
             {
                 if (unknown_264 + unknown_258 >= 10000)
@@ -427,7 +444,7 @@ long __stdcall Object_001E3B90::func_0016CFF0()
         }
         if (!(unknown_284 & 8))
         {
-            result = func_0019F1F4(buffer, &play, 0);
+            result = buffer->Position(&play, 0);
             if (result >= 0)
             {
                 int wrapped = 0;
@@ -456,12 +473,11 @@ long __stdcall Object_001E3B90::func_0016CFF0()
                     {
                         if (unknown_268 == 0xffffffff || ++unknown_274 < unknown_268)
                         {
-                            func_0019F1A0(buffer);
-                            unsigned short blockAlign2 = format->blockAlign;
-                            int blockAlign3 = format->blockAlign;
-                            result = func_0019F214(buffer, unknown_26c / blockAlign2 * (unsigned short)blockAlign3);
+                            buffer->Stop();
+                            unsigned long blockAlign = format->blockAlign;
+                            result = buffer->Seek(unknown_26c / blockAlign * blockAlign);
                             if (result >= 0)
-                                result = func_0019F17C(buffer, 0, 0, 1);
+                                result = buffer->Play(0, 0, 1);
                             unknown_288 = unknown_26c;
                         }
                         else

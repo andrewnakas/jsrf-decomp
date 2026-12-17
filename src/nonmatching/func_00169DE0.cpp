@@ -1,4 +1,4 @@
-/* fuzzy: 70.4 */
+/* fuzzy: 85.1 */
 struct Guid;
 struct Target;
 struct Unknown;
@@ -68,26 +68,30 @@ struct Object_001E3B00 {
 // initialised, E_INVALIDARG without a DirectSound object or a description of size 0xc.
 long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *description)
 {
-    if (this->sound)
-        return 0x800401F1;
-    if (!sound || !description || description->size != 0xc)
-        return 0x80070057;
-    func_0019E4C6(sound);
-    this->sound = sound;
-    long result = 0;
-    unsigned int i = 0;
-    for (; i < description->count; i++)
-    {
-        result = func_001695A0(&description->parts[i]);
-        if (result < 0)
-            break;
-    }
-    if (0 > result)
-        func_0016A5C0(0);
-    if (0 > result && this->sound)
-    {
-        func_0019E4DC(this->sound);
-        this->sound = 0;
+    long result;
+    if (this->sound) {
+        result = 0x800401F1;
+    } else {
+        if (sound && description && description->size == 0xc) {
+            func_0019E4C6(sound);
+            this->sound = sound;
+            result = 0;
+            for (unsigned int i = 0; i < description->count; i++) {
+                result = func_001695A0(&description->parts[i]);
+                if (result < 0)
+                    break;
+            }
+            if (result < 0)
+                func_0016A5C0(0);
+            if ((unsigned long)result & 0x80000000) {
+                if (this->sound) {
+                    func_0019E4DC(this->sound);
+                    this->sound = 0;
+                }
+            }
+        } else {
+            result = 0x80070057;
+        }
     }
     return result;
 }

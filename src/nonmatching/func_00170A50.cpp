@@ -1,4 +1,4 @@
-/* fuzzy: 74.1 */
+/* fuzzy: 94.6 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 
 struct SoundBuffer;
@@ -132,8 +132,8 @@ long __stdcall Object_001E3C08::func_00170A50()
                     flags |= 0x10;
                 }
                 pendingSize -= bytesRead;
+                unsigned char *pointer = lockPtr + lockSize - pendingSize;
                 unsigned long offset = lockSize - pendingSize;
-                unsigned char *pointer = lockPtr + offset;
                 if (offset % format->blockAlign) {
                     Information information;
                     memset(&information, 0, sizeof(information));
@@ -141,9 +141,8 @@ long __stdcall Object_001E3C08::func_00170A50()
                     information.flags = 0x20;
                     source->slot11(&information);
                     while (offset < lockSize && offset % format->blockAlign) {
-                        *pointer = information.fill;
+                        *pointer++ = information.fill;
                         offset++;
-                        pointer++;
                         pendingSize--;
                     }
                 }
