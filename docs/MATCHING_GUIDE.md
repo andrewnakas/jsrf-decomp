@@ -654,6 +654,17 @@ the unit that proves it.
 - Equal compares of which some are inlined and the last is a call are one function used for all of them: the inliner
   stops when its budget is spent. `func_001509F0` compares four colours through `func_001509D0`; retail has three
   inline copies and one call.
+- The inliner spends its budget in source order, so one check used twice can be expanded at the first call and stay a
+  call at the second. Retail's `func_0015DCE0` opens with the switches of `func_0015DC20` and then calls it: the source
+  is `if (func_0015DC20(format) < 0 || func_0015DC20(source->format) < 0)`. A block at the top of a function that equals
+  the body of a function called just below it is the sign.
+- The order in which retail loads a static callee's registers shows its parameter order: `func_0015DC70` is
+  `(unsigned long bits, int index)`.
+- VC7 does not move a store ahead of a load that may alias it. When retail loads `*src`, stores a constant and then
+  stores the loaded value, the value existed before the first store: an inline setter taking both values gives that
+  (`SetColors` in `func_0015DCE0`).
+- `sub r, N` where ours has `add r, -N`: the field and every local it passes through are `unsigned` (`func_001746E0`).
+- `x->word > 0x40 ? x->word : 0x40` on an `unsigned short` field keeps the 16-bit compare (`func_0016C310`).
 
 ### Base/index operand order
 
