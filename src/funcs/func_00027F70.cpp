@@ -1,10 +1,8 @@
-/* fuzzy: 53.4 */
 /* sym: ??0Object_00069F00@@QAE@XZ = 0x00069A30 */
 /* sym: ??0Object_0003D790@@QAE@XZ = 0x0003D790 */
 /* sym: ??0Object_000416C0@@QAE@XZ = 0x000416C0 */
 /* sym: ??0Object_00040540@@QAE@XZ = 0x00040540 */
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
-/* sym: ??1Object_00047470@@UAE@XZ = 0x00048180 */
 int func_0004EAA0(int index);
 
 struct Header_0006E970;
@@ -39,10 +37,11 @@ struct Object_00047470 {
     unsigned int flags;
     char unknown_28[0x1c];
     int unknown_44;
-    char unknown_48[0x2c];
-
-    // Retail passes `bits` in eax (custom convention, see the conv column); here it is an ordinary parameter.
-    int func_00027CD0(unsigned int bits);
+    float unknown_48;
+    float unknown_4c;
+    float unknown_50;
+    float unknown_54;
+    char unknown_58[0x1c];
 };
 
 // The class whose table is at 0x1CA5CC.
@@ -113,6 +112,38 @@ struct Object_000265A0 {
     void func_00027F70(void *data);
 };
 
+// Rides along: the body of src/funcs/func_00027CD0.cpp. The function is static, so the compiler passes `bits` in eax
+// and `model` in ecx.
+// The mode for an object built from the bits of its entry (func_00027F70 stores the result at +0x10): with bit 0,
+// 6 or 13 set it is 5 for bit 11, 3 for bit 9, else 4; without them 2 for bit 11, 0 for bit 9, else 1. The two
+// last cases also set +0x48 and +0x4c to 0.25 and clear +0x50 and +0x54.
+static int func_00027CD0(unsigned int bits, Object_00047470 *model)
+{
+    int mode;
+    if ((bits & 0x41) || (bits & 0x2000)) {
+        if (bits & 0x800) {
+            mode = 5;
+        } else if (bits & 0x200) {
+            mode = 3;
+        } else {
+            mode = 4;
+            model->unknown_48 = model->unknown_4c = 0.25f;
+            model->unknown_50 = model->unknown_54 = 0.0f;
+        }
+    } else {
+        if (bits & 0x800) {
+            mode = 2;
+        } else if (bits & 0x200) {
+            mode = 0;
+        } else {
+            mode = 1;
+            model->unknown_48 = model->unknown_4c = 0.25f;
+            model->unknown_50 = model->unknown_54 = 0.0f;
+        }
+    }
+    return mode;
+}
+
 // Builds the current slot (+0x6f8) from a loaded .dat file: the ids of the first part (offset at +0x10; -1 for an
 // empty entry) from func_0006E1C0 of 0x252790, then one model per entry of the second part (offset of its offset
 // at +0x14; null for an empty entry), set up by func_0006E970. The bits of the entry (+0x704) pick the class:
@@ -122,33 +153,34 @@ struct Object_000265A0 {
 void Object_000265A0::func_00027F70(void *data)
 {
     Slot_00028500 *slot = &slots[current];
-    Block_00027F70 *block = (Block_00027F70 *)((char *)data + *(int *)((char *)data + 0x10));
     int *second = (int *)((char *)data + *(int *)((char *)data + 0x14));
-    Chunk_00027F70 *chunk = &block->first;
+    Chunk_00027F70 *chunk = (Chunk_00027F70 *)((char *)data + *(int *)((char *)data + 0x10));
+    Block_00027F70 *base = (Block_00027F70 *)chunk;
     unsigned int i;
-    slot->idCount = block->count;
+    chunk = (Chunk_00027F70 *)((char *)chunk + 0x10);
+    slot->idCount = base->count;
     if (slot->idCount > 0) {
-        slot->ids = (int *)operator new(slot->idCount * 4);
+        slot->ids = new int[slot->idCount];
         for (i = 0; i < slot->idCount; i++) {
             if (chunk->size > 0)
-                slot->ids[i] = data_00252790.func_0006E1C0((char *)block + chunk->data);
+                slot->ids[i] = data_00252790.func_0006E1C0((char *)base + chunk->data);
             else
                 slot->ids[i] = -1;
-            chunk = (Chunk_00027F70 *)((char *)block + chunk->next);
+            chunk = (Chunk_00027F70 *)((char *)base + chunk->next);
         }
     } else {
         slot->ids = 0;
     }
-    block = (Block_00027F70 *)((char *)data + *second);
-    chunk = &block->first;
-    slot->partCount = block->count;
+    chunk = (Chunk_00027F70 *)((char *)data + *second);
+    base = (Block_00027F70 *)chunk;
+    chunk = (Chunk_00027F70 *)((char *)chunk + 0x10);
+    slot->partCount = base->count;
     if (slot->partCount > 0) {
-        slot->parts = (Object_00047470 **)operator new(slot->partCount * 4);
+        slot->parts = new Object_00047470 *[slot->partCount];
         for (i = 0; i < slot->partCount; i++) {
             if (chunk->size > 0) {
-                char *header = (char *)block + chunk->data;
-                Frame_000479D0 *frame = (Frame_000479D0 *)(header + 0x10);
-                func_0006E970((Header_0006E970 *)header, (Entry_0006E970 *)frame);
+                Frame_000479D0 *frame = (Frame_000479D0 *)((char *)base + chunk->data + 0x10);
+                func_0006E970((Header_0006E970 *)((char *)base + chunk->data), (Entry_0006E970 *)frame);
                 unsigned int kind = bits[i];
                 if (kind & 0x8) {
                     Object_00069F00 *model = new Object_00069F00;
@@ -166,7 +198,7 @@ void Object_000265A0::func_00027F70(void *data)
                     model->flags |= bits[i] & 4;
                     model->unknown_18 = !(bits[i] & 0x80) ? (bits[i] >> 8) & 1 : ((bits[i] & 0x100) | 0x200) >> 8;
                     model->func_00048190(data_00251D6C, data_00251D74, frame);
-                    model->unknown_10 = model->func_00027CD0(bits[i]);
+                    model->unknown_10 = func_00027CD0(bits[i], model);
                     model->unknown_84 = 0x102;
                     slot->parts[i] = model;
                 } else if (kind & 0x2000) {
@@ -175,7 +207,7 @@ void Object_000265A0::func_00027F70(void *data)
                     model->flags |= bits[i] & 4;
                     model->unknown_18 = !(bits[i] & 0x80) ? (bits[i] >> 8) & 1 : ((bits[i] & 0x100) | 0x200) >> 8;
                     model->func_00048190(data_00251D6C, data_00251D74, frame);
-                    model->unknown_10 = model->func_00027CD0(bits[i]);
+                    model->unknown_10 = func_00027CD0(bits[i], model);
                     model->unknown_9c = 0x102;
                     slot->parts[i] = model;
                 } else {
@@ -191,7 +223,7 @@ void Object_000265A0::func_00027F70(void *data)
                     slot->parts[i]->flags &= ~0x10;
                     slot->parts[i]->flags |= (bits[i] & 2) << 3;
                     slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, frame);
-                    slot->parts[i]->unknown_10 = slot->parts[i]->func_00027CD0(bits[i]);
+                    slot->parts[i]->unknown_10 = func_00027CD0(bits[i], slot->parts[i]);
                 }
                 slot->parts[i]->flags &= ~0x80;
                 slot->parts[i]->flags |= (bits[i] >> 1) & 0x80;
@@ -199,13 +231,16 @@ void Object_000265A0::func_00027F70(void *data)
                 slot->parts[i]->flags |= (bits[i] >> 11) & 8;
                 slot->parts[i]->flags &= ~0x10;
                 slot->parts[i]->flags |= (bits[i] & 2) << 3;
-                slot->parts[i]->unknown_44 = func_0004EAA0((bits[i] & 0x10000) ? 1 : 0);
+                if (!((bits[i] >> 16) & 1))
+                    slot->parts[i]->unknown_44 = func_0004EAA0(0);
+                else
+                    slot->parts[i]->unknown_44 = func_0004EAA0(1);
                 slot->parts[i]->flags &= ~1;
                 slot->parts[i]->flags |= (bits[i] >> 12) & 1;
             } else {
                 slot->parts[i] = 0;
             }
-            chunk = (Chunk_00027F70 *)((char *)block + chunk->next);
+            chunk = (Chunk_00027F70 *)((char *)base + chunk->next);
         }
     } else {
         slot->parts = 0;
