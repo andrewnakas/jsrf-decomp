@@ -1,4 +1,4 @@
-/* fuzzy: 88.6 */
+/* fuzzy: 90.2 */
 /* sym: ?func_00011C80@Object_0011E2A0@@UAEXH@Z = 0x0011E420 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
@@ -300,7 +300,7 @@ void Object_0011E2A0::func_00011C80(int pass)
                     if (*p > 0xff) {
                         buffer[length++] = *p >> 8;
                     }
-                    buffer[length++] = ((char *)name)[0];
+                    buffer[length++] = *(char *)p;
                     if (j >= 31) {
                         break;
                     }
