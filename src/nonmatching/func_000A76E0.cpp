@@ -1,4 +1,4 @@
-/* fuzzy: 92.5 */
+/* fuzzy: 93.4 */
 /* sym: ?func_00011C90@Object_000A6980@@UAEXXZ = 0x000A76E0 */
 /* const: 0x10000 */
 /* const: 0x20000 */
@@ -488,18 +488,26 @@ void Object_000A6980::func_00011C90()
             count_054 = 1;
             record_058->count = count_054;
             starting_050 = 0;
+            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+            if (player) {
+                player->func_0007FCF0(1);
+            }
         } else if (record->angle == pad.angle && record->length == pad.length && record->buttons == pad.buttons &&
                    record->count < 0x7fff) {
             record->count = (record->count & 0x7fff) + 1;
+            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+            if (player) {
+                player->func_0007FCF0(1);
+            }
         } else {
             record_058 = record + 1;
             count_054++;
             entry_8d0->size_28 += 8;
             *record_058 = pad;
-        }
-        Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
-        if (player) {
-            player->func_0007FCF0(1);
+            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+            if (player) {
+                player->func_0007FCF0(1);
+            }
         }
         break;
     }

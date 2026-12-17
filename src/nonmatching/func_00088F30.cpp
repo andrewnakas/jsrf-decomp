@@ -1,4 +1,4 @@
-/* fuzzy: 52.2 */
+/* fuzzy: 67.5 */
 struct Vector3 {
     float x;
     float y;
@@ -163,12 +163,11 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
         }
         Edge_000C9860 *edges = hits.edges;
         for (i = 0; i < hits.edgeCount; i++) {
-            Face_000C9860 *face = &edges[i].face;
-            func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
+            func_0014BD80((Plane_0007F030 *)&plane, &edges[i].face.corners[0], &edges[i].face.corners[1], &edges[i].face.corners[2]);
             float depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
             if (depth < 0.0f) {
                 for (j = 0; j < count; j++) {
-                    if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
+                    if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, edges[i].face.corners)) {
                         if (walls[count].kind == 0) {
                             for (unsigned int k = 0; k < 3; k++) {
                                 unsigned int n = walls[j].count;
@@ -195,11 +194,11 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
                 if (j == count && count < 20) {
                     walls[count].depth = depth;
                     walls[count].plane = plane;
-                    walls[count].flags = face->flags;
-                    walls[count].unknown_11c = face->unknown_28;
-                    walls[count].points[0] = face->corners[0];
-                    walls[count].points[1] = face->corners[1];
-                    walls[count].points[2] = face->corners[2];
+                    walls[count].flags = edges[i].face.flags;
+                    walls[count].unknown_11c = edges[i].face.unknown_28;
+                    walls[count].points[0] = edges[i].face.corners[0];
+                    walls[count].points[1] = edges[i].face.corners[1];
+                    walls[count].points[2] = edges[i].face.corners[2];
                     walls[count].kind = 0;
                     walls[count].count = 3;
                     count++;
