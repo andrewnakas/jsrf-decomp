@@ -1,4 +1,3 @@
-/* fuzzy: 97.4 */
 /* const: 0x10000 */
 struct Desc_0012DFC0 {
     void *pixels;
@@ -55,7 +54,11 @@ int Object_00120420::func_0012DFC0(int kind)
     for (; i < data_00228608[kind]; i++) {
         unsigned int pixel = ((unsigned short *)data_00258C78)[i];
         unsigned int j = i * 4;
-        rgba[j + 3] = (pixel == 0xc618) ? 0 : 0xff;
+        if (pixel == 0xc618) {
+            rgba[j + 3] = 0;
+        } else {
+            rgba[j + 3] = 0xff;
+        }
         rgba[j + 2] = (unsigned char)((pixel >> 8) & 0xf8);
         rgba[j + 1] = (unsigned char)((pixel >> 3) & 0xfc);
         rgba[j] = (unsigned char)(pixel << 3);

@@ -1,4 +1,3 @@
-/* fuzzy: 93.4 */
 /* sym: ?func_00011C90@Object_00127E60@@UAEXXZ = 0x00129180 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
@@ -35,7 +34,8 @@ struct Node {
     char unknown_34[0x10];
 };
 
-struct Vector3_00129180 {
+// An entry of data_00227768: a camera position of the canvas.
+struct Entry_00227768 {
     float x;
     float y;
     float z;
@@ -48,7 +48,7 @@ struct Letter_00129180 {
 };
 
 // An entry of data_0022C150 (0x2c bytes): the corners of a view area.
-struct Area_00129180 {
+struct Edges_001308D0 {
     float left;
     float top;
     char unknown_08[0x1c];
@@ -57,7 +57,7 @@ struct Area_00129180 {
 };
 
 // What func_00147532 hands the next program (0xc00 bytes): its kind first.
-struct Launch_00129180 {
+struct Launch_0006EFF0 {
     unsigned int kind;
     int value_4;
     int value_8;
@@ -88,7 +88,7 @@ struct Object_00120420 {
     unsigned int glow;
     unsigned char fading;
     char unknown_0475[0x3];
-    Vector3_00129180 camera;
+    Entry_00227768 camera;
     char unknown_0484[0x48a];
     unsigned char marks_90e[0x118];
     unsigned char slots_a26[0x118];
@@ -126,7 +126,6 @@ struct Object_00120420 {
     char unknown_4155[0x3];
     float alpha;
 
-    void func_00070960(int index);
     void func_00120420();
     void func_00120510();
     void func_00120600(int player);
@@ -143,6 +142,7 @@ struct Object_00120420 {
     void func_00123120();
     void func_00123B50();
     int func_00123C80();
+    void func_00124910();
     void func_0012BE10();
     int func_0012C9D0();
     int func_0012DEA0(int player, int slot);
@@ -164,8 +164,8 @@ struct Object_00120420 {
     int func_001343C0(int index);
 };
 
-struct Object_00124700 {
-    void func_00124910();
+struct Object_00070850 {
+    void func_00070960(int index);
 };
 
 struct Game {
@@ -208,16 +208,16 @@ extern "C" void *memset(void *destination, int value, unsigned int size);
 int func_00024650();
 void func_00024620(unsigned int color, float step);
 unsigned long __stdcall func_00127F70(void *parameter);
-unsigned long __stdcall func_00147532(const char *path, Launch_00129180 *launch);
+unsigned long __stdcall func_00147532(const char *path, Launch_0006EFF0 *launch);
 void *__stdcall func_00147F53(void *attributes, unsigned long stackSize, unsigned long(__stdcall *start)(void *),
                               void *parameter, unsigned long flags, unsigned long *id);
 
 extern Game *data_0022FCE0;
 extern unsigned int data_00251EE8;
 extern int data_00227ABC[];
-extern Vector3_00129180 data_00227768[];
+extern Entry_00227768 data_00227768[];
 extern float data_0022782C[];
-extern Area_00129180 data_0022C150[];
+extern Edges_001308D0 data_0022C150[];
 
 // Slot 1: one frame of the graffiti menu. Pulses the glow at +0x470, clears the scene's shown flags and lights
 // the ones of the current menu, then runs the task state +0x44: opening (scene phase +0x1d4: fade in, camera
@@ -226,7 +226,7 @@ extern Area_00129180 data_0022C150[];
 void Object_00127E60::func_00011C90()
 {
     Object_00120420 *scene = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
-    Object_00124700 *list = (Object_00124700 *)data_0022FCE0->func_000128C0(0x1de3);
+    Object_00120420 *list = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de3);
     scene->value_450 = 0xff;
     if (scene->fading == 0) {
         if (++scene->glow >= 0xff) {
@@ -313,7 +313,7 @@ void Object_00127E60::func_00011C90()
                 if (scene->busy == 0 && (data_00251EE8 & 5)) {
                     scene->time = 298.0f;
                     scene->held = 1;
-                    scene->func_00070960(0);
+                    ((Object_00070850 *)scene)->func_00070960(0);
                 }
             }
             if (scene->busy != 0) {
@@ -358,14 +358,14 @@ void Object_00127E60::func_00011C90()
                 func_00024620(0xff000000, 0.05f);
                 state = 5;
             }
-            return;
+            break;
         }
         case 6: {
             unsigned char buttons = *(unsigned char *)&data_00251EE8;
             if (!(buttons & 5)) {
                 if (buttons & 0xa) {
-                    scene->func_00070960(2);
-                    Launch_00129180 launch;
+                    ((Object_00070850 *)scene)->func_00070960(2);
+                    Launch_0006EFF0 launch;
                     launch.kind = 2;
                     launch.value_4 = 0;
                     launch.value_8 = 0;
@@ -373,7 +373,7 @@ void Object_00127E60::func_00011C90()
                     func_00147532(0, &launch);
                 }
             } else {
-                scene->func_00070960(0);
+                ((Object_00070850 *)scene)->func_00070960(0);
                 scene->phase = 0;
                 Object_00120420 *menu = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
                 state = 2;
@@ -539,7 +539,7 @@ void Object_00127E60::func_00011C90()
             case 8:
             case 9:
                 if (data_00251EE8 & 5) {
-                    scene->func_00070960(0);
+                    ((Object_00070850 *)scene)->func_00070960(0);
                     scene->step = 3;
                 }
                 break;
@@ -577,11 +577,11 @@ void Object_00127E60::func_00011C90()
                 }
                 if (data_00251EE8 & 0x4000) {
                     scene->chosen = 0;
-                    scene->func_00070960(3);
+                    ((Object_00070850 *)scene)->func_00070960(3);
                 }
                 if (data_00251EE8 & 0x8000) {
                     scene->chosen = 1;
-                    scene->func_00070960(3);
+                    ((Object_00070850 *)scene)->func_00070960(3);
                 }
                 if (scene->chosen < 0 || scene->chosen > 1) {
                     scene->chosen = 1;
@@ -589,14 +589,14 @@ void Object_00127E60::func_00011C90()
                 if (data_00251EE8 & 5) {
                     if (scene->chosen == 0) {
                         answer = 1;
-                        scene->func_00070960(0);
+                        ((Object_00070850 *)scene)->func_00070960(0);
                     } else {
                         answer = -1;
-                        scene->func_00070960(2);
+                        ((Object_00070850 *)scene)->func_00070960(2);
                     }
                 }
                 if (data_00251EE8 & 0xa) {
-                    scene->func_00070960(2);
+                    ((Object_00070850 *)scene)->func_00070960(2);
                     scene->step = choice == -1 ? 0 : 0xb;
                     scene->pieces[choice] = savedPiece;
                 } else if (answer == 1) {
@@ -649,7 +649,7 @@ void Object_00127E60::func_00011C90()
                 Object_00120420 *menu = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
                 state = 2;
                 menu->value_bc8 = -482.0f;
-                scene->func_00070960(2);
+                ((Object_00070850 *)scene)->func_00070960(2);
                 return;
             }
         }
@@ -852,7 +852,7 @@ void Object_00127E60::func_00011C90()
             }
             if (scene->busy == 0) {
                 if ((data_00251EE8 & 0x4000) && scene->zoom > 0) {
-                    scene->func_00070960(3);
+                    ((Object_00070850 *)scene)->func_00070960(3);
                     scene->zoomDir = 2;
                     scene->view[4] *= 0.5f;
                     scene->zoom--;
@@ -863,7 +863,7 @@ void Object_00127E60::func_00011C90()
                     scene->view[3] *= 0.5f;
                 }
                 if ((data_00251EE8 & 0x8000) && scene->zoom < 2) {
-                    scene->func_00070960(3);
+                    ((Object_00070850 *)scene)->func_00070960(3);
                     scene->zoomDir = 1;
                     scene->view[0] *= 2.0f;
                     scene->zoom++;
@@ -897,7 +897,7 @@ void Object_00127E60::func_00011C90()
             if (scene->busy != 0 || !(data_00251EE8 & 5)) {
                 return;
             }
-            scene->func_00070960(0);
+            ((Object_00070850 *)scene)->func_00070960(0);
             Object_00120420 *menu = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
             state = 2;
             menu->value_bc8 = -482.0f;

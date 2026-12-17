@@ -8,16 +8,21 @@ extern Game *data_0022FCE0;
 extern int data_00227720[];
 extern int data_00227740[];
 
+// Object 0x1de2, the graffiti menu.
 struct Object_00120420 {
-    char unknown_0000[0x44];
-    int mode;
-    char unknown_0048[8];
-    int course;
-    char unknown_0054[0x174];
+    char unknown_0000[0x1c8];
     int state;
     int step;
     char unknown_01d0[0x2ccd];
     unsigned char unlocks[0x53];
+};
+
+// The graffiti menu task, which func_00129180 runs this on.
+struct Object_00127E60 {
+    char unknown_0000[0x44];
+    int mode;
+    char unknown_0048[8];
+    int course;
 
     void func_001282C0();
 };
@@ -26,7 +31,7 @@ struct Object_00120420 {
 // and moves the one of this course's kind (data_00227740 by +0x50) to its neighbour, then opens the set from +0x2e9d;
 // in state 2 opens the set from +0x2e9f and, unless in mode 3 at step 7, moves the one of this course's kind
 // (data_00227720) the same way.
-void Object_00120420::func_001282C0()
+void Object_00127E60::func_001282C0()
 {
     Object_00120420 *scene = (Object_00120420 *)data_0022FCE0->func_000128C0(0x1de2);
     switch (scene->state) {

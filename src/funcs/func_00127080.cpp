@@ -1,4 +1,3 @@
-/* fuzzy: 89.9 */
 /* sym: ?func_00011C80@Object_00120420@@UAEXH@Z = 0x00127080 */
 struct Device_00251D6C {
     virtual void __stdcall slot0();
@@ -227,6 +226,14 @@ extern float data_00258F98;
 static float data_00258F9C;
 extern int *data_00227B18[];
 
+// The four channels of a colour.
+struct Channels_00127080 {
+    unsigned int alpha;
+    unsigned int red;
+    unsigned int green;
+    unsigned int blue;
+};
+
 // Slot 19 of the graffiti editor (table 0x1DA2C0), phase 9 only: at step 3 resets device slots 24/25 and the
 // zoom at data_0022771C to 0.5; at steps 4 and 8 draws the twelve models shown by +0x31e2 at (-32, 24, 950): the
 // one picked by +0x1c4 (9 to 11) zoomed by data_0022771C and tinted toward cyan by data_00258F98, model 7 playing
@@ -276,14 +283,15 @@ void Object_00120420::func_00011C80(int phase)
                 }
                 if (models[i] != 0) {
                     data_00251D6C->slot111(models[i]->frame->material->stage, 1, &color);
-                    unsigned int alpha = color >> 24;
-                    unsigned int red = (color >> 16) & 0xff;
-                    unsigned int green = (color >> 8) & 0xff;
-                    unsigned int blue = color & 0xff;
-                    unsigned int tint = (green + func_0014C690((int)(0xff - green) * data_00258F98)) << 8 |
-                                       (red + func_0014C690((int)-red * data_00258F98)) << 16 |
-                                       (blue + func_0014C690((int)(0xff - blue) * data_00258F98)) |
-                                       alpha << 24;
+                    Channels_00127080 channels;
+                    channels.alpha = color >> 24;
+                    channels.red = (color >> 16) & 0xff;
+                    channels.green = (color >> 8) & 0xff;
+                    channels.blue = color & 0xff;
+                    unsigned int tint = (channels.green + func_0014C690((int)(0xff - channels.green) * data_00258F98)) << 8 |
+                                       (channels.red + func_0014C690((int)-channels.red * data_00258F98)) << 16 |
+                                       (channels.blue + func_0014C690((int)(0xff - channels.blue) * data_00258F98)) |
+                                       channels.alpha << 24;
                     data_00251D6C->slot110(models[i]->frame->material->stage, 1, tint);
                     models[i]->slot5(0, 0);
                     data_00251D6C->slot110(models[i]->frame->material->stage, 1, color);

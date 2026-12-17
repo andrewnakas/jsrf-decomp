@@ -1,4 +1,3 @@
-/* fuzzy: 86.4 */
 // A button of the menu (0x14 bytes): its state at +0x10 (0 normal, 1 chosen, 2 marked, 3 hidden, 4 shown, 5 / 6
 // greyed).
 struct Button_00138290 {
@@ -66,19 +65,17 @@ void Object_001379E0::func_00138290()
             }
         }
     }
-    if (mode >= 3) {
+    if (mode >= 3 && (column != 1 || row == 1)) {
         if (column == 1) {
-            if (row == 1) {
-                if (option == 2) {
-                    buttons[24].state = 4;
-                    buttons[25].state = 0;
-                } else if (option == 1) {
-                    buttons[24].state = 0;
-                    buttons[25].state = 4;
-                } else {
-                    for (i = 0; i < 2; i++) {
-                        buttons[24 + i].state = 4;
-                    }
+            if (option == 2) {
+                buttons[24].state = 4;
+                buttons[25].state = 0;
+            } else if (option == 1) {
+                buttons[24].state = 0;
+                buttons[25].state = 4;
+            } else {
+                for (i = 0; i < 2; i++) {
+                    buttons[24 + i].state = 4;
                 }
             }
         } else if (choice >= 6) {
