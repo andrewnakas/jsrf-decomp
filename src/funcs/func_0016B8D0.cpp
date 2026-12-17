@@ -1,4 +1,3 @@
-/* fuzzy: 76.0 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 // The system library's process heap, heap allocation and heap free.
@@ -33,22 +32,22 @@ struct Object_001E3B90 {
 // E_INVALIDARG without a format, E_OUTOFMEMORY when the copy cannot be allocated.
 long __stdcall Object_001E3B90::func_0016B8D0(const Format *format)
 {
-    if (format)
-    {
+    long result;
+    if (format) {
         unsigned long size = format->extraSize + 0x12;
-        if (block)
-        {
+        if (block) {
             func_0014A821(func_0014A838(), 0, block);
             block = 0;
         }
-        void *copy = func_001497DC(func_0014A838(), 0, size);
-        block = copy;
-        if (copy)
-        {
-            memcpy(copy, format, size);
-            return 0;
-        }
-        return 0x8007000E;
+        block = func_001497DC(func_0014A838(), 0, size);
+        if (block)
+            result = 0;
+        else
+            result = 0x8007000E;
+        if (result >= 0)
+            memcpy(block, format, size);
+    } else {
+        result = 0x80070057;
     }
-    return 0x80070057;
+    return result;
 }

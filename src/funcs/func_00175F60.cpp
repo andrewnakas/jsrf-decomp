@@ -1,4 +1,3 @@
-/* fuzzy: 83.9 */
 /* sym: ??0MemStream@@QAE@PAUUnknown@@@Z = 0x00175BC0 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
@@ -125,9 +124,13 @@ long __stdcall MemStream::func_00175F60(void *argument)
             MemStream *copy = new MemStream(0);
             if (!copy)
                 return 0x8007000E;
-            long result = 0;
+            long result;
             copy->data = func_001497DC(func_0014A838(), 0, (unsigned long)length);
-            if (copy->data) {
+            if (copy->data)
+                result = 0;
+            else
+                result = 0x8007000E;
+            if (result >= 0) {
                 memcpy(copy->data, data, (unsigned long)length);
                 copy->length = length;
                 copy->capacity = capacity;
@@ -146,8 +149,6 @@ long __stdcall MemStream::func_00175F60(void *argument)
                     copy->list.push_back(*it);
                 copy->slot1();
                 *clone = copy;
-            } else {
-                result = 0x8007000E;
             }
             copy->slot2();
             return result;

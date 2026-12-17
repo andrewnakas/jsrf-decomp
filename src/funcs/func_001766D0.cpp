@@ -1,4 +1,3 @@
-/* fuzzy: 73.7 */
 void *__stdcall func_001455A3(const char *, unsigned long, unsigned long, void *, unsigned long, unsigned long, void *);
 unsigned long __stdcall func_001463C6(void *, unsigned long *);
 unsigned long __stdcall func_00146401();
@@ -28,40 +27,39 @@ struct Object_001E3F84 {
 // again and the error returned (E_OUTOFMEMORY for the buffer, else the last error as an HRESULT).
 long __stdcall Object_001E3F84::func_001766D0(void *argument)
 {
-    if (file == (void *)-1) {
+    long result;
+    if (file != (void *)-1) {
+        result = 0x800401f1;
+    } else {
         const char *path = (const char *)argument;
         if (path) {
             file = func_001455A3(path, 0x80000000, 1, 0, 3, 0x80, 0);
             if (file != (void *)-1) {
-                long result;
                 unsigned long high;
                 unsigned long low = func_001463C6(file, &high);
                 if (low != (unsigned long)-1) {
                     sizeLow = low;
                     sizeHigh = high;
                     buffer = func_001497DC(func_0014A838(), 0, bufferSize);
-                    if (buffer) {
+                    if (buffer)
                         result = 0;
-                        func_0017C750(name, path, 260);
-                    } else {
+                    else
                         result = 0x8007000e;
-                        func_00145585(file);
-                        file = (void *)-1;
-                    }
+                    if (result >= 0)
+                        func_0017C750(name, path, 260);
                 } else {
-                    result = (long)func_00146401() <= 0 ? (long)func_00146401()
-                                                     : (long)((func_00146401() & 0xffff) | 0x80070000);
-                    if (result < 0) {
-                        func_00145585(file);
-                        file = (void *)-1;
-                    }
+                    result = (long)func_00146401() <= 0 ? (long)func_00146401() : (long)((func_00146401() & 0xffff) | 0x80070000);
                 }
-                return result;
+                if (result < 0) {
+                    func_00145585(file);
+                    file = (void *)-1;
+                }
+            } else {
+                result = (long)func_00146401() <= 0 ? (long)func_00146401() : (long)((func_00146401() & 0xffff) | 0x80070000);
             }
-            return (long)func_00146401() <= 0 ? (long)func_00146401()
-                                             : (long)((func_00146401() & 0xffff) | 0x80070000);
+        } else {
+            result = 0x80070057;
         }
-        return 0x80070057;
     }
-    return 0x800401f1;
+    return result;
 }
