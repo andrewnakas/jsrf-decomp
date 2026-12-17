@@ -1,4 +1,4 @@
-/* fuzzy: 67.7 */
+/* fuzzy: 68.6 */
 struct Vector3 {
     float x;
     float y;
@@ -108,6 +108,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
 {
     unsigned int i;
     unsigned int j;
+    float depth;
     Vector3 sweep;
     for (int t = 0; t < 5; t++) {
         Hit_00018260 hits;
@@ -118,7 +119,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
         Face_000C9860 *face = hits.faces;
         for (i = 0; i < hits.faceCount; i++, face++) {
             func_0014BD80((Plane_0007F030 *)&plane, &face->corners[0], &face->corners[1], &face->corners[2]);
-            float depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
+            depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
             if (depth < 0.0f) {
                 for (j = 0; j < count; j++) {
                     if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, face->corners)) {
@@ -165,7 +166,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
         Edge_000C9860 *edges = hits.edges;
         for (i = 0; i < hits.edgeCount; i++) {
             func_0014BD80((Plane_0007F030 *)&plane, &edges[i].face.corners[0], &edges[i].face.corners[1], &edges[i].face.corners[2]);
-            float depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
+            depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
             if (depth < 0.0f) {
                 for (j = 0; j < count; j++) {
                     if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, edges[i].face.corners)) {
