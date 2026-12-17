@@ -1,4 +1,4 @@
-/* fuzzy: 73.1 */
+/* fuzzy: 91.8 */
 // The vertex statistics part at +4: func_001563A0 gives the vertex size of an FVF.
 struct Stats {
     unsigned int func_001563A0(unsigned long fvf);
@@ -28,6 +28,17 @@ struct Object_001E1150 : Object_001E10E8 {
     long func_0014D4C0(unsigned long fvf, unsigned long vertices, unsigned long indices, unsigned long flags);
 };
 
+// The usage word of the two buffers: 8 with indices, 0x200 for flag 1, 0x40 for flag 8.
+static inline unsigned long Usage(unsigned long flags, unsigned long indices)
+{
+    unsigned long usage = indices ? 8 : 0;
+    if (flags & 1)
+        usage |= 0x200;
+    if (flags & 8)
+        usage |= 0x40;
+    return usage;
+}
+
 // Creates the vertex buffer (vertices of the FVF) and the index buffer (indices, 16-bit, size rounded up to 0x20),
 // usage from the flags (1: 0x200, 8: 0x40; 8 with indices, none for a pretransformed FVF), and registers the
 // object with the device (func_00154EE0). On a failure both buffers are released. Nothing to create:
@@ -36,11 +47,7 @@ long Object_001E1150::func_0014D4C0(unsigned long fvf, unsigned long vertices, u
                                     unsigned long flags)
 {
     if (vertices | indices) {
-        unsigned long usage = ((indices != 0) << 3);
-        if (flags & 1)
-            usage |= 0x200;
-        if (flags & 8)
-            usage |= 0x40;
+        unsigned long usage = Usage(flags, indices);
         long result = 0x80004005;
         if (vertices) {
             shader = fvf;
