@@ -1,4 +1,4 @@
-/* fuzzy: 91.4 */
+/* fuzzy: 97.2 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -17,7 +17,6 @@ struct Matrix_001BA950 {
 };
 
 int func_0004EA70();
-void *func_00025700(unsigned int index, int first, int second, int third);
 void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
 void __fastcall func_0014C4C0(Vector3 *out, const Vector3 *from, const Vector3 *to);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
@@ -72,7 +71,9 @@ struct Camera_00081860 {
 
 // The game object at data_0022FCE0: the camera, the current frame and the view matrix.
 struct Game {
-    char unknown_0000[0x87ec];
+    char unknown_0000[0x98];
+    void *objects[0x1df4];
+    char unknown_7868[0xf84];
     Camera_00081860 *camera;
     int frame;
     char unknown_87f4[4];
@@ -83,6 +84,13 @@ struct Game {
 };
 
 extern Game *data_0022FCE0;
+
+struct Object_000265A0 {
+};
+
+extern void *(Object_000265A0::*data_001EC200[0x21])(int first, int second, int third);
+
+void *func_00025700(unsigned int index, int first, int second, int third);
 
 // What func_00011BD0 returns for the player (its parent node): a mode at +0x8b4.
 struct Parent_00081860 {
@@ -644,4 +652,14 @@ void Object_000A1C50::func_00081860(int pass)
         }
         break;
     }
+}
+
+// Asks object 7 through its third handler table; 0 when the action has no handler there.
+void *func_00025700(unsigned int index, int first, int second, int third)
+{
+    Object_000265A0 *object = (Object_000265A0 *)data_0022FCE0->func_000128C0(7);
+    if (index < 0x21 && data_001EC200[index]) {
+        return (object->*data_001EC200[index])(first, second, third);
+    }
+    return 0;
 }
