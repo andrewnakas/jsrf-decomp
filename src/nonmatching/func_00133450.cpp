@@ -1,4 +1,4 @@
-/* fuzzy: 71.5 */
+/* fuzzy: 74.5 */
 struct Object_00120420 {
     char unknown_0000[0x90d];
     unsigned char owned[0x118];
@@ -30,36 +30,36 @@ void Object_00120420::func_00133450()
         color = 0xffffffff;
         badgeColor = 0xff00ff00;
     } else {
-        unsigned int alpha = (int)(fade * 255.0f) << 24;
-        badgeColor = alpha | 0xff00;
-        color = alpha | 0xffffff;
+        badgeColor = (int)(fade * 255.0f) << 24;
+        color = badgeColor | 0xffffff;
+        badgeColor |= 0xff00;
     }
-    if (row < 0 || row > 6) {
-        return;
-    }
-    int number = (kind * 4 + column) * 7 + row + 1;
-    int hundreds;
-    int tens;
-    int ones;
-    if (number >= 100) {
-        hundreds = number / 100;
-        tens = (number - hundreds * 100) / 10;
-        ones = number - (hundreds * 10 + tens) * 10;
-    } else {
-        hundreds = 0;
-        if (number >= 10) {
-            tens = number / 10;
-            ones = number - tens * 10;
+    int line = row;
+    if (line >= 0 && line <= 6) {
+        int number = (kind * 4 + column) * 7 + line + 1;
+        int hundreds;
+        int ones;
+        int tens;
+        if (number >= 100) {
+            hundreds = number / 100;
+            tens = (number - number / 100 * 100) / 10;
+            ones = number - (hundreds * 10 + tens) * 10;
         } else {
-            tens = 0;
-            ones = number & 0xf;
+            hundreds = 0;
+            if (number >= 10) {
+                tens = number / 10;
+                ones = number - tens * 10;
+            } else {
+                tens = 0;
+                ones = number & 0xf;
+            }
         }
-    }
-    func_0003D610(304.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, (int)data_001DE168);
-    func_0003D610(336.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[hundreds]);
-    func_0003D610(348.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[tens]);
-    func_0003D610(360.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[ones]);
-    if (owned[number]) {
-        func_0003D610(392.0f, 412.0f, 1.0f, badgeColor, 1.0f, 0.6f, data_0022C630[badges[number]]);
+        func_0003D610(304.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, (int)data_001DE168);
+        func_0003D610(336.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[hundreds]);
+        func_0003D610(348.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[tens]);
+        func_0003D610(360.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[ones]);
+        if (owned[number]) {
+            func_0003D610(392.0f, 412.0f, 1.0f, badgeColor, 1.0f, 0.6f, data_0022C630[badges[number]]);
+        }
     }
 }
