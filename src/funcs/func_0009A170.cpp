@@ -1,4 +1,3 @@
-/* fuzzy: 92.8 */
 /* sym: ??0Object_00097350@@QAE@PAUNode@@HIHH@Z = 0x00097190 */
 /* const: 0x100000 */
 /* const: 0x80000 */
@@ -10,7 +9,33 @@ struct Vector3 {
 };
 
 int func_0004A7F0(int from, int to);
-int func_0004A820(int from, int to, int step);
+
+// Turns the 16-bit angle `current` towards `target` by at most `step` the short way round; returns `target` (masked)
+// when it is within `step`.
+int func_0004A820(int current, int target, int step)
+{
+    current &= 0xffff;
+    target &= 0xffff;
+    if (target > current) {
+        if (target - current < 0x8000) {
+            if (target - current < step)
+                return target;
+            return current + step;
+        }
+        if (current - target + 0x10000 < step)
+            return target;
+        return current - step;
+    }
+    if (current - target < 0x8000) {
+        if (current - target < step)
+            return target;
+        return current - step;
+    }
+    if (target - current + 0x10000 < step)
+        return target;
+    return current + step;
+}
+
 int func_0014C7D0(float x, float z);
 void func_001BAA00();
 void __fastcall func_001BAA50();
@@ -94,6 +119,11 @@ struct Table_0009A170 {
     Turn_0009A170 turns[1];
 };
 
+// The class func_0007F570's unit names (this object).
+struct Object_0007F570 {
+    int func_0007F570();
+};
+
 // The player (table 0x1CCFF8).
 struct Object_000A1C50 : Object_000121E0 {
     char unknown_04c[0xd0];
@@ -158,7 +188,6 @@ struct Object_000A1C50 : Object_000121E0 {
     char unknown_116c[0x4];
     int value_1170;
 
-    int func_0007F570();
     float func_0007F820();
     int func_0007F850();
     int func_0007F880();
@@ -187,7 +216,7 @@ void Object_000A1C50::func_0009A170()
     }
     int miss = 0;
     int hit = 0;
-    if (list_a68 && func_0007F570() && counter_ae0 >= start_ae4 && index_a6c < list_a68->count) {
+    if (list_a68 && ((Object_0007F570 *)this)->func_0007F570() && counter_ae0 >= start_ae4 && index_a6c < list_a68->count) {
         if (list_a68->items[index_a6c]) {
             hit = 1;
         } else {

@@ -1,4 +1,4 @@
-/* fuzzy: 63.0 */
+/* fuzzy: 95.0 */
 struct Vector3 {
     float x;
     float y;
@@ -85,6 +85,12 @@ struct Particle_00062F50 {
     float frame;
 };
 
+// A bound of the effect: the axis it lies on and where.
+struct Key_00060300 {
+    int axis;
+    float value;
+};
+
 // The class whose table is at 0x1CB040.
 struct Object_00062390 : Node {
     char unknown_044[8];
@@ -99,11 +105,14 @@ struct Object_00062390 : Node {
     int bounceZ;
     char unknown_120[4];
     int unknown_124;
-    char unknown_128[0x34];
+    int boundCount;
+    Key_00060300 bounds[6];
     int state;
     char unknown_160[4];
     int unknown_164;
-    char unknown_168[0x12c];
+    char unknown_168[0x114];
+    float offsets[3];
+    char unknown_288[0xc];
     Vector3 drift_294;
     char unknown_2a0[0x18];
     float value_2b8;
@@ -125,7 +134,8 @@ struct Object_00062390 : Node {
     float bounceSpread;
     char unknown_44c[8];
     float value_454;
-    char unknown_458[0x324];
+    char unknown_458[0x320];
+    int relative;
     int wrap;
     char unknown_780[0x58];
     int unknown_7d8;
@@ -155,6 +165,42 @@ struct Object_00062390 : Node {
     int func_00062520();
     void func_00062F50();
 };
+
+// Scans bounds[0..count-1] for an entry on `axis` whose value falls in [minVal - padMin, maxVal - padMax] (returns -1)
+// or [maxVal + padMax, minVal + padMin] (returns 1), offsetting by offsets[axis] when relative == 1; returns 0 if none.
+int Object_00062390::func_00060300(int axis, float minVal, float maxVal, float *outVal, float padMin, float padMax)
+{
+    if (relative == 1) {
+        minVal += offsets[axis];
+        maxVal += offsets[axis];
+        for (int i = 0; i < boundCount; i++) {
+            if (axis == bounds[i].axis) {
+                *outVal = bounds[i].value;
+                if (minVal - padMin <= *outVal && maxVal - padMax >= *outVal) {
+                    *outVal -= offsets[axis];
+                    return -1;
+                }
+                if (maxVal + padMax <= *outVal && minVal + padMin >= *outVal) {
+                    *outVal -= offsets[axis];
+                    return 1;
+                }
+            }
+        }
+    } else {
+        for (int i = 0; i < boundCount; i++) {
+            if (axis == bounds[i].axis) {
+                *outVal = bounds[i].value;
+                if (minVal - padMin <= *outVal && maxVal - padMax >= *outVal) {
+                    return -1;
+                }
+                if (maxVal + padMax <= *outVal && minVal + padMin >= *outVal) {
+                    return 1;
+                }
+            }
+        }
+    }
+    return 0;
+}
 
 // The effect's frame: while the effect checks (0xe) pass, it waits out +0x50, runs func_000612D0 in state 0, and
 // otherwise turns its emitter angles, then moves each particle (animation frame, spin, velocity, gravity, trail ring,
@@ -192,16 +238,17 @@ void Object_00062390::func_00062F50()
     int k;
     k = 0;
     do {
-        emitAngles[k] += rate_150c[k];
+        emitAngles[k] = emitAngles[k] + rate_150c[k];
         rate_150c[k] += rate_43c[k];
         k++;
     } while (k < 3);
     k = 0;
     do {
-        value_14e0[k] += rate_14f0[k];
+        value_14e0[k] = rate_14f0[k] + value_14e0[k];
         rate_14f0[k] += rate_3fc[k];
         k++;
     } while (k < 4);
+    Vector3 n;
     float fall = gravity * (1.0f / 60.0f);
     for (int i = 0; i < count; i++) {
         Particle_00062F50 *p = particles[i];
@@ -223,7 +270,8 @@ void Object_00062390::func_00062F50()
         }
         k = 0;
         do {
-            float angle = p->rot[k] += p->rotVel[k];
+            float angle = p->rot[k] + p->rotVel[k];
+            p->rot[k] = angle;
             if (angle >= 360.0f) {
                 p->rot[k] = angle - (float)(int)(angle * (1.0f / 360.0f)) * 360.0f;
             }
@@ -231,13 +279,12 @@ void Object_00062390::func_00062F50()
             k++;
         } while (k < 3);
         if (p->vel.x != 0.0f || p->vel.y != 0.0f || p->vel.z != 0.0f) {
-            Vector3 n = p->vel;
+            n = p->vel;
             func_0014C410(&n, &n);
             p->vel.x += n.x * p->spin;
             p->vel.y += n.y * p->spin;
-            float z = n.z * p->spin + p->vel.z;
-            p->vel.z = z;
-            if (n.x * p->vel.x < 0.0f || n.y * p->vel.y < 0.0f || z * n.z < 0.0f) {
+            p->vel.z += n.z * p->spin;
+            if (n.x * p->vel.x < 0.0f || n.y * p->vel.y < 0.0f || n.z * p->vel.z < 0.0f) {
                 p->vel.x = p->vel.y = p->vel.z = p->spin = 0.0f;
             }
         }
@@ -255,7 +302,13 @@ void Object_00062390::func_00062F50()
                 p->ringHead = 0;
             }
         }
-        float size = (mode_3e0 ? func_000619D0(i, 0) : value_2b8) * 0.5f * value_454;
+        float size;
+        if (!mode_3e0) {
+            size = value_2b8;
+        } else {
+            size = func_000619D0(i, 0);
+        }
+        size = size * 0.5f * value_454;
         p->size = size;
         p->pos.y += values_84[i] * drift_294.y + p->vel.y;
         p->pos.x += values_84[i] * drift_294.x + p->vel.x;
