@@ -1,4 +1,4 @@
-/* fuzzy: 58.9 */
+/* fuzzy: 98.1 */
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -114,9 +114,13 @@ long __stdcall Object_001E3FE4::func_00177E40(void *argument)
                     it = list.erase(it);
                 } else if (range->start.quad > it->value.start.quad && range->end.quad < it->value.end.quad) {
                     Object_00175AD0::Value split;
+                    UInt64 start;
+                    start.quad = it->value.start.quad;
+                    UInt64 end;
+                    end.quad = range->end.quad;
                     split.start.quad = it->value.end.quad;
-                    split.end.quad = range->end.quad;
-                    it->value.end.quad = it->value.start.quad;
+                    split.end.quad = end.quad;
+                    it->value.end.quad = start.quad;
                     it = list.insert(it, split);
                 } else {
                     if (it->value.start.quad > range->start.quad && it->value.start.quad < range->end.quad)
