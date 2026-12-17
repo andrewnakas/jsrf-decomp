@@ -1,4 +1,3 @@
-/* fuzzy: 99.0 */
 // An object of the state's lists at +0x9c: slot 5 takes two values, slot 6 follows another item.
 struct Item_00021200 {
     virtual void slot0();
@@ -78,14 +77,23 @@ void Object_00022990::func_00021200(int index, int key, int first, int second)
                 if (list->resets[slot]) {
                     item->phase = 0;
                     item->weight = 1.0f;
-                }
-                if (i == 0) {
-                    if (first)
-                        item->slot5(first, entry->value);
-                    else
-                        item->slot5(0, 0);
+                    if (i == 0) {
+                        if (first)
+                            item->slot5(first, entry->value);
+                        else
+                            item->slot5(0, 0);
+                    } else {
+                        item->slot6(list->items[slot][0]);
+                    }
                 } else {
-                    item->slot6(list->items[slot][0]);
+                    if (i == 0) {
+                        if (first)
+                            item->slot5(first, entry->value);
+                        else
+                            item->slot5(0, 0);
+                    } else {
+                        item->slot6(list->items[slot][0]);
+                    }
                 }
             }
         }
