@@ -1,4 +1,4 @@
-/* fuzzy: 41.6 */
+/* fuzzy: 58.3 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
 
@@ -93,8 +93,9 @@ void func_00036C20(unsigned int index, char **file)
     if (index <= 5) {
         Block_00036B50 *first = (Block_00036B50 *)p;
         p += 0x20;
-        for (int k = 0; k < 2; k++) {
-            data_00230DD0[index].textures[k] = data_00252790.func_0006E1C0(p + 0x10);
+        int *texture = data_00230DD0[index].textures;
+        for (unsigned int remaining = 2; remaining; remaining--, texture++) {
+            *texture = data_00252790.func_0006E1C0(p + 0x10);
             p = *file + (((Block_00036B50 *)p)->next + first->offset);
         }
     }
@@ -108,9 +109,9 @@ void func_00036C20(unsigned int index, char **file)
             created = 1;
             owners = (Owner_00036B50 *)operator new(0x66c);
             data_00230F60[id].pointer = owners;
-            memset(owners, 0, 0x66c);
             p += 0x20;
-            func_00036880(p, (Block_00036880 *)owners);
+            // 0x36CF0 pushes the owner before the clear at 0x36D02 and setup call at 0x36D04.
+            func_00036880(p, (Block_00036880 *)memset(owners, 0, sizeof(*owners)));
         }
         Block_00036B50 *block = (Block_00036B50 *)(*file + current->next);
         if (created)
