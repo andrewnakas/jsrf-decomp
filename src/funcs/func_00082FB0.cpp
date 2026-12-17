@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 struct Vector3 {
     float x;
     float y;
@@ -71,8 +70,7 @@ struct Object_000A1C50 {
 // field from `move` directly, as written out here (inline helpers taking a wall pointer keep that pointer).
 // Every case returns on its own (retail keeps a separate call and epilogue for each), and the 1/2 merge comes
 // before the three-wall case. Each arm of a merge measures, normalises and places its own plane: retail takes the
-// normal's address before the depth comparison. Not matching: where the two address operands of the three surface
-// distances are formed, a few instructions earlier in retail.
+// normal's address before the depth comparison.
 void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
 {
     Wall_00082FB0 *walls = move->walls;
@@ -206,20 +204,20 @@ void Object_000A1C50::func_00082FB0(Vector3 *out, Move_0007F110 *move)
     Vector3 a;
     Vector3 b;
     first = walls[0].plane;
-    first.point.x -= first.normal.x * walls[0].depth;
-    first.point.y -= first.normal.y * walls[0].depth;
-    first.point.z -= first.normal.z * walls[0].depth;
+    first.point.x = first.point.x - (first.normal.x * walls[0].depth);
+    first.point.y = first.point.y - (first.normal.y * walls[0].depth);
+    first.point.z = first.point.z - (first.normal.z * walls[0].depth);
     first.distance = func_0014C800(&first.point, &first.normal);
     second = walls[1].plane;
-    second.point.x -= second.normal.x * walls[1].depth;
-    second.point.y -= second.normal.y * walls[1].depth;
-    second.point.z -= second.normal.z * walls[1].depth;
+    second.point.x = second.point.x - (second.normal.x * walls[1].depth);
+    second.point.y = second.point.y - (second.normal.y * walls[1].depth);
+    second.point.z = second.point.z - (second.normal.z * walls[1].depth);
     second.distance = func_0014C800(&second.point, &second.normal);
     func_00019800(&cut, (Plane_0007F030 *)&first, (Plane_0007F030 *)&second);
     third = walls[2].plane;
-    third.point.x -= third.normal.x * walls[2].depth;
-    third.point.y -= third.normal.y * walls[2].depth;
-    third.point.z -= third.normal.z * walls[2].depth;
+    third.point.x = third.point.x - (third.normal.x * walls[2].depth);
+    third.point.y = third.point.y - (third.normal.y * walls[2].depth);
+    third.point.z = third.point.z - (third.normal.z * walls[2].depth);
     third.distance = func_0014C800(&third.point, &third.normal);
     if (!func_0014C100(&a, (Segment_0006F8C0 *)&edge, &walls[2].plane) ||
         !func_0014C100(&b, (Segment_0006F8C0 *)&cut, &third)) {

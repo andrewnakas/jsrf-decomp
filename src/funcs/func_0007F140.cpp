@@ -1,4 +1,3 @@
-/* fuzzy: 89.9 */
 struct Vector3 {
     float x;
     float y;
@@ -20,13 +19,21 @@ struct Line_00019800 {
     float unknown_1c;
 };
 
+// The same line as func_0014BE90 takes it.
+struct Segment_0006F8C0 {
+    Vector3 point;
+    float unknown_0c;
+    Vector3 direction;
+    float unknown_1c;
+};
+
 // A wall's face as the move keeps it (0x20 bytes).
 struct Face_00082FB0 {
     Plane_0007F030 plane;
     float unknown_1c;
 };
 
-// One wall of a move (0x124 bytes; the player passes them in a row): its face and how pulledPoint the move reaches into it.
+// One wall of a move (0x124 bytes; the player passes them in a row): its face and how far the move reaches into it.
 struct Move_0007F110 {
     Face_00082FB0 face;
     float length;
@@ -34,7 +41,7 @@ struct Move_0007F110 {
 };
 
 float func_00019800(Line_00019800 *line, const Plane_0007F030 *a, const Plane_0007F030 *b);
-float func_0014BE90(Vector3 *a, Vector3 *b, const Line_00019800 *first, const Line_00019800 *second);
+float func_0014BE90(Vector3 *a, Vector3 *b, const Segment_0006F8C0 *first, const Segment_0006F8C0 *second);
 float func_0014C7F0(float value);
 float __fastcall func_0014C800(const Vector3 *a, const Vector3 *b);
 
@@ -60,21 +67,21 @@ void Object_000A1C50::func_0007F140(Vector3 *out, const Move_0007F110 *move)
     }
     Face_00082FB0 first = move->face;
     Line_00019800 pulled;
-    first.plane.point.x -= first.plane.normal.x * move->length;
-    first.plane.point.y -= first.plane.normal.y * move->length;
-    first.plane.point.z -= first.plane.normal.z * move->length;
+    first.plane.point.x = first.plane.point.x - (first.plane.normal.x * move->length);
+    first.plane.point.y = first.plane.point.y - (first.plane.normal.y * move->length);
+    first.plane.point.z = first.plane.point.z - (first.plane.normal.z * move->length);
     first.plane.distance = func_0014C800(&first.plane.point, &first.plane.normal);
     Face_00082FB0 second = move[1].face;
-    second.plane.point.x -= second.plane.normal.x * move[1].length;
-    second.plane.point.y -= second.plane.normal.y * move[1].length;
-    second.plane.point.z -= second.plane.normal.z * move[1].length;
+    second.plane.point.x = second.plane.point.x - (second.plane.normal.x * move[1].length);
+    second.plane.point.y = second.plane.point.y - (second.plane.normal.y * move[1].length);
+    second.plane.point.z = second.plane.point.z - (second.plane.normal.z * move[1].length);
     second.plane.distance = func_0014C800(&second.plane.point, &second.plane.normal);
     Line_00019800 meet;
     func_00019800(&meet, &move->face.plane, &move[1].face.plane);
     func_00019800(&pulled, &first.plane, &second.plane);
     Vector3 meetPoint;
     Vector3 pulledPoint;
-    func_0014BE90(&meetPoint, &pulledPoint, &meet, &pulled);
+    func_0014BE90(&meetPoint, &pulledPoint, (Segment_0006F8C0 *)&meet, (Segment_0006F8C0 *)&pulled);
     out->x = meetPoint.x - pulledPoint.x;
     out->y = meetPoint.y - pulledPoint.y;
     out->z = meetPoint.z - pulledPoint.z;

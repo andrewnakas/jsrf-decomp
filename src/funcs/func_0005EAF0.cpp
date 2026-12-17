@@ -1,4 +1,3 @@
-/* fuzzy: 99.0 */
 double func_0017C61D(double value);
 double func_0017C54F(double value);
 unsigned int func_0014C690(float value);
@@ -47,7 +46,7 @@ void func_0005EAF0(void *target, Motion_0005F060 *first, float firstTime, Motion
     blendSample.keys = blend->keys;
     blendSample.first = b1;
     blendSample.second = b2;
-    blendSample.blend = blendTime - (float)(int)func_0014C690((float)func_0017C61D(blendTime));
+    blendSample.blend = (blendTime - (float)(int)func_0014C690((float)func_0017C61D(blendTime)));
 
     firstKeys = first->keys;
     func_0005E270(target, &firstKeys, *(int *)&firstTime, &secondSample, &blendSample);

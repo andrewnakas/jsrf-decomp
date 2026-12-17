@@ -1,4 +1,3 @@
-/* fuzzy: 98.3 */
 struct Viewport {
     long x;
     long y;
@@ -53,7 +52,7 @@ void Object_001E0F00::func_00153A90()
     float scaled = (float)(int)((unsigned long)data_00264ED0.height >> 1) * value_60;
     int vertAngle = func_0014C7D0(scaled, value_50);
     data_00264E78 = 1.0f / func_0014C640(vertAngle);
-    data_00264E7C = (scaled * value_54) / (float)(int)((unsigned long)data_00264ED0.width >> 1);
+    data_00264E7C = scaled * value_54 / (float)(int)((unsigned long)data_00264ED0.width >> 1);
     data_00264E90 = 1.0f / func_0014C640(vertAngle);
     data_00264E94 = -data_00264E7C;
     data_00264E98 = value_64;
