@@ -1,4 +1,3 @@
-/* fuzzy: 98.9 */
 struct Vector3 {
     float x;
     float y;
@@ -242,6 +241,8 @@ struct Object_0003F760 : Node {
     }
 
     void func_0003F9E0(int pass);
+
+    Owner_0003F9E0 * read_owner() const { return owner; }
 };
 
 // Pass 6: when the effect entry (key +0x58) has parts to show, fills the batch's tables from the entry's three bits
@@ -287,12 +288,12 @@ void Object_0003F760::func_0003F9E0(int pass)
                         for (unsigned int j = 0; j < shown->count; j++) {
                             if (record->weights[j] > 0.0f) {
                                 Vector3 position;
-                                position.x = (owner->points[j].position.x - owner->position.x) * record->blend +
-                                             owner->position.x;
-                                position.y = (owner->points[j].position.y - owner->position.y) * record->blend +
-                                             owner->position.y;
-                                position.z = (owner->points[j].position.z - owner->position.z) * record->blend +
-                                             owner->position.z;
+                                position.x = (read_owner()->points[j].position.x - read_owner()->position.x) * record->blend +
+                                             read_owner()->position.x;
+                                position.y = (read_owner()->points[j].position.y - read_owner()->position.y) * record->blend +
+                                             read_owner()->position.y;
+                                position.z = (read_owner()->points[j].position.z - read_owner()->position.z) * record->blend +
+                                             read_owner()->position.z;
                                 func_001BA9C0();
                                 func_001BAAA0(&position.x);
                                 func_001BB3D0();
