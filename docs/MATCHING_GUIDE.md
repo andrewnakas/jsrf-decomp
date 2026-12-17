@@ -562,6 +562,12 @@ the unit that proves it.
   (`func_000D9220`).
 - An array pointer read from an address-taken local struct is reloaded on every pass of a loop; copied to a
   pointer local before the loop it becomes retail's single advancing pointer (`func_000E5EA0`).
+- Parentheses that leave the value alone still change the code of float expressions. `x = x - (n * d);` and
+  `x -= (n * d);` give one order of loads, stores, pops and `lea`, `x -= n * d;` gives another. The same goes for a
+  difference (`level = (1.0f - fade);`, `func_001191D0`), an argument (`f((time + 8.0f))`, `func_000EAFC0`) and a whole
+  right-hand side with a call in it (`func_0005EAF0`). It also works the other way: `func_00153A90` needed a pair
+  removed. Neighbouring lines often have to change together: in `func_0007F140` (89.9% before) one wrapped product
+  closed less than half of the difference, in `func_00082FB0` all nine are wrapped. Try it when only the order differs.
 - x87 stack slots follow how often each value is used, not the order of declaration; a separate temporary
   changed them to retail's (`func_00044F00`).
 - Quad drawers match when each vertex field repeats its sum inline (`x + w[i]`): the compiler merges the
