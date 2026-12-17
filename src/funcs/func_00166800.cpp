@@ -1,4 +1,3 @@
-/* fuzzy: 89.8 */
 /* sym: ??0Object_001E3828@@QAE@PAUUnknown@@@Z = 0x00167D60 */
 /* const: 0x6c479 */
 struct Unknown;
@@ -41,38 +40,39 @@ struct DirectInput8 {
 // released again and E_OUTOFMEMORY is returned. Keeps the first argument and marks the object ready with 0x800.
 long __stdcall DirectInput8::func_00166800(void *argument1, void *argument2)
 {
-    if (ready)
-        return 0x800401f1;
-    unsigned long version = (unsigned long)argument2;
     long result;
-    if (version == 0x800) {
-        if (!data_00265190) {
-            func_001BD5FA(0, 0);
-            data_00265190 = 1;
-        }
-        for (unsigned int i = 0; i < 4; ++i) {
-            entries[i] = new Object_001E3828(0);
-            if (!entries[i]) {
-                result = 0x8007000e;
-                break;
+    if (ready) {
+        result = 0x800401f1;
+    } else {
+        unsigned long version = (unsigned long)argument2;
+        if (version == 0x800) {
+            if (!data_00265190) {
+                func_001BD5FA(0, 0);
+                data_00265190 = 1;
             }
-            result = 0;
-        }
-        if (result < 0) {
-            for (unsigned int j = 0; j < 4; ++j) {
-                if (entries[j]) {
-                    entries[j]->slot2();
-                    entries[j] = 0;
+            for (unsigned int i = 0; i < 4; ++i) {
+                entries[i] = new Object_001E3828(0);
+                if (entries[i])
+                    result = 0;
+                else
+                    result = 0x8007000e;
+                if (result < 0)
+                    break;
+            }
+            if (result >= 0) {
+                argument = argument1;
+                ready = (void *)0x800;
+            } else {
+                for (unsigned int j = 0; j < 4; ++j) {
+                    if (entries[j]) {
+                        entries[j]->slot2();
+                        entries[j] = 0;
+                    }
                 }
             }
-            return result;
+        } else {
+            result = version > 0x800 ? 0x8007047e : 0x80004005;
         }
-        argument = argument1;
-        ready = (void *)0x800;
-    } else if (version > 0x800) {
-        result = 0x8007047e;
-    } else {
-        result = 0x80004005;
     }
     return result;
 }
