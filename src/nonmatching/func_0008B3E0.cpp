@@ -1,4 +1,4 @@
-/* fuzzy: 72.8 */
+/* fuzzy: 95.0 */
 struct Vector3 {
     float x;
     float y;
@@ -187,12 +187,13 @@ struct Object_000A1C50 {
 // moving-triangle attachment for an edge contact, and the contact point as the new position; gives 1, or 0 for no
 // contact.
 //
-// Not matching yet: the frame is 0x84 against retail's 0x88 and the vectors sit in another order, so most stack
-// offsets differ, and some registers differ. Retail's offset vector reuses the turned axis's slot, which the inline
-// TurnedForward gives (its axis dies with it); retail keeps one more four-byte slot than this source. Retail keeps the triangle pointer in edx across the call to func_000881C0 and pushes it again for
-// func_00088400; with func_000881C0's body riding along below the compiler does the same. Retail also orders the
-// two edge cases' triangle arguments differently (the target ray passes the edge, then its corners; the side ray
-// the corners, then the edge); the source keeps both orders.
+// Not matching yet: retail tests the two path sweeps' results with `test eax, eax` where this source compares them with
+// the register that holds zero, and keeps `result` two slots lower (+0x24), stored after func_000194B0 returns. The
+// three model points and the raised one are one array (retail +0x4c to +0x7b). Retail's offset vector reuses the
+// turned axis's slot, which the inline TurnedForward gives (its axis dies with it). Retail keeps the triangle pointer
+// in edx across the call to func_000881C0 and pushes it again for func_00088400; with func_000881C0's body riding
+// along below the compiler does the same. Retail also orders the two edge cases' triangle arguments differently (the
+// target ray passes the edge, then its corners; the side ray the corners, then the edge); the source keeps both orders.
 int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *target, Plane_0007F030 *plane)
 {
     Vector3 forward;
@@ -203,45 +204,42 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
     func_001BB2E0(angles[0]);
     func_001BB380(angles[2]);
     func_001BB330(angles[1]);
-    Vector3 low;
-    Vector3 left;
-    Vector3 right;
-    func_001BAB20(&low, &model->points[0]);
-    func_001BAB20(&left, &model->points[1]);
-    func_001BAB20(&right, &model->points[2]);
-    float height;
+    Vector3 points[4];
+    func_001BAB20(&points[0], &model->points[0]);
+    func_001BAB20(&points[1], &model->points[1]);
+    func_001BAB20(&points[2], &model->points[2]);
     if (speed_cd4 >= 0.0f) {
-        height = *(float *)(table_c90 + (index_1168 + 2) * 0x98) + speed_cd4;
+        func_001BAA60(0.0f, 0.0f, *(float *)(table_c90 + (index_1168 + 2) * 0x98) + speed_cd4);
     } else {
-        height = speed_cd4 - *(float *)(table_c90 + (index_1168 + 2) * 0x98);
+        func_001BAA60(0.0f, 0.0f, speed_cd4 - *(float *)(table_c90 + (index_1168 + 2) * 0x98));
     }
-    func_001BAA60(0.0f, 0.0f, height);
-    Vector3 high;
-    func_001BAB20(&high, &model->points[0]);
+    func_001BAB20(&points[3], &model->points[0]);
     func_001BAA50();
 
-    int hit = 0;
     int result = 0;
-    if (func_0014C530(&low, &high) > 0.0f && value_b98 == 0 && value_b04 == 0) {
+    if (func_0014C530(&points[0], &points[3]) > 0.0f && value_b98 == 0 && value_b04 == 0) {
         Hits_000F4390 hits;
         int found;
         if (state_e50 == 5) {
             Vector3 offset;
-            offset.x = high.x - low.x;
-            offset.y = high.y - low.y;
-            offset.z = high.z - low.z;
-            found = data_0022FCE8.func_00018920(&shape, &low, &high,
+            offset.x = points[3].x - points[0].x;
+            offset.y = points[3].y - points[0].y;
+            offset.z = points[3].z - points[0].z;
+            found = data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
                                                 *(float *)(table_c90 + index_1168 * 0x98 + 0x140), &hits,
                                                 (int)&offset, 0, 0x3f, -1);
         } else {
-            found = data_0022FCE8.func_00018920(&shape, &low, &high,
-                                                *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
-                                                (int)&forward, 0, 0x3b, -1) ||
-                    data_0022FCE8.func_00018920(&shape, &left, &right,
+            found = data_0022FCE8.func_00018920(&shape, &points[0], &points[3],
                                                 *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
                                                 (int)&forward, 0, 0x3b, -1);
+            if (!found) {
+                found = data_0022FCE8.func_00018920(&shape, &points[1], &points[2],
+                                                *(float *)(table_c90 + index_1168 * 0x98 + 0x13c), &hits,
+                                                (int)&forward, 0, 0x3b, -1);
+            }
         }
         if (found) {
+            int hit = 0;
             float best = 100.0f;
             for (unsigned int i = 0; i < hits.count; i++) {
                 if (best > hits.items[i].distance) {
@@ -287,8 +285,8 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
     Vector3 normal;
     int flags;
     int attr;
-    if (func_0014C530(target, &low) > 0.0f &&
-        data_0022FCE8.func_00018260((Model_00018260 *)&shape, target, &low, &contacts, 0x3293, -1)) {
+    if (func_0014C530(target, &points[0]) > 0.0f &&
+        data_0022FCE8.func_00018260((Model_00018260 *)&shape, target, &points[0], &contacts, 0x3293, -1)) {
         result = 1;
         if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&contacts, (Contact_000C4A90 **)&nearest)) {
             EdgeContact_0008C790 *edge = (EdgeContact_0008C790 *)nearest;
@@ -310,7 +308,7 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
             func_0014BD80(plane, &face->corners[0], &face->corners[1], &face->corners[2]);
             value_a8c = -1;
         }
-    } else if (data_0022FCE8.func_00018260((Model_00018260 *)&shape, &left, &right, &contacts, 0x3293, -1)) {
+    } else if (data_0022FCE8.func_00018260((Model_00018260 *)&shape, &points[1], &points[2], &contacts, 0x3293, -1)) {
         result = 1;
         if (data_0022FCE8.func_000194B0((Hits_000C4C60 *)&contacts, (Contact_000C4A90 **)&nearest)) {
             EdgeContact_0008C790 *edge = (EdgeContact_0008C790 *)nearest;
@@ -332,38 +330,38 @@ int Object_000A1C50::func_0008B3E0(Vector3 *position, int *angles, Vector3 *targ
             func_0014BD80(plane, &face->corners[0], &face->corners[1], &face->corners[2]);
             value_a8c = -1;
         }
-    } else {
-        return result;
     }
 
-    angles[0] = ((Object_0007EBC0 *)this)->func_0007EBC0(&normal);
-    angles[2] = func_0007EBE0(&normal);
-    value_1128 = func_0007ED30(angles);
-    if (flags & 0x10) {
-        value_1120 = 0;
-        value_a7c = func_0007EC20(angles[1], &normal);
-        value_a84 = 0;
-        angles[0] = 0;
-        angles[2] = 0;
-    } else {
-        value_1120 = func_0007EC20(angles[1], &normal);
-        if (flags & 0x2000) {
-            value_1120 = value_1120 < 0 ? value_1120 : -value_1120;
+    if (result) {
+        angles[0] = ((Object_0007EBC0 *)this)->func_0007EBC0(&normal);
+        angles[2] = func_0007EBE0(&normal);
+        value_1128 = func_0007ED30(angles);
+        if (flags & 0x10) {
+            value_1120 = 0;
+            value_a7c = func_0007EC20(angles[1], &normal);
+            value_a84 = 0;
+            angles[0] = 0;
+            angles[2] = 0;
+        } else {
+            value_1120 = func_0007EC20(angles[1], &normal);
+            if (flags & 0x2000) {
+                value_1120 = -(value_1120 < 0 ? -value_1120 : value_1120);
+            }
+            value_a7c = 0;
+            value_a84 = func_0007ECF0(&normal);
         }
-        value_a7c = 0;
-        value_a84 = func_0007ECF0(&normal);
+        if (triA != 0 && triB != 0 && triPt != 0) {
+            func_000881C0(&vec_190, triA, triB, triPt);
+            value_19c = func_00088400((Triangle_00088400 *)triA, (Triangle_00088400 *)triB, (Angles_00088400 *)angles);
+        } else {
+            vec_190.x = 0.0f;
+            vec_190.y = 0.0f;
+            vec_190.z = 0.0f;
+        }
+        value_112c = attr;
+        value_a78 = flags;
+        *position = point;
     }
-    if (triA != 0 && triB != 0 && triPt != 0) {
-        func_000881C0(&vec_190, triA, triB, triPt);
-        value_19c = func_00088400((Triangle_00088400 *)triA, (Triangle_00088400 *)triB, (Angles_00088400 *)angles);
-    } else {
-        vec_190.x = 0.0f;
-        vec_190.y = 0.0f;
-        vec_190.z = 0.0f;
-    }
-    value_112c = attr;
-    value_a78 = flags;
-    *position = point;
     return result;
 }
 
