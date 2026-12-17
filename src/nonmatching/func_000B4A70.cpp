@@ -1,4 +1,4 @@
-/* fuzzy: 92.9 */
+/* fuzzy: 93.2 */
 struct Vector3 {
     float x;
     float y;
@@ -120,7 +120,7 @@ void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
 
     int oldYaw = object->yaw;
     midVec(object->pos, back, front);
-    object->yaw = func_0014C7D0(delta.x * -1.0f, delta.z * -1.0f);
+    object->yaw = func_0014C7D0((delta.x * -1.0f), delta.z * -1.0f);
     if (front.y != back.y) {
         object->pitch = func_0014C7D0(dy, object->wheelbase);
     }

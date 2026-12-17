@@ -1,4 +1,4 @@
-/* fuzzy: 97.8 */
+/* fuzzy: 98.2 */
 struct Vector3 {
     float x;
     float y;
@@ -82,7 +82,7 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
     object->position.x = (rear.x + front.x) * 0.5f;
     object->position.y = (rear.y + front.y) * 0.5f;
     object->position.z = (rear.z + front.z) * 0.5f;
-    object->yaw = func_0014C7D0(delta.x * -1.0f, delta.z * -1.0f);
+    object->yaw = func_0014C7D0((delta.x * -1.0f), delta.z * -1.0f);
     if (front.y != rear.y) {
         object->pitch = func_0014C7D0(dy, object->length);
     }
