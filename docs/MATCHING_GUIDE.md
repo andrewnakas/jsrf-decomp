@@ -590,6 +590,11 @@ the unit that proves it.
   (`func_00016A30`).
 - The same call or the same tail written out in every switch case (then `break`) and one shared copy after the
   switch merge to the same blocks but give different registers (`func_0012B0A0`, `func_001247F0`).
+  This also holds for a switch that only picks a value, or fills a block, before one shared call or run of stores.
+  In `func_00159890` each of the eight cases makes its own last call: retail keeps one copy of the call with its
+  pushes mixed into that case's stores, and the other cases jump to a shared copy. In `func_00150170` each case
+  makes the stores and returns 0 itself; a `break` to one `return 0` after the switch leaves two instructions
+  different. Try this first on a switch whose cases differ only in a constant.
 - A conditional expression in one of several stores through the same base (`p[3] = x ? 0 : 0xff`) moves the
   loop's strength-reduced base away from that store; an if/else with two stores keeps retail's `+3` pointer as the
   base (`func_0012DFC0`).
