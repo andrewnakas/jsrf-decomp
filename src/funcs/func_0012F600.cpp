@@ -1,4 +1,3 @@
-/* fuzzy: 96.7 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -408,8 +407,7 @@ void Object_00127E60::func_0012F600()
         } else {
             color = (int)(menu->alpha * 255.0f) << 24 | 0xffffff;
         }
-        if (menu->shown[0x79] == 1) {
-            if (menu->value_1e0 == 0) {
+        if (menu->shown[0x79] == 1 && menu->value_1e0 == 0) {
                 menu->func_0012DE40(8);
                 int value = data_00228694[cursor] - (menu->value_438 >> 14);
                 switch (data_001FC724.func_00043700()) {
@@ -467,7 +465,6 @@ void Object_00127E60::func_0012F600()
                 func_0012F4D0(value, 205.0f, 140.0f);
             break;
                 }
-            }
         } else if (menu->value_1e0 == 0) {
             func_0003D610(48.0f, 378.0f, 1.0f, color, 0.8f, 0.8f, *data_00227B48[data_001FC724.func_00043700()]);
             func_0003D610(90.0f, 173.0f, 1.0f, color, 0.8f, 0.8f, *data_00227BA8[data_001FC724.func_00043700()]);
