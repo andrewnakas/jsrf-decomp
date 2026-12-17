@@ -1,4 +1,3 @@
-/* fuzzy: 80.9 */
 /* sym: ??0Object_000C5B50@@QAE@PAUNode@@HI@Z = 0x000C5830 */
 /* sym: ??0Object_000C1270@@QAE@XZ = 0x000C0E00 */
 struct Node {
@@ -16,8 +15,16 @@ struct Message_000C0880;
 struct Message_000C07B0;
 struct Message_000C08F0;
 struct Message_000C0980;
-struct Target_000C0A20;
-struct Message_000C0A20;
+struct Target_000C0A20 {
+    char unknown_00[0x98];
+    int timer;
+    char unknown_9c[8];
+    unsigned int flags;
+};
+struct Message_000C0A20 {
+    char unknown_00[0xc];
+    int value;
+};
 
 struct Object_000C5B50 : Node {
     Object_000C5B50(Node *owner, int id, unsigned int flags);
@@ -168,4 +175,19 @@ int Object_000C0A20::func_000C0B30(Node *parent, Desc_000C0B30 *desc, int flag)
     }
 
     return id;
+}
+
+void Object_000C0A20::func_000C0A20(Target_000C0A20 *target, Message_000C0A20 *message)
+{
+    target->timer = message->value;
+    if (target->timer <= 0) {
+        target->timer = 0;
+        target->flags |= 0x2020;
+    }
+}
+
+void Object_000C0A20::func_000C0A60(Target_000C0A20 *target, Message_000C0A20 *)
+{
+    target->timer = 0;
+    target->flags |= 0x2020;
 }
