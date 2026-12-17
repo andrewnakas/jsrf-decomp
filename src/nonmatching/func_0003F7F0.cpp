@@ -1,4 +1,4 @@
-/* fuzzy: 63.2 */
+/* fuzzy: 63.8 */
 // One part of an effect entry (0xb8 bytes).
 struct Part_0003EE90 {
     char unknown_00[0x90];
@@ -27,12 +27,10 @@ struct Object_0003E750 {
 
     Entry_0003E720 *find(int key)
     {
-        int index = key & 0xff;
-        for (Entry_0003E720 *entry = buckets[index]; entry; entry = entry->next) {
-            if (entry->key == key)
-                return entry;
-        }
-        return 0;
+        Entry_0003E720 *entry = buckets[key & 0xff];
+        while (entry && entry->key != key)
+            entry = entry->next;
+        return entry;
     }
 };
 

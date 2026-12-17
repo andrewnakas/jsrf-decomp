@@ -1,4 +1,3 @@
-/* fuzzy: 89.8 */
 void *__cdecl operator new(unsigned int size);
 void *__stdcall func_0006EBB0(unsigned int size);
 
@@ -124,7 +123,7 @@ struct Object_00047470 {
     unsigned int unknown_70;
 };
 
-extern int data_0020C3CC[];
+extern unsigned int data_0020C3CC[4];
 
 // The class whose table is at 0x1CA5A8.
 struct Object_00040540 : Object_00047470 {
@@ -143,8 +142,8 @@ void Object_00040540::func_00040590(void *argument, Bone_00047D40 *bone, Frame_0
     single->unknown_00 = handle;
     single->unknown_04 = 0;
     unsigned int count;
-    Record_00040590 *record = buffer->records;
     if (unknown_18 < 2) {
+        Record_00040590 *record = buffer->records;
         VertexA_00040590 *vertex;
         surface->slot6(handle, (void **)&vertex, &count, 0);
         for (unsigned int i = 0; i < count; i++, vertex++, record++) {
@@ -152,6 +151,7 @@ void Object_00040540::func_00040590(void *argument, Bone_00047D40 *bone, Frame_0
             vertex->level = record->level * (1.0f / 255.0f);
         }
     } else {
+        Record_00040590 *record = buffer->records;
         VertexB_00040590 *vertex;
         surface->slot6(handle, (void **)&vertex, &count, 0);
         for (unsigned int i = 0; i < count; i++, vertex++, record++) {
