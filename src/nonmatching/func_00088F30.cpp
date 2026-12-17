@@ -1,4 +1,4 @@
-/* fuzzy: 67.5 */
+/* fuzzy: 67.7 */
 struct Vector3 {
     float x;
     float y;
@@ -78,6 +78,7 @@ struct Wall_00082FB0 {
     unsigned int flags;
     int unknown_11c;
     int kind;
+    unsigned int size() const { return count; }
 };
 
 struct Object_0007F590 {
@@ -237,7 +238,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
     }
     for (i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
-            if (!walls[i].kind && func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count)) {
+            if (!walls[i].kind && func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].size())) {
                 unsigned int flagged = walls[i].flags & 0x100;
                 if (flagged && !(walls[j].flags & 0x100)) {
                     count--;
