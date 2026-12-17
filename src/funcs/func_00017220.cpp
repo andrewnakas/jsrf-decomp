@@ -1,4 +1,3 @@
-/* fuzzy: 80.1 */
 struct Vector3 {
     float x;
     float y;
@@ -78,48 +77,45 @@ struct Object_00016200 {
 // first corners when given.
 int Object_00016200::func_00017220(Box_00016F40 *a, Box_00016F40 *b, float *depth)
 {
-    Sphere_000169D0 boundA;
-    Sphere_000169D0 boundB;
+    Sphere_000169D0 bound[2];
     Vector3 point;
     Vector3 offset;
-    Triangle_0006F8C0 facesA[12];
-    Triangle_0006F8C0 facesB[12];
-    Segment_0006F8C0 edgesA[12];
-    Segment_0006F8C0 edgesB[12];
+    Triangle_0006F8C0 faces[2][12];
+    Segment_0006F8C0 edges[2][12];
     unsigned int i;
     unsigned int j;
-    boundA.centre.x = 0;
-    boundA.centre.y = 0;
-    boundA.centre.z = 0;
+    *(int *)&bound[0].centre.x = 0;
+    *(int *)&bound[0].centre.y = 0;
+    *(int *)&bound[0].centre.z = 0;
     for (i = 0; i < 8; i++) {
-        func_0014C300(&boundA.centre, &boundA.centre, &a->corners[i]);
+        func_0014C300(&bound[0].centre, &bound[0].centre, &a->corners[i]);
     }
-    boundA.centre.x = boundA.centre.x * 0.125f;
-    boundA.centre.y = boundA.centre.y * 0.125f;
-    boundA.centre.z = boundA.centre.z * 0.125f;
-    boundA.radius = 0.0f;
+    bound[0].centre.x = bound[0].centre.x * 0.125f;
+    bound[0].centre.y = bound[0].centre.y * 0.125f;
+    bound[0].centre.z = bound[0].centre.z * 0.125f;
+    bound[0].radius = 0.0f;
     for (i = 0; i < 8; i++) {
-        boundA.radius = func_0014C850(boundA.radius, func_0014C530(&boundA.centre, &a->corners[i]));
+        bound[0].radius = func_0014C850(bound[0].radius, func_0014C530(&bound[0].centre, &a->corners[i]));
     }
-    boundB.centre.x = 0;
-    boundB.centre.y = 0;
-    boundB.centre.z = 0;
+    *(int *)&bound[1].centre.x = 0;
+    *(int *)&bound[1].centre.y = 0;
+    *(int *)&bound[1].centre.z = 0;
     for (i = 0; i < 8; i++) {
-        func_0014C300(&boundB.centre, &boundB.centre, &b->corners[i]);
+        func_0014C300(&bound[1].centre, &bound[1].centre, &b->corners[i]);
     }
-    boundB.centre.x = boundB.centre.x * 0.125f;
-    boundB.centre.y = boundB.centre.y * 0.125f;
-    boundB.centre.z = boundB.centre.z * 0.125f;
-    boundB.radius = 0.0f;
+    bound[1].centre.x = bound[1].centre.x * 0.125f;
+    bound[1].centre.y = bound[1].centre.y * 0.125f;
+    bound[1].centre.z = bound[1].centre.z * 0.125f;
+    bound[1].radius = 0.0f;
     for (i = 0; i < 8; i++) {
-        boundB.radius = func_0014C850(boundB.radius, func_0014C530(&boundB.centre, &b->corners[i]));
+        bound[1].radius = func_0014C850(bound[1].radius, func_0014C530(&bound[1].centre, &b->corners[i]));
     }
     for (i = 0; i < 12; i++) {
-        func_0014BE70(&facesA[i], &a->corners[data_001EB9B8[i][0]], &a->corners[data_001EB9B8[i][1]],
+        func_0014BE70(&faces[0][i], &a->corners[data_001EB9B8[i][0]], &a->corners[data_001EB9B8[i][1]],
                       &a->corners[data_001EB9B8[i][2]]);
     }
     for (i = 0; i < 12; i++) {
-        func_0014BE70(&facesB[i], &b->corners[data_001EB9B8[i][0]], &b->corners[data_001EB9B8[i][1]],
+        func_0014BE70(&faces[1][i], &b->corners[data_001EB9B8[i][0]], &b->corners[data_001EB9B8[i][1]],
                       &b->corners[data_001EB9B8[i][2]]);
     }
     if (depth) {
@@ -128,7 +124,7 @@ int Object_00016200::func_00017220(Box_00016F40 *a, Box_00016F40 *b, float *dept
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 12; j++) {
             func_0014C4C0(&offset, &b->corners[data_001EB9B8[j][0]], &a->corners[i]);
-            if (func_0014C800(&offset, &facesB[j].normal) <= 0.0f)
+            if (func_0014C800(&offset, &faces[1][j].normal) <= 0.0f)
                 break;
         }
         if (j == 12)
@@ -137,30 +133,30 @@ int Object_00016200::func_00017220(Box_00016F40 *a, Box_00016F40 *b, float *dept
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 12; j++) {
             func_0014C4C0(&offset, &a->corners[data_001EB9B8[j][0]], &b->corners[i]);
-            if (func_0014C800(&offset, &facesA[j].normal) <= 0.0f)
+            if (func_0014C800(&offset, &faces[0][j].normal) <= 0.0f)
                 break;
         }
         if (j == 12)
             return 1;
     }
     for (i = 0; i < 12; i++) {
-        func_0014B910(&edgesA[i], &a->corners[data_001EBA48[i][0]], &a->corners[data_001EBA48[i][1]]);
+        func_0014B910(&edges[0][i], &a->corners[data_001EBA48[i][0]], &a->corners[data_001EBA48[i][1]]);
     }
     for (i = 0; i < 12; i++) {
-        func_0014B910(&edgesB[i], &b->corners[data_001EBA48[i][0]], &b->corners[data_001EBA48[i][1]]);
+        func_0014B910(&edges[1][i], &b->corners[data_001EBA48[i][0]], &b->corners[data_001EBA48[i][1]]);
     }
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 12; j++) {
-            if (func_0014C100(&point, &edgesA[i], &facesB[j]) && func_0014B800(&edgesA[i], &point) &&
-                func_0014BCB0(&facesB[j], &point)) {
+            if (func_0014C100(&point, &edges[0][i], &faces[1][j]) && func_0014B800(&edges[0][i], &point) &&
+                func_0014BCB0(&faces[1][j], &point)) {
                 return 1;
             }
         }
     }
     for (i = 0; i < 12; i++) {
         for (j = 0; j < 12; j++) {
-            if (func_0014C100(&point, &edgesB[i], &facesA[j]) && func_0014B800(&edgesB[i], &point) &&
-                func_0014BCB0(&facesA[j], &point)) {
+            if (func_0014C100(&point, &edges[1][i], &faces[0][j]) && func_0014B800(&edges[1][i], &point) &&
+                func_0014BCB0(&faces[0][j], &point)) {
                 return 1;
             }
         }
