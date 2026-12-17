@@ -1,4 +1,4 @@
-/* fuzzy: 73.1 */
+/* fuzzy: 75.6 */
 // The mouse data the device returns (DirectInput's DIMOUSESTATE): three axes, then four buttons.
 struct MouseState {
     long axes[3];
@@ -35,7 +35,6 @@ struct Object_001E2008 {
 // counters, then the same for the axes (moving counts as held); counts idle frames while nothing was active.
 long __stdcall Object_001E2008::func_00165AB0()
 {
-    MouseState *input = &raw;
     MouseCounters *state = &counters;
     MouseCounters *repeat = &repeats;
     bool idle = true;
@@ -43,7 +42,7 @@ long __stdcall Object_001E2008::func_00165AB0()
 
     for (i = 0; i < buttonCount; ++i)
     {
-        if (input->buttons[i])
+        if (raw.buttons[i])
         {
             if (state->buttons[i] > 0)
                 ++state->buttons[i];
@@ -93,7 +92,7 @@ long __stdcall Object_001E2008::func_00165AB0()
 
     for (i = 0; i < axisCount; ++i)
     {
-        if (input->axes[i])
+        if (raw.axes[i])
         {
             if (state->axes[i] > 0)
                 ++state->axes[i];
