@@ -1,4 +1,3 @@
-/* fuzzy: 99.1 */
 struct Device_00251D6C {
     virtual void __stdcall slot0();
     virtual void __stdcall slot1();
@@ -34,7 +33,7 @@ struct Device_00251D6C {
     virtual void __stdcall slot31(unsigned int value, float first, float second);
 };
 
-struct Cell_00123460 {
+struct Cell_001209E0 {
     int id;
     unsigned char layer;
     char unknown_05;
@@ -52,7 +51,7 @@ struct Cell_00123460 {
     float scaleZ;
 };
 
-struct Pose_00123460 {
+struct Pose_001209E0 {
     int tilt;
     int turn;
     int angle;
@@ -106,7 +105,7 @@ struct Object_00120420 {
     char unknown_10ec[0x61c];
     Model_00123460 *models[0x100];
 
-    void func_00123460(Cell_00123460 *cell, Pose_00123460 *pose);
+    void func_00123460(Cell_001209E0 *cell, Pose_001209E0 *pose);
 };
 
 extern Device_00251D6C *data_00251D6C;
@@ -142,7 +141,7 @@ static inline int pieceGroup(int id)
 // at +0x10e0 (raised by data_00226718[kind] + 9), turns and scales it, then draws the model of its id (group base
 // 36 x +6, 0xb4 + 58 x +6 or 0xee, models at +0x1708) and, for layer 1 or 2, the group's extra model 91 or 92 after
 // the base, all with the colour pair of +8 (+0x5dc and +0x49c tables).
-void Object_00120420::func_00123460(Cell_00123460 *cell, Pose_00123460 *pose)
+void Object_00120420::func_00123460(Cell_001209E0 *cell, Pose_001209E0 *pose)
 {
     Settings_00123460 settings = {2, 0, 0};
     data_00251D6C->slot31(data_002266F8[pose->kind], 0.005f, 10000.0f);
@@ -152,13 +151,13 @@ void Object_00120420::func_00123460(Cell_00123460 *cell, Pose_00123460 *pose)
     float distance = func_0014CD80(z, x);
     int angle = func_0014C7D0(x, z);
     angle += (int)(pose->turn * 182.04445f);
-    z = func_0014C640(angle) * distance;
-    x = func_0014C620(angle) * distance;
+    z = (func_0014C640(angle) * distance);
+    x = (func_0014C620(angle) * distance);
     distance = func_0014CD80(y, z);
     angle = func_0014C7D0(z, y);
     angle += (int)(pose->tilt * 182.04445f);
-    y = func_0014C640(angle) * distance;
-    z = func_0014C620(angle) * distance;
+    y = (func_0014C640(angle) * distance);
+    z = (func_0014C620(angle) * distance);
     func_001BAA60(x + originX, y + originY, data_00226718[pose->kind] + originZ + z + 9.0f);
     func_001BB380(cell->roll);
     func_001BB330(cell->yaw - (int)(pose->turn * -182.04445f));

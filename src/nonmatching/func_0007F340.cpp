@@ -1,4 +1,4 @@
-/* fuzzy: 94.6 */
+/* fuzzy: 99.0 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Vector3 {
@@ -21,15 +21,15 @@ struct Object_000A1C50 {
 
 void Object_000A1C50::func_0007F340(Vector3 *out, const Move_0007F110 *move, int count)
 {
-    if (count != 0) {
+    if ((unsigned int)count > 0) {
         Vector3 sum;
-        sum.x = 0.0f;
-        sum.y = 0.0f;
-        sum.z = 0.0f;
+        *(int *)&sum.x = 0;
+        *(int *)&sum.y = 0;
+        *(int *)&sum.z = 0;
         for (unsigned int i = 0; i < (unsigned int)count; i++) {
-            sum.x += move[i].direction.x * move[i].length;
-            sum.y += move[i].length * move[i].direction.y;
-            sum.z += move[i].direction.z * move[i].length;
+            sum.x += (move[i].direction.x * move[i].length);
+            sum.y += (move[i].direction.y * move[i].length);
+            sum.z += (move[i].direction.z * move[i].length);
         }
         out->x = sum.x;
         out->y = sum.y;
