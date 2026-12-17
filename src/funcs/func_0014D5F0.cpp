@@ -1,5 +1,9 @@
-/* fuzzy: 92.3 */
 unsigned long __stdcall func_00192990(void *object);
+// Inline form of the release call: the copy of its argument shows in the registers of the second loop.
+static inline unsigned long Release(void *object)
+{
+    return func_00192990(object);
+}
 
 // The Direct3D device wrapper (table 0x1E0F00); data_002650D8 points at the one in use.
 struct Object_001E0F00 {
@@ -27,12 +31,12 @@ struct Object_001E1150 : Object_001E10E8 {
 void Object_001E1150::func_0014D5F0()
 {
     if (first) {
-        while (func_00192990(first))
+        while (Release(first))
             ;
         first = 0;
     }
     if (second) {
-        while (func_00192990(second))
+        while (Release(second))
             ;
         second = 0;
     }

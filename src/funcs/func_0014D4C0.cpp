@@ -1,4 +1,3 @@
-/* fuzzy: 91.8 */
 // The vertex statistics part at +4: func_001563A0 gives the vertex size of an FVF.
 struct Stats {
     unsigned int func_001563A0(unsigned long fvf);
@@ -6,8 +5,20 @@ struct Stats {
 // Create a vertex buffer and an index buffer.
 long __stdcall func_00199760(unsigned int length, unsigned long usage, unsigned long fvf, unsigned long pool,
                              void **buffer);
+// Inline forms of the two create calls: the copies of their arguments show in the registers retail uses after the
+// first call.
+static inline long CreateVertexBuffer(unsigned int length, unsigned long usage, unsigned long fvf,
+                                      unsigned long pool, void **buffer)
+{
+    return func_00199760(length, usage, fvf, pool, buffer);
+}
 long __stdcall func_00199720(unsigned int length, unsigned long usage, unsigned long format, unsigned long pool,
                              void **buffer);
+static inline long CreateIndexBuffer(unsigned int length, unsigned long usage, unsigned long format,
+                                     unsigned long pool, void **buffer)
+{
+    return func_00199720(length, usage, format, pool, buffer);
+}
 unsigned long __stdcall func_00192990(void *object);
 struct Object_001E0F00 {
     long func_00154EE0(void *resource);
@@ -55,7 +66,7 @@ long Object_001E1150::func_0014D4C0(unsigned long fvf, unsigned long vertices, u
             if ((fvf & 0xE) == 4)
                 usage = 0;
             void *vb = 0;
-            result = func_00199760(extra * vertices, usage, shader, 0, &vb);
+            result = CreateVertexBuffer(extra * vertices, usage, shader, 0, &vb);
             if (result >= 0) {
                 object = vb;
                 vertexCount = vertices;
@@ -63,7 +74,7 @@ long Object_001E1150::func_0014D4C0(unsigned long fvf, unsigned long vertices, u
         }
         if (indices) {
             void *ib = 0;
-            result |= func_00199720((indices * 2 + 0x1F) & ~0x1F, usage, 0x65, 0, &ib);
+            result |= CreateIndexBuffer((indices * 2 + 0x1F) & ~0x1F, usage, 0x65, 0, &ib);
             if (result < 0)
                 goto failed;
             resource = ib;

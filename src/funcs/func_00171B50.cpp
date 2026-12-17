@@ -1,4 +1,3 @@
-/* fuzzy: 80.2 */
 struct Guid;
 struct SoundBuffer;
 
@@ -6,6 +5,20 @@ struct SoundBuffer;
 long __stdcall func_0019F1D8(SoundBuffer *buffer, unsigned long *status);
 long __stdcall func_0019F1F4(SoundBuffer *buffer, unsigned long *play, unsigned long *write);
 long __stdcall func_0019F17C(SoundBuffer *buffer, unsigned long reserved1, unsigned long reserved2, unsigned long flags);
+struct SoundBuffer {
+    long Status(unsigned long *status)
+    {
+        return func_0019F1D8(this, status);
+    }
+    long Position(unsigned long *play, unsigned long *write)
+    {
+        return func_0019F1F4(this, play, write);
+    }
+    long Play(unsigned long reserved, unsigned long priority, unsigned long flags)
+    {
+        return func_0019F17C(this, reserved, priority, flags);
+    }
+};
 
 // The stream the buffer is filled from (+0x12c).
 struct Stream {
@@ -111,8 +124,8 @@ long __stdcall Object_001E3C08::func_00171B50()
     {
         unsigned long status;
         unsigned long position;
-        func_0019F1D8(buffer, &status);
-        func_0019F1F4(buffer, &position, 0);
+        buffer->Status(&status);
+        buffer->Position(&position, 0);
         if (status & 1)
         {
             if (stopFlags & 1)
@@ -144,14 +157,12 @@ long __stdcall Object_001E3C08::func_00171B50()
             {
                 if (blocks[position / blockSize & 1].stream == stream)
                 {
-                    long next = fade + fadeStep;
-                    if (next >= 10000)
-                    {
+                    if (fade + fadeStep >= 10000) {
                         fade = 10000;
                         fadeFlags &= ~4;
+                    } else {
+                        fade += fadeStep;
                     }
-                    else
-                        fade = next;
                     func_00170890(fade);
                 }
             }
@@ -171,7 +182,7 @@ long __stdcall Object_001E3C08::func_00171B50()
                 }
                 else if ((caps & 1) && !(caps & 4) && !(status & 1))
                 {
-                    result = func_0019F17C(buffer, 0, 0, 1);
+                    result = buffer->Play(0, 0, 1);
                     if (result >= 0)
                         result = func_00171A20(position / blockSize - 1 & 1);
                 }
@@ -183,16 +194,16 @@ long __stdcall Object_001E3C08::func_00171B50()
             listener->slot4();
         if (result >= 0 && !(caps & 4) && (status & 1))
         {
-            unsigned long last = lastPosition;
-            long wait = last / blockSize != position / blockSize ? 0 : 0x102;
+            long wait;
+            if (lastPosition / blockSize != position / blockSize)
+                wait = 0;
+            else
+                wait = 0x102;
             lastPosition = position;
-            bool flag0 = false;
-            if (!wait)
-                flag0 = (caps & 1);
-            if (flag0)
+            if (wait == 0 && (caps & 1))
             {
                 if (caps & 0x10)
-                    slot11(wait);
+                    slot11(0);
                 else
                 {
                     unsigned long streamStatus;

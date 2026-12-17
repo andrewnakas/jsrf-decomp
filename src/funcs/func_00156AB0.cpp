@@ -1,4 +1,3 @@
-/* fuzzy: 97.0 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 long __stdcall func_00199A30(unsigned int adapter, unsigned long type, void *caps);
@@ -8,6 +7,12 @@ unsigned long __stdcall func_0014732C();
 unsigned long __stdcall func_001472FB();
 long __stdcall func_0018E460(unsigned long adapter, unsigned long type, unsigned long window, unsigned long flags,
                              void *settings, unsigned long *device);
+// Inline form of the create call: the copies of its arguments show in the registers retail uses around it.
+static inline long CreateDevice(unsigned long adapter, unsigned long type, unsigned long window, unsigned long flags,
+                                void *settings, unsigned long *device)
+{
+    return func_0018E460(adapter, type, window, flags, settings, device);
+}
 long __stdcall func_0018D040(void *settings);
 long __stdcall func_0018D620(int index, unsigned long type, void **surface);
 unsigned long __stdcall func_00192990(void *object);
@@ -156,7 +161,7 @@ long Object_001E0F00::func_00156AB0(const Params *params, unsigned long flags)
 
         long result;
         if (flags)
-            result = func_0018E460(0, 1, value_2C, 0x40, &settings, &data_002650D4);
+            result = CreateDevice(0, 1, value_2C, 0x40, &settings, &data_002650D4);
         else
             result = func_0018D040(&settings);
 
