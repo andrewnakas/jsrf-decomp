@@ -1,4 +1,3 @@
-/* fuzzy: 74.2 */
 struct Vector3 {
     float x;
     float y;
@@ -62,7 +61,6 @@ struct Box_00016F40 {
     Vector3 corners[8];
 };
 
-extern "C" void *memset(void *destination, int value, unsigned int size);
 
 // A capsule: the two ends of its axis and its radius.
 struct Capsule_00016A30 {
@@ -95,7 +93,9 @@ int Object_00016200::func_00016F40(Capsule_00016A30 *capsule, Box_00016F40 *box,
     Segment_0006F8C0 edge;
     Triangle_0006F8C0 faces[12];
     unsigned int i;
-    memset(&bound.centre, 0, sizeof(Vector3));
+    *(int *)&bound.centre.x = 0;
+    *(int *)&bound.centre.y = 0;
+    *(int *)&bound.centre.z = 0;
     for (i = 0; i < 8; i++) {
         func_0014C300(&bound.centre, &bound.centre, &box->corners[i]);
     }

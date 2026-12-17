@@ -1,16 +1,8 @@
-/* fuzzy: 88.2 */
-extern "C" void *__cdecl memset(void *, int, unsigned int);
 struct Vector3 {
     float x;
     float y;
     float z;
 
-    void set(float x, float y, float z)
-    {
-        this->x = x;
-        this->y = y;
-        this->z = z;
-    }
 };
 
 // A sphere: centre and radius.
@@ -86,7 +78,9 @@ int Object_00016200::func_00016B40(Sphere_000169D0 *sphere, Box_00016F40 *box, f
     Segment_0006F8C0 edge;
     Triangle_0006F8C0 faces[12];
     unsigned int i;
-    memset(&bound.centre, 0, sizeof(bound.centre));
+    *(int *)&bound.centre.x = 0;
+    *(int *)&bound.centre.y = 0;
+    *(int *)&bound.centre.z = 0;
     for (i = 0; i < 8; i++) {
         func_0014C300(&bound.centre, &bound.centre, &box->corners[i]);
     }
