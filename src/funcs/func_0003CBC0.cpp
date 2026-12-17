@@ -1,4 +1,3 @@
-/* fuzzy: 99.3 */
 /* const: 0x12c98 */
 /* const: 0x25850 */
 /* const: 0x4b0f0 */
@@ -82,19 +81,37 @@ struct Object_0003D680 {
     float func_0003CBC0(unsigned short code);
 };
 
+// The index of the record holding a character code, searching outward from `guess` (above it first), or -1. Its
+// callers load `this`; it does not use it.
+int Object_0003D680::func_0003C860(int guess, short code)
+{
+    int result = -1;
+    for (int i = 0; i < 0x9c; i++) {
+        if (guess + i < 0x9c && code == data_001F8640[guess + i].code) {
+            result = guess + i;
+            break;
+        }
+        if (guess - i > 0 && code == data_001F8640[guess - i].code) {
+            result = guess - i;
+            break;
+        }
+    }
+    return result;
+}
+
 // Queues one-byte character `code` (codes from 0x80 are looked up past the second base at 0x1F8B7C) in the current
 // level's row for its cell: the level's origin, scale and colour, the size from the records at 0x1F8640 and its
 // texture coordinates (the whole texture for a character outside the grid). Returns the box's width, or 0 when the
 // row already holds 0x13f characters.
 float Object_0003D680::func_0003CBC0(unsigned short code)
 {
+    float result = 0.0f;
     int column;
     if (code < 0x80)
         column = code - data_001F8B7A;
     else
         column = code - data_001F8B7C + data_001F8B98;
     int index = func_0003C860(column, code);
-    float result = 0.0f;
     int row = 0;
     int x;
     int y;

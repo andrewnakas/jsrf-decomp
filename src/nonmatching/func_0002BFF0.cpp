@@ -1,4 +1,4 @@
-/* fuzzy: 16.7 */
+/* fuzzy: 66.7 */
 struct Object_000265A0 {
     char unknown_0000[0x15bc];
     int unknown_15bc;
@@ -9,8 +9,8 @@ struct Object_000265A0 {
 // Says whether the field at +0x15bc is set.
 int Object_000265A0::func_0002BFF0(int)
 {
-    if (unknown_15bc) {
-        return 1;
-    }
-    return 0;
+    int result = unknown_15bc;
+    if (result)
+        result = 1;
+    return result;
 }
