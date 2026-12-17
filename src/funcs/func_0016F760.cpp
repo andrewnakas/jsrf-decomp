@@ -1,4 +1,3 @@
-/* fuzzy: 97.7 */
 struct PairList {
     char allocator;
     void *head;
@@ -25,7 +24,7 @@ struct Object_0016E310 {
         value.second = flags;
         insert(head, value);
     }
-    void insert(Node *where, const Value &value) {
+    void insert(Node *where, Value value) {
         Node *node = func_0016E360(where, where->previous, value);
         ((PairList *)this)->func_0016EAC0(1);
         where->previous = node;

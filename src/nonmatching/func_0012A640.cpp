@@ -1,4 +1,4 @@
-/* fuzzy: 90.4 */
+/* fuzzy: 91.4 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -230,6 +230,11 @@ struct Object_00120420 {
     unsigned char kinds[0x80];
     char unknown_319c[0x46];
     unsigned char layerShown[12];
+
+    float value480() const
+    {
+        return value_480;
+    }
 };
 
 // Object 0x1de6.
@@ -418,7 +423,7 @@ void Object_00127E60::func_0012A640()
             case 20:
             case 21: {
                 func_001BAA00();
-                func_001BAA60(menu->value_bd0 - x, menu->value_bd4 - y, menu->value_480);
+                func_001BAA60(menu->value_bd0 - x, menu->value_bd4 - y, menu->value480());
                 Light_00046920 light;
                 data_001F93C8.func_00046920(&light);
                 light.value_50 = 0;
