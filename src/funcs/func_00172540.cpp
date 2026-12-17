@@ -1,4 +1,3 @@
-/* fuzzy: 97.7 */
 struct Guid;
 
 // The list's size check (the same class layout as Object_0016E310, named PairList where it is defined).
@@ -48,7 +47,7 @@ struct Object_0016E310 {
         return iterator(head);
     }
     // Inserts a node holding a copy of the value before `where`.
-    void insert(iterator where, const Value &value)
+    void insert(iterator where, Value value)
     {
         Node *next = where.node;
         Node *node = func_0016E360(next, next->previous, value);

@@ -1,4 +1,4 @@
-/* fuzzy: 40.3 */
+/* fuzzy: 48.7 */
 // A texture file's description: its data (a file for kind 0x2000000, otherwise the texels), the size (width in
 // the low 16 bits, height in the high 16 bits), the format word (kind in bits 24-27, layout flags, format in
 // the low nibble) and the level count.
@@ -51,6 +51,11 @@ struct Object_001E0F00 {
     unsigned long unknown_04[13];
     unsigned long value_38;
     unsigned long value_3C;
+
+    unsigned long value3C() const
+    {
+        return value_3C;
+    }
 };
 
 // Slot 14: creates texture `argument1` from the description at `argument2` after func_0014E730 has checked it
@@ -164,12 +169,12 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
         func_0018E730(surface, &back);
         if (desc->size > back.width || desc->size > back.height) {
             void *depth;
-            result = func_00199AE0(0, 1, value_38, value_38, value_3C);
+            result = func_00199AE0(0, 1, value_38, value_38, value3C());
             if (result < 0) {
                 return result;
             }
             depth = 0;
-            result = func_0014F340(desc->size, desc->size, value_3C, &depth, data_00264F78);
+            result = func_0014F340(desc->size, desc->size, value3C(), &depth, data_00264F78);
             if (result < 0) {
                 return result;
             }
