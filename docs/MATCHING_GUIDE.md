@@ -639,6 +639,22 @@ the unit that proves it.
 - Several functions end in `ret N` and never read `ecx`, but every caller loads `ecx` with an object first: they
   match as member functions that do not use `this` (`func_000C1440`, `func_000C1810`).
 
+**Calls and results**
+- A function that keeps one `result` and returns once often sets it first and then tests it: `if (block) result = 0;
+  else result = 0x8007000E; if (result >= 0) { ... }`. Joining the two tests (`if (!block) return 0x8007000E;`, or the
+  work placed in the first arm) gives another block order (`func_0016B8D0` 76.0, `func_001766D0` 73.7,
+  `func_00175F60` 83.9, `func_00166800` 89.8 before the change; all match with it).
+- When the only difference left is which of `eax`, `ecx` and `edx` carries each argument of a Direct3D or DirectSound
+  library call, put the call in a small inline forwarding helper, as a C++ header's methods do:
+  `static inline unsigned long Release(void *object) { return func_00192990(object); }`. The helper's parameters are
+  copies, and they move the rotation of the scratch registers (`func_0014D4C0`, `func_0014D5F0`, `func_00156AB0`,
+  `func_0016CFF0`, `func_00171B50`). It does not help every such unit.
+- A returned iterator that retail stores in the stack slot of a parameter needs the callee's body in view as a rider,
+  with the copy loop written as a helper (`func_0016B5E0` with `func_0016B010`).
+- Equal compares of which some are inlined and the last is a call are one function used for all of them: the inliner
+  stops when its budget is spent. `func_001509F0` compares four colours through `func_001509D0`; retail has three
+  inline copies and one call.
+
 ### Base/index operand order
 
 With an unscaled index, `[base + index + disp]` and `[index + base + disp]` are the same instruction with the two
