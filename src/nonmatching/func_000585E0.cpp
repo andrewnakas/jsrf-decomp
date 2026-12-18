@@ -1,4 +1,4 @@
-/* fuzzy: 86.7 */
+/* fuzzy: 94.3 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -522,9 +522,8 @@ struct Object_0004ABA0 : Node {
 
     // Takes the area and the position of spot `spot` (if any) into `place`; returns the position it stored. The six
     // area words are copied one by one (retail has six moves, a struct copy would be `rep movsd`).
-    __forceinline Vector3 *placeAt(Place_000585E0 *place, unsigned int slot, int spot)
+    __forceinline void placeInto(Place_000585E0 *place, unsigned int slot, int spot, Vector3 *&position)
     {
-        Vector3 *position = 0;
         if (spot >= 0) {
             Spot_000585E0 *from = &level->spots[spot];
             switch (from->kind) {
@@ -543,17 +542,17 @@ struct Object_0004ABA0 : Node {
                 *position = from->position;
             }
         }
-        return position;
     }
 };
 
 // Runs script event `index` of `entries` once its conditions hold. Kinds 0x2c-0x39 also start a load when none runs
 // (remembered at +0x238/+0x23c for func_0005B570); the main switch handles kinds 0x3a-0xd7, and every handled kind
 // but a few sets the event's flags at the end.
-// Not matching: retail keeps a separate func_0004D900 / func_00039D80 tail per case where ours shares one, tests
-// `kind` with sub/dec chains and has a 4 byte smaller frame (it keeps locals in the dead `entries`/`index` slots).
+// Not matching: ten instructions differ only in the order of the two registers of an address: the `0x544` lea of
+// cases 0x49/0x5a (retail base first) and the `pairIds` element addresses of cases 0x62/0x63 (retail table first).
 void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
 {
+    unsigned int slot;
     if (!data_001EFFB0.func_00039D40(entries[index].conditions, entries[index].conditionCount)) {
         return;
     }
@@ -704,7 +703,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     case 0x48: {
         int mode = data_0022FCE0->func_000127E0(0xb);
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         Place_000585E0 *object = (Place_000585E0 *)data_0022FCE0->func_000127E0(slot + 0x14d);
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
@@ -751,11 +750,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 }
                 data_0022FCE0->func_000127C0(slot + 0x2d, key);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             } else {
                 place->kind = 0;
                 place->unknown_08 = 0;
-                position = placeAt(place, slot, spot);
+                placeInto(place, slot, spot, position);
                 place->unknown_24 = 0;
                 place->unknown_2c = 0;
                 place->finish = 0;
@@ -772,8 +770,8 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 data_0022FCE0->func_000127C0(slot + 0xed, entries[index].c - 1);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
                 data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].halves & 0xffff);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             }
+            data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             break;
         }
         }
@@ -808,10 +806,12 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                             Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
                             Place_000585E0 *to = &places[slot];
                             *to = all->places[slot];
+                            int spot = follow->spot;
+                            Vector3 *position = 0;
                             to->kind = 4;
                             to->unknown_04 = 0;
                             to->unknown_08 = 0;
-                            Vector3 *position = placeAt(to, slot, follow->spot);
+                            placeInto(to, slot, spot, position);
                             to->unknown_24 = 0;
                             to->unknown_2c = 0;
                             to->finish = &level->finishes[follow->finish];
@@ -832,15 +832,17 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0x4f: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        int spot = entries[index].c;
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].c);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -862,15 +864,17 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0x49: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        int spot = entries[index].c;
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].c);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -885,45 +889,46 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0x5a: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         int key = data_0022FCE0->func_000127E0(slot + 0xd);
-        if (key == -1) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
+        if (key != -1) {
+            data_0022FCE0->func_000127C0(slot + 0x2d, key);
+            Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
+            Place_000585E0 *place = &places[slot];
+            *place = all->places[slot];
+            int spot = entries[index].b;
+            Vector3 *position = 0;
+            place->kind = 0;
+            place->unknown_04 = 0;
+            place->unknown_08 = 0;
+            placeInto(place, slot, spot, position);
+            place->unknown_24 = 0;
+            place->unknown_2c = 0;
+            place->finish = 0;
+            all->places[slot] = *place;
+            data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
+            data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
+            data_0022FCE0->func_000127C0(slot + 0xad, -1);
+            data_0022FCE0->func_000127C0(slot + 0xed, -1);
+            data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
+            data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
+            data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
         }
-        data_0022FCE0->func_000127C0(slot + 0x2d, key);
-        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
-        Place_000585E0 *place = &places[slot];
-        *place = all->places[slot];
-        place->kind = 0;
-        place->unknown_04 = 0;
-        place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].b);
-        place->unknown_24 = 0;
-        place->unknown_2c = 0;
-        place->finish = 0;
-        all->places[slot] = *place;
-        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
-        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
-        data_0022FCE0->func_000127C0(slot + 0xad, -1);
-        data_0022FCE0->func_000127C0(slot + 0xed, -1);
-        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
-        data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
-        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
     case 0x4a: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
         data_0022FCE0->func_000127C0(slot + 0x4d, entries[index].b);
         int spot = data_0022FCE0->func_000127E0(slot + 0x4d);
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, spot);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -947,20 +952,21 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0x4b: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        Finish_000585E0 *finish = &level->finishes[entries[index].b];
         place->kind = 4;
         place->unknown_2c = 0;
-        place->finish = &level->finishes[entries[index].b];
+        place->finish = finish;
         all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
     case 0x4c: {
-        unsigned int slot = entries[index].a;
+        slot = entries[index].a;
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
@@ -1093,26 +1099,23 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     case 0x60: {
         Object_000BAC20 *maker = (Object_000BAC20 *)data_0022FCE0->func_000128C0(0xeb);
-        if (!maker) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        if (shapeIds[entries[index].a].ids) {
-            for (unsigned int i = 0; i < shapeIds[entries[index].a].count; i++) {
-                Node *node = (Node *)data_0022FCE0->func_000128C0(shapeIds[entries[index].a].ids[i]);
-                if (node) {
-                    node->func_00011BE0(node);
-                    node->func_00011C20(node->child);
+        if (maker) {
+            if (shapeIds[entries[index].a].ids) {
+                for (unsigned int i = 0; i < shapeIds[entries[index].a].count; i++) {
+                    Node *node = (Node *)data_0022FCE0->func_000128C0(shapeIds[entries[index].a].ids[i]);
+                    if (node) {
+                        node->func_00011BE0(node);
+                        node->func_00011C20(node->child);
+                    }
                 }
+            } else {
+                shapeIds[entries[index].a].count = level->shapes[entries[index].a].count;
+                shapeIds[entries[index].a].ids = (int *)operator new(shapeIds[entries[index].a].count * 4);
             }
-        } else {
-            shapeIds[entries[index].a].count = level->shapes[entries[index].a].count;
-            shapeIds[entries[index].a].ids = (int *)operator new(shapeIds[entries[index].a].count * 4);
-        }
-        Info_000B9E70 *shape = level->shapes[entries[index].a].items;
-        for (unsigned int i = 0; i < shapeIds[entries[index].a].count; i++) {
-            shapeIds[entries[index].a].ids[i] = maker->func_000BAC30(shape, 0, -1, -1);
-            shape++;
+            Info_000B9E70 *shape = level->shapes[entries[index].a].items;
+            for (unsigned int i = 0; i < shapeIds[entries[index].a].count; i++, shape++) {
+                shapeIds[entries[index].a].ids[i] = maker->func_000BAC30(shape, 0, -1, -1);
+            }
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
@@ -1136,25 +1139,23 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     }
     case 0x62: {
         Object_000BB440 *maker = (Object_000BB440 *)data_0022FCE0->func_000128C0(0xeb);
-        if (!maker) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        if (pairIds[entries[index].a].ids) {
-            for (unsigned int i = 0; i < pairIds[entries[index].a].count; i++) {
-                Node *node = (Node *)data_0022FCE0->func_000128C0(pairIds[entries[index].a].ids[i]);
-                if (node) {
-                    node->func_00011BE0(node);
-                    node->func_00011C20(node->child);
+        if (maker) {
+            if (pairIds[entries[index].a].ids) {
+                for (unsigned int i = 0; i < pairIds[entries[index].a].count; i++) {
+                    Node *node = (Node *)data_0022FCE0->func_000128C0(pairIds[entries[index].a].ids[i]);
+                    if (node) {
+                        node->func_00011BE0(node);
+                        node->func_00011C20(node->child);
+                    }
                 }
+            } else {
+                pairIds[entries[index].a].count = 1;
+                pairIds[entries[index].a].ids = (int *)operator new(pairIds[entries[index].a].count * 4);
             }
-        } else {
-            pairIds[entries[index].a].count = 1;
-            pairIds[entries[index].a].ids = (int *)operator new(pairIds[entries[index].a].count * 4);
-        }
-        Info_000B9E70 *items = level->pairs[entries[index].a].items;
-        for (unsigned int i = 0; i < pairIds[entries[index].a].count; i++) {
-            pairIds[entries[index].a].ids[i] = maker->func_000BB440(items, level->pairs[entries[index].a].count);
+            Info_000B9E70 *items = level->pairs[entries[index].a].items;
+            for (unsigned int i = 0; i < pairIds[entries[index].a].count; i++) {
+                pairIds[entries[index].a].ids[i] = maker->func_000BB440(items, level->pairs[entries[index].a].count);
+            }
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
@@ -1201,18 +1202,16 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     case 0x66: {
         Object_000C0700 *maker = (Object_000C0700 *)data_0022FCE0->func_000128C0(0x12b1);
-        if (!maker) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        if (links[entries[index].a]) {
-            Node *node = (Node *)data_0022FCE0->func_000128C0(links[entries[index].a]);
-            if (node) {
-                node->func_00011BE0(node);
-                node->func_00011C20(node->child);
+        if (maker) {
+            if (links[entries[index].a]) {
+                Node *node = (Node *)data_0022FCE0->func_000128C0(links[entries[index].a]);
+                if (node) {
+                    node->func_00011BE0(node);
+                    node->func_00011C20(node->child);
+                }
             }
+            links[entries[index].a] = maker->func_000C0700(this, level->links[entries[index].a].data);
         }
-        links[entries[index].a] = maker->func_000C0700(this, level->links[entries[index].a].data);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
@@ -1460,28 +1459,26 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     }
     case 0xa2: {
         Object_000C0A20 *maker = (Object_000C0A20 *)data_0022FCE0->func_000128C0(0x12b1);
-        if (!maker) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        if (ids218[entries[index].a].ids) {
-            for (unsigned int i = 0; i < ids218[entries[index].a].count; i++) {
-                Node *node = (Node *)data_0022FCE0->func_000128C0(ids218[entries[index].a].ids[i]);
-                if (node) {
-                    node->func_00011BE0(node);
-                    node->func_00011C20(node->child);
+        if (maker) {
+            if (ids218[entries[index].a].ids) {
+                for (unsigned int i = 0; i < ids218[entries[index].a].count; i++) {
+                    Node *node = (Node *)data_0022FCE0->func_000128C0(ids218[entries[index].a].ids[i]);
+                    if (node) {
+                        node->func_00011BE0(node);
+                        node->func_00011C20(node->child);
+                    }
                 }
-            }
-        } else {
-            ids218[entries[index].a].count = level->data5c[entries[index].a].count;
-            ids218[entries[index].a].ids = (int *)operator new(ids218[entries[index].a].count * 4);
-        }
-        Ids_000585E0 *list = &level->data5c[entries[index].a];
-        for (unsigned int i = 0; i < ids218[entries[index].a].count; i++) {
-            if (entries[index].b) {
-                ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 1);
             } else {
-                ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 0);
+                ids218[entries[index].a].count = level->data5c[entries[index].a].count;
+                ids218[entries[index].a].ids = (int *)operator new(ids218[entries[index].a].count * 4);
+            }
+            Ids_000585E0 *list = &level->data5c[entries[index].a];
+            for (unsigned int i = 0; i < ids218[entries[index].a].count; i++) {
+                if (entries[index].b) {
+                    ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 1);
+                } else {
+                    ids218[entries[index].a].ids[i] = maker->func_000C0B30(this, &level->data4c[list->ids[i]], 0);
+                }
             }
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
