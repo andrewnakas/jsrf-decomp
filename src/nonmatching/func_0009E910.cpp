@@ -1,4 +1,4 @@
-/* fuzzy: 93.9 */
+/* fuzzy: 94.3 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -388,8 +388,8 @@ void Object_000A1C50::func_0009E910()
                 Joint_0009E910 *joint = pose_9a4->node->joint;
                 if (joint) {
                     angle_cc0 += joint->angle;
-                    angle_ccc = angle_cc0;
                     joint->angle = 0;
+                    angle_ccc = angle_cc0;
                 }
             }
         }

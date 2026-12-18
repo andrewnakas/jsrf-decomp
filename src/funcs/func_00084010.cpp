@@ -60,15 +60,7 @@ struct Block_00084010 {
 // methods 0x800D0, 0x80110, 0x80150, 0x801F0 and 0x841C0 work on the game object named by the id at +8.
 struct Object_000800D0 {
     Object_000800D0(int value, float *position, int *rotation, int unused);
-    virtual ~Object_000800D0()
-    {
-        Node *node = (Node *)data_0022FCE0->func_000128C0(id);
-        if (node) {
-            node->func_00011BE0(node);
-            node->func_00011C20(node->child);
-        }
-        operator delete(block);
-    }
+    virtual ~Object_000800D0();
 
     Block_00084010 *block;
     int id;
@@ -108,4 +100,16 @@ Object_000800D0::Object_000800D0(int value, float *position, int *rotation, int 
             return;
         }
     }
+}
+
+// Releases the game object named by id and the block; retail inlined it into the scalar deleting destructor at
+// 0x84160 and has no out-of-line copy.
+Object_000800D0::~Object_000800D0()
+{
+    Node *node = (Node *)data_0022FCE0->func_000128C0(id);
+    if (node) {
+        node->func_00011BE0(node);
+        node->func_00011C20(node->child);
+    }
+    operator delete(block);
 }

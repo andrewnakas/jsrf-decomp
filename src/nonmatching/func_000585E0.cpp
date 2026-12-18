@@ -1,4 +1,4 @@
-/* fuzzy: 81.9 */
+/* fuzzy: 82.3 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -212,7 +212,8 @@ struct Data08_000585E0 {
     int values[2];
 };
 
-struct Data14_000585E0 {
+// The 0x14-byte spawn description func_000C0B30 reads (its unit names the fields).
+struct Desc_000C0B30 {
     int values[5];
 };
 
@@ -303,8 +304,8 @@ void func_0003EDF0(int id, int mode);
 void func_00042C40(Node *owner, void *data);
 
 // Object 0x12b1 (under the names its units give it).
-struct Object_000C05F0 {
-    int func_000C0B30(Node *owner, Data14_000585E0 *data, int flag);
+struct Object_000C0A20 {
+    int func_000C0B30(Node *parent, Desc_000C0B30 *desc, int flag);
 };
 
 struct Object_000C05A0 {
@@ -328,7 +329,7 @@ struct Level_000585E0 {
     char unknown_040[0x4];
     Group_000585E0 *groups;
     char unknown_048[0x4];
-    Data14_000585E0 *data4c;
+    Desc_000C0B30 *data4c;
     char unknown_050[0x4];
     Flag_000585E0 *data54;
     char unknown_058[0x4];
@@ -1458,7 +1459,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0xa2: {
-        Object_000C05F0 *maker = (Object_000C05F0 *)data_0022FCE0->func_000128C0(0x12b1);
+        Object_000C0A20 *maker = (Object_000C0A20 *)data_0022FCE0->func_000128C0(0x12b1);
         if (!maker) {
             data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
             break;
@@ -1550,10 +1551,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f40 > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(1, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(1, entries[index].f30, entries[index].f34, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(1, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[0].active = 1;
         channels[0].unknown_04 = 0;
@@ -1567,10 +1568,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f40 > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(0, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(0, entries[index].f30, entries[index].f34, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(0, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[1].active = 1;
         channels[1].unknown_0c = channels[1].unknown_08 = entries[index].f38;
@@ -1586,10 +1587,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f3c > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(2, 0, entries[index].f38, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(2, 0, entries[index].f30, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(2, 0, entries[index].f38, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[2].active = 1;
         channels[2].unknown_0c = channels[2].unknown_08 = entries[index].f34;

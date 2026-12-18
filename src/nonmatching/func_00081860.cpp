@@ -1,4 +1,4 @@
-/* fuzzy: 92.6 */
+/* fuzzy: 95.6 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -481,27 +481,31 @@ void Object_000A1C50::func_00081860(int pass)
                 data_001FA1D0 = 1;
                 data_00251D6C->slot73(1);
             }
-            for (unsigned int i = 0; i < 10; i++) {
-                if (effects_f5c[i] && parts_54[i].shown) {
-                    Object_00047470 *model = effects_f5c[i]->model;
-                    model->fade = fade;
-                    func_0007EA80(model->frame, color_a44);
-                    if (parts_54[i].coloured) {
-                        model->setColour(0, colour_e10[0]);
-                        model->colour[1] = colour_e10[1];
-                        model->colour[2] = colour_e10[2];
-                        model->colour[3] = colour_e10[3];
-                    } else {
-                        model->colour[0] = 0.0f;
-                        model->colour[1] = 0.0f;
-                        model->colour[2] = 1.75f;
-                        model->colour[3] = 1.75f;
-                    }
-                    model->value_5c = value_f84;
-                    effects_f5c[i]->func_00015F90();
-                    model->fade = 1.0f;
-                    func_0007EA80(effects_f5c[i]->model->frame, 0xffffffff);
+            unsigned int i = 0;
+            while (i < 10) {
+                if (!effects_f5c[i] || !parts_54[i].shown) {
+                    i++;
+                    continue;
                 }
+                Object_00047470 *model = effects_f5c[i]->model;
+                model->fade = fade;
+                func_0007EA80(model->frame, color_a44);
+                if (parts_54[i].coloured) {
+                    model->setColour(0, colour_e10[0]);
+                    model->colour[1] = colour_e10[1];
+                    model->colour[2] = colour_e10[2];
+                    model->colour[3] = colour_e10[3];
+                } else {
+                    model->colour[0] = 0.0f;
+                    model->colour[1] = 0.0f;
+                    model->colour[2] = 1.75f;
+                    model->colour[3] = 1.75f;
+                }
+                model->value_5c = value_f84;
+                effects_f5c[i]->func_00015F90();
+                model->fade = 1.0f;
+                func_0007EA80(effects_f5c[i]->model->frame, 0xffffffff);
+                i++;
             }
             if (data_001FA1D0 != saved) {
                 data_001FA1D0 = saved;
