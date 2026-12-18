@@ -1,4 +1,4 @@
-/* fuzzy: 70.0 */
+/* fuzzy: 71.0 */
 struct Vector3 {
     float x;
     float y;
@@ -166,8 +166,8 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
         Edge_000C9860 *edges = hits.edges;
         for (i = 0; i < hits.edgeCount; i++) {
             func_0014BD80((Plane_0007F030 *)&plane, &edges[i].face.corners[0], &edges[i].face.corners[1], &edges[i].face.corners[2]);
-            depth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
-            if (depth < 0.0f) {
+            float edgeDepth = radius - func_0014BD00(0, &from[t], (Plane_0007F030 *)&plane);
+            if (edgeDepth < 0.0f) {
                 for (j = 0; j < count; j++) {
                     if (func_0007F030((Plane_0007F030 *)&walls[j], (Plane_0007F030 *)&plane, edges[i].face.corners)) {
                         if (walls[count].kind == 0) {
@@ -186,15 +186,15 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
                                     walls[j].count++;
                                 }
                             }
-                            if (walls[j].depth < depth) {
-                                walls[j].depth = depth;
+                            if (walls[j].depth < edgeDepth) {
+                                walls[j].depth = edgeDepth;
                             }
                         }
                         break;
                     }
                 }
                 if (j == count && count < 20) {
-                    walls[count].depth = depth;
+                    walls[count].depth = edgeDepth;
                     walls[count].plane = plane;
                     walls[count].flags = edges[i].face.flags;
                     walls[count].unknown_11c = edges[i].face.unknown_28;
@@ -208,7 +208,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
             }
         }
     }
-    for (i = 0; i < count; i++) {
+    for (unsigned int i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
             if (walls[i].kind) {
                 if (walls[j].kind || !func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count)) {
@@ -237,7 +237,7 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
             break;
         }
     }
-    for (i = 0; i < count; i++) {
+    for (unsigned int i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
             if (!walls[i].kind && func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].size())) {
                 unsigned int flagged = walls[i].flags & 0x100;
