@@ -1,4 +1,4 @@
-/* fuzzy: 89.1 */
+/* fuzzy: 92.1 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -522,29 +522,6 @@ struct Object_0004ABA0 : Node {
 
     // Takes the area and the position of spot `spot` (if any) into `place`; returns the position it stored. The six
     // area words are copied one by one (retail has six moves, a struct copy would be `rep movsd`).
-    __forceinline Vector3 *placeAt(Place_000585E0 *place, unsigned int slot, int spot)
-    {
-        Vector3 *position = 0;
-        if (spot >= 0) {
-            Spot_000585E0 *from = &level->spots[spot];
-            switch (from->kind) {
-            case 0:
-            case 2:
-                place->area.values[0] = from->area.values[0];
-                place->area.values[1] = from->area.values[1];
-                place->area.values[2] = from->area.values[2];
-                place->area.values[3] = from->area.values[3];
-                place->area.values[4] = from->area.values[4];
-                place->area.values[5] = from->area.values[5];
-                break;
-            }
-            if (from->kind > 0 && from->kind <= 2) {
-                position = &positions[slot];
-                *position = from->position;
-            }
-        }
-        return position;
-    }
     __forceinline void placeInto(Place_000585E0 *place, unsigned int slot, int spot, Vector3 *&position)
     {
         if (spot >= 0) {
@@ -772,7 +749,6 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 }
                 data_0022FCE0->func_000127C0(slot + 0x2d, key);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             } else {
                 place->kind = 0;
                 place->unknown_08 = 0;
@@ -793,8 +769,8 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                 data_0022FCE0->func_000127C0(slot + 0xed, entries[index].c - 1);
                 data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].d);
                 data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].halves & 0xffff);
-                data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             }
+            data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
             break;
         }
         }
@@ -860,10 +836,12 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        int spot = entries[index].c;
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].c);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -890,10 +868,12 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        int spot = entries[index].c;
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].c);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -910,29 +890,29 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     case 0x5a: {
         unsigned int slot = entries[index].a;
         int key = data_0022FCE0->func_000127E0(slot + 0xd);
-        if (key == -1) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
+        if (key != -1) {
+            data_0022FCE0->func_000127C0(slot + 0x2d, key);
+            Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
+            Place_000585E0 *place = &places[slot];
+            *place = all->places[slot];
+            int spot = entries[index].b;
+            Vector3 *position = 0;
+            place->kind = 0;
+            place->unknown_04 = 0;
+            place->unknown_08 = 0;
+            placeInto(place, slot, spot, position);
+            place->unknown_24 = 0;
+            place->unknown_2c = 0;
+            place->finish = 0;
+            all->places[slot] = *place;
+            data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
+            data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
+            data_0022FCE0->func_000127C0(slot + 0xad, -1);
+            data_0022FCE0->func_000127C0(slot + 0xed, -1);
+            data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
+            data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
+            data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
         }
-        data_0022FCE0->func_000127C0(slot + 0x2d, key);
-        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
-        Place_000585E0 *place = &places[slot];
-        *place = all->places[slot];
-        place->kind = 0;
-        place->unknown_04 = 0;
-        place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, entries[index].b);
-        place->unknown_24 = 0;
-        place->unknown_2c = 0;
-        place->finish = 0;
-        all->places[slot] = *place;
-        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
-        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
-        data_0022FCE0->func_000127C0(slot + 0xad, -1);
-        data_0022FCE0->func_000127C0(slot + 0xed, -1);
-        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].c);
-        data_0022FCE0->func_000127C0(slot + 0x12d, entries[index].d);
-        data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].e);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
@@ -943,10 +923,11 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         *place = all->places[slot];
         data_0022FCE0->func_000127C0(slot + 0x4d, entries[index].b);
         int spot = data_0022FCE0->func_000127E0(slot + 0x4d);
+        Vector3 *position = 0;
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
-        Vector3 *position = placeAt(place, slot, spot);
+        placeInto(place, slot, spot, position);
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
@@ -1225,18 +1206,16 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     case 0x66: {
         Object_000C0700 *maker = (Object_000C0700 *)data_0022FCE0->func_000128C0(0x12b1);
-        if (!maker) {
-            data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
-            break;
-        }
-        if (links[entries[index].a]) {
-            Node *node = (Node *)data_0022FCE0->func_000128C0(links[entries[index].a]);
-            if (node) {
-                node->func_00011BE0(node);
-                node->func_00011C20(node->child);
+        if (maker) {
+            if (links[entries[index].a]) {
+                Node *node = (Node *)data_0022FCE0->func_000128C0(links[entries[index].a]);
+                if (node) {
+                    node->func_00011BE0(node);
+                    node->func_00011C20(node->child);
+                }
             }
+            links[entries[index].a] = maker->func_000C0700(this, level->links[entries[index].a].data);
         }
-        links[entries[index].a] = maker->func_000C0700(this, level->links[entries[index].a].data);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
