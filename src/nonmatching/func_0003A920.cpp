@@ -1,4 +1,6 @@
-/* fuzzy: 72.7 */
+/* cflags: /Oy- */
+/* fuzzy: 78.8 */
+// Retail keeps an EBP frame without stack realignment at 0x3A920.
 // The header of a scrambled save (0x50 bytes): the expected number of set bits for each of the eight byte lanes,
 // a rotation for each of 32 places, the lane order and the bit order.
 struct Header_0003A920 {

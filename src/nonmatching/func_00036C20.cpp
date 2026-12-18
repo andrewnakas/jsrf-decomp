@@ -1,4 +1,4 @@
-/* fuzzy: 58.3 */
+/* fuzzy: 61.6 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
 
@@ -76,6 +76,15 @@ void func_00036900(Owner_00036B50 *owners, Table_00036B50 *table);
 void func_00036970(Owner_00036B50 *owners, Table_00036B50 *table);
 int func_0004EAA0(int index);
 
+// Allocates, registers and clears an owner before filling it from the block payload.
+static __forceinline Owner_00036B50 *loadOwners(Entry_00230F60 &slot, char *payload)
+{
+    Owner_00036B50 *owners = (Owner_00036B50 *)operator new(0x66c);
+    slot.pointer = owners;
+    func_00036880(payload, (Block_00036880 *)memset(owners, 0, sizeof(*owners)));
+    return owners;
+}
+
 // Loads file `index` (blocks from +0x10): files 0 to 5 start with a block of two textures for the entry at
 // 0x230DD0. Then for each id of the index's list at 0x1EEAF0 (ended by a negative id) that has no owners at 0x230F60
 // yet, makes a cleared owner (0x66c bytes) filled by func_00036880 and gives it its textures (func_00036900) and
@@ -107,11 +116,7 @@ void func_00036C20(unsigned int index, char **file)
         int created = 0;
         if (data_00230F60[id].pointer == 0) {
             created = 1;
-            owners = (Owner_00036B50 *)operator new(0x66c);
-            data_00230F60[id].pointer = owners;
-            p += 0x20;
-            // 0x36CF0 pushes the owner before the clear at 0x36D02 and setup call at 0x36D04.
-            func_00036880(p, (Block_00036880 *)memset(owners, 0, sizeof(*owners)));
+            owners = loadOwners(data_00230F60[id], p + 0x20);
         }
         Block_00036B50 *block = (Block_00036B50 *)(*file + current->next);
         if (created)
