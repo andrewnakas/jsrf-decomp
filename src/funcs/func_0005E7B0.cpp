@@ -20,10 +20,7 @@ struct Sample_0005F060 {
     int unknown_10;
 };
 
-struct Bone_0005E880;
-
-void func_0005DAB0(Bone_0005E880 *bone, Key_0005F060 **keys, int frame, Key_0005F060 **others,
-                   Sample_0005F060 *sample);
+void func_0005DAB0(void *target, Key_0005F060 **keys, int frame, Key_0005F060 **others, Sample_0005F060 *sample);
 
 // Poses the bones at `target` from two motions (both passed as words): frame `frame` of the first and, at `time` (a
 // float's bits), the second: the frames below and above the time (each wrapping to 0 past the last frame) and the
@@ -46,6 +43,6 @@ int func_0005E7B0(void *target, int first, int frame, int second, int time)
     }
     float blend = *(float *)&time - (float)(int)func_0014C690((float)func_0017C61D(*(float *)&time));
     s->blend = blend;
-    func_0005DAB0((Bone_0005E880 *)target, &keys, frame, &others, &sample);
+    func_0005DAB0(target, &keys, frame, &others, &sample);
     return 1;
 }
