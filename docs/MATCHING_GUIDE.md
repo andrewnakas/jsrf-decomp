@@ -349,18 +349,19 @@ The `conv` column of `config/functions.csv` lists the registers (`eax ebx esi ed
 No standard convention passes arguments there. A non-empty `conv` means the retail linker's link-time code
 generation gave the function a custom calling convention. `xbx asm` prints `reads ... at entry` in its header line.
 
-**With exactly one caller it can match** (owner ruling, 2026-12-17). Written as an ordinary `static` function
-with its caller in the same unit, the compiler picks the argument registers itself, and they can be retail's:
+**Together with all its callers it can match** (owner rulings, 2026-12-17: first for exactly one caller, later
+the same day for several). Written as an ordinary `static` function with its callers in the same unit, the
+compiler picks the argument registers itself, and they can be retail's:
 `func_0014E580` takes its table in `eax`, `func_001509F0` its records in `edi` and `esi`. The conditions:
 
-- It has exactly one caller in the whole executable: one function calls it and no data holds a pointer to it.
-  The PR cites the call sites (`xbx callsites 0xADDR`).
-- Caller and callee each have their own unit in `src/funcs/` (already, or in the same PR), and each matches byte
-  for byte. The callee's unit carries the caller's body, because the compiler emits a static function only when
-  something in view calls it; the caller's unit carries the callee as a rider. Each unit gets credit for its own
-  function only.
-- Both bodies are the same source in both units. A chain (A calls B, B calls C) follows the same rule at
-  each link.
+- Every caller in the whole executable is known: the PR cites the call sites (`xbx callsites 0xADDR`) and
+  shows that no data holds a pointer to the function.
+- The callee and each caller have their own unit in `src/funcs/` (already, or in the same PR), and each matches
+  byte for byte. Every one of these units holds the same source: the callee's body and the bodies of ALL its
+  callers, because the compiler picks a static function's registers from every call in view. Each unit gets
+  credit for its own function only; the other bodies ride along.
+- With several callers, all of them and the callee go in one PR (the 20-unit limit still applies). A chain
+  (A calls B, B calls C) follows the same rule at each link.
 - The argument registers are the compiler's own choice. No inline assembly, no `__declspec(naked)`, no
   convention keyword and no steering code to get them.
 
