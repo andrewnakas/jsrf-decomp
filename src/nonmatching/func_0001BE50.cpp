@@ -1,4 +1,4 @@
-/* fuzzy: 66.9 */
+/* fuzzy: 89.3 */
 struct Vector3 {
     float x;
     float y;
@@ -9,6 +9,15 @@ struct Vector3 {
 struct Box_00017A50 {
     Vector3 low;
     Vector3 high;
+    int overlaps(const Box_00017A50 *b) const {
+        if (low.x > b->high.x) return 0;
+        if (high.x < b->low.x) return 0;
+        if (low.z > b->high.z) return 0;
+        if (high.z < b->low.z) return 0;
+        if (low.y > b->high.y) return 0;
+        if (high.y < b->low.y) return 0;
+        return 1;
+    }
 };
 
 struct Box_00017CC0 : Box_00017A50 {
@@ -179,7 +188,6 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
     func_0014B910(&segment, from, to);
     Vector3 *corners[3];
     Vector3 fromFoot;
-    Vector3 side;
     Vector3 originFoot;
     Vector3 offset;
     Vector3 cross;
@@ -187,7 +195,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
     Vector3 onEdge;
     Vector3 nearSegment;
     float distance;
-    float depth;
+    float fromDistance;
+    float toDistance;
     int found;
     unsigned int i;
     for (i = 0; i < model->count; i++) {
@@ -207,8 +216,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
         corners[0] = &model->faces[i].corners[0];
         corners[1] = &model->faces[i].corners[1];
         corners[2] = &model->faces[i].corners[2];
-        float fromDistance = func_0014BD00(&fromFoot, from, triangle);
-        float toDistance = func_0014BD00(&toFoot, to, triangle);
+        fromDistance = func_0014BD00(&fromFoot, from, triangle);
+        toDistance = func_0014BD00(&toFoot, to, triangle);
         func_0014BD00(&originFoot, &origin, triangle);
         offset.x = origin.x - originFoot.x;
         offset.y = origin.y - originFoot.y;
@@ -217,6 +226,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
             continue;
         if (func_0014C100(&cross, &segment, triangle) && func_0014B800(&segment, &cross)) {
             if (func_0014BCB0(triangle, &cross)) {
+                Vector3 side;
                 func_0014C4C0(&side, (Vector3 *)&to, &cross);
                 if (func_0014C800(&side, &triangle->normal) < 0.0f)
                     distance = toDistance + radius;
@@ -229,10 +239,12 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
-                        plane.point = *to;
+                        plane.point.x = to->x;
+                        plane.point.y = to->y;
+                        plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
-                        depth = func_0014BD00(0, &nearSegment, &plane);
-                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + depth;
+                        float base = func_0014BD00(0, &nearSegment, &plane);
+                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -241,7 +253,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -250,7 +262,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, to, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, to, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -260,10 +272,12 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
-                        plane.point = *to;
+                        plane.point.x = to->x;
+                        plane.point.y = to->y;
+                        plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
+                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -281,19 +295,19 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 distance = radius - toDistance;
             }
             if (func_0014BCB0(triangle, &fromFoot) && fromDistance < radius) {
-                depth = radius - fromDistance;
+                float depth = radius - fromDistance;
                 if (found) {
-                            distance = func_0014C850(distance, depth);
-                        } else {
-                            distance = depth;
-                            found = 1;
-                        }
+                    distance = func_0014C850(distance, depth);
+                } else {
+                    distance = depth;
+                    found = 1;
+                }
             }
             if (!found) {
                 for (unsigned int k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->faces[i].edges[k];
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -302,7 +316,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&nearSegment, to, edge) < radius && func_0014B800(edge, &nearSegment)) {
-                        depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
+                        float depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -311,7 +325,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(from, corners[k]) < radius) {
-                        depth = func_00018870(corners[k], from, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -320,7 +334,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(to, corners[k]) < radius) {
-                        depth = func_00018870(corners[k], to, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -329,7 +343,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
-                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -339,7 +353,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
-                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -367,9 +381,9 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
         item->normal.y = triangle->normal.y;
         item->normal.z = triangle->normal.z;
         item->start = fromDistance;
-        item->offset.x = distance * triangle->normal.x;
-        item->offset.y = distance * triangle->normal.y;
-        item->offset.z = distance * triangle->normal.z;
+        item->offset.x = (distance * triangle->normal.x);
+        item->offset.y = (distance * triangle->normal.y);
+        item->offset.z = (distance * triangle->normal.z);
         hit->faceCount++;
         faceHitCount++;
     }
@@ -378,17 +392,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
             continue;
         if (!(model->quads[i].flags & mask))
             continue;
-        if (box.low.x > model->quads[i].box.high.x)
-            continue;
-        if (box.high.x < model->quads[i].box.low.x)
-            continue;
-        if (box.low.z > model->quads[i].box.high.z)
-            continue;
-        if (box.high.z < model->quads[i].box.low.z)
-            continue;
-        if (box.low.y > model->quads[i].box.high.y)
-            continue;
-        if (box.high.y < model->quads[i].box.low.y)
+        if (!box.overlaps(&model->quads[i].box))
             continue;
         found = 0;
         if (model->quads[i].ready == 0) {
@@ -410,8 +414,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
         corners[0] = &model->quads[i].points[3];
         corners[1] = &model->quads[i].points[4];
         corners[2] = &model->quads[i].points[5];
-        float fromDistance = func_0014BD00(&fromFoot, from, triangle);
-        float toDistance = func_0014BD00(&toFoot, to, triangle);
+        fromDistance = func_0014BD00(&fromFoot, from, triangle);
+        toDistance = func_0014BD00(&toFoot, to, triangle);
         func_0014BD00(&originFoot, &origin, triangle);
         offset.x = origin.x - originFoot.x;
         offset.y = origin.y - originFoot.y;
@@ -420,6 +424,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
             continue;
         if (func_0014C100(&cross, &segment, triangle) && func_0014B800(&segment, &cross)) {
             if (func_0014BCB0(triangle, &cross)) {
+                Vector3 side;
                 func_0014C4C0(&side, (Vector3 *)&to, &cross);
                 if (func_0014C800(&side, &triangle->normal) < 0.0f)
                     distance = toDistance + radius;
@@ -432,10 +437,12 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
-                        plane.point = *to;
+                        plane.point.x = to->x;
+                        plane.point.y = to->y;
+                        plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
-                        depth = func_0014BD00(0, &nearSegment, &plane);
-                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + depth;
+                        float base = func_0014BD00(0, &nearSegment, &plane);
+                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -444,7 +451,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -453,7 +460,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, to, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, to, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -463,10 +470,12 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
-                        plane.point = *to;
+                        plane.point.x = to->x;
+                        plane.point.y = to->y;
+                        plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
+                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -484,19 +493,19 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 distance = radius - toDistance;
             }
             if (func_0014BCB0(triangle, &fromFoot)) {
-                depth = radius - fromDistance;
+                float depth = radius - fromDistance;
                 if (found) {
-                            distance = func_0014C850(distance, depth);
-                        } else {
-                            distance = depth;
-                            found = 1;
-                        }
+                    distance = func_0014C850(distance, depth);
+                } else {
+                    distance = depth;
+                    found = 1;
+                }
             }
             if (!found) {
                 for (unsigned int k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->quads[i].edges[k];
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -505,7 +514,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&nearSegment, to, edge) < radius && func_0014B800(edge, &nearSegment)) {
-                        depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
+                        float depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -514,7 +523,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(from, corners[k]) < radius) {
-                        depth = func_00018870(corners[k], from, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -523,7 +532,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(to, corners[k]) < radius) {
-                        depth = func_00018870(corners[k], to, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -532,7 +541,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
-                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
+                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -542,7 +551,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
-                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
+                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -573,9 +582,9 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
         item->normal.y = triangle->normal.y;
         item->normal.z = triangle->normal.z;
         item->start = fromDistance;
-        item->offset.x = distance * triangle->normal.x;
-        item->offset.y = distance * triangle->normal.y;
-        item->offset.z = distance * triangle->normal.z;
+        item->offset.x = (distance * triangle->normal.x);
+        item->offset.y = (distance * triangle->normal.y);
+        item->offset.z = (distance * triangle->normal.z);
         hit->quadCount++;
         quadHitCount++;
     }
