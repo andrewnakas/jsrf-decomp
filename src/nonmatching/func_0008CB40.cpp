@@ -1,4 +1,4 @@
-/* fuzzy: 97.4 */
+/* fuzzy: 99.7 */
 struct Vector3 {
     float x;
     float y;
@@ -51,7 +51,8 @@ struct Object_000A1C50 {
     int func_0008CB40(Vector3 *out);
 
     // Moves back along the rail by speed_cd4 from segment_be4 / distOnSeg_be8, through as many segments as it takes;
-    // pts, diff, remain and segLen are the caller's work space. Returns the segment it stops on.
+    // pts, diff, remain and segLen are the caller's work space. Returns 1 if it stops inside
+    // the rail (0 < segment < count), else 0.
     __forceinline int slideBack(Vector3 *out, int base, int count, int &angle, Vector3 *pts, Vector3 &diff,
                                 float &remain, float &segLen)
     {
@@ -98,8 +99,12 @@ struct Object_000A1C50 {
                 diff.z = pts[0].z - pts[1].z;
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
+            if (seg > 0 && seg < count)
+            {
+                return 1;
+            }
         }
-        return seg;
+        return 0;
     }
 
     // The same, forward along the rail.
@@ -149,8 +154,12 @@ struct Object_000A1C50 {
                 diff.z = pts[1].z - pts[0].z;
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
+            if (seg > 0 && seg < count)
+            {
+                return 1;
+            }
         }
-        return seg;
+        return 0;
     }
 };
 
@@ -184,27 +193,26 @@ int Object_000A1C50::func_0008CB40(Vector3 *out)
         base = entry->values_04[entry->index_0c];
         count = entry->count_28;
     }
-    out->y = from.y;
-    out->x = from.x;
-    out->z = from.z;
-    int seg;
+    *out = from;
+    int onRail;
     if (reverse_bec)
     {
-        seg = slideBack(out, base, count, angle, pts, diff, remain, segLen);
+        onRail = slideBack(out, base, count, angle, pts, diff, remain, segLen);
     }
     else
     {
-        seg = slideForward(out, base, count, angle, pts, diff, remain, segLen);
+        onRail = slideForward(out, base, count, angle, pts, diff, remain, segLen);
     }
-    if ((seg > 0 && seg < count) || func_00087C70(&from, out, (Vector3 *)&angle))
+    if (!onRail)
+    {
+        onRail = func_00087C70(&from, out, (Vector3 *)&angle);
+    }
+    if (onRail)
     {
         onRail_bd8 = 1;
         pos_bf0 = *out;
         return angle;
     }
-    else
-    {
-        onRail_bd8 = 0;
-        return angle;
-    }
+    onRail_bd8 = 0;
+    return angle;
 }
