@@ -98,7 +98,26 @@ struct Object_000CCE00 : Object_000CC600 {
     void func_000CC270();
 };
 
-extern void (Object_000CCE00::*data_00216398[])();
+// The handlers by state, through vcall thunks (0xC2FA0, 0xC2FB0, 0xC2F30, 0xC2F40, 0xCC5A0, 0xCC5B0, 0xCC5C0,
+// 0xCC5D0, 0xCC5E0, 0xCC5F0, 0xCC580, 0xCC590); states 7, 8 and 13 have none. File-static: the call below
+// (0xCC790) is the only reference to it in the executable.
+static void (Object_000CCE00::*data_00216398[15])() = {
+    &Object_000CCE00::func_000CBCD0,
+    &Object_000CCE00::func_000CBD90,
+    &Object_000CCE00::func_000CBE60,
+    &Object_000CCE00::func_000CBF20,
+    &Object_000CCE00::func_000CC910,
+    &Object_000CCE00::func_000CD060,
+    &Object_000CCE00::func_000CD140,
+    0,
+    0,
+    &Object_000CCE00::func_000CD1A0,
+    &Object_000CCE00::func_000CBF90,
+    &Object_000CCE00::func_000CBFC0,
+    &Object_000CCE00::func_000CCA40,
+    0,
+    &Object_000CCE00::func_000CC020,
+};
 
 // Slot 0. With bit 0x20 of the owner's flags it only releases its handle at 0x6c. Bit 0x10 marks every part, drops
 // the two held ones (the other one back on data_00257CE4's point) and sets state 11. The state's handler runs
