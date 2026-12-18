@@ -22,7 +22,7 @@
    shows only this unit's function (or its source file group) uses, and a rider: a same-file callee's body that
    compiles byte-identical to the callee's matched unit. Each needs the evidence named in
    docs/MATCHING_GUIDE.md ("File-static data and riders") in the PR. A `static` callee with register arguments
-   may carry its only caller (rule 13).
+   may carry all its callers (rule 13).
 5. Names carry addresses. The unit's function is named `func_XXXXXXXX`; every other function or global it
    refers to is named `func_XXXXXXXX` or `data_XXXXXXXX` after its own retail address. `/* sym: */` lines are
    only for C++ special members (decorated names that start with `??`) and for virtual overrides, which keep the
@@ -50,9 +50,10 @@
     Every other rule applies unchanged. Non-matching units count toward fuzzy progress only and are never
     treated as matched.
 13. **Link-time code generation.** A function whose `conv` column in `config/functions.csv` is not empty has a
-    custom calling convention. It may be matched as an ordinary `static` function when it has exactly one caller
-    in the whole executable, with that caller in the same unit, and both match byte for byte in their own units
-    (owner ruling, 2026-12-17; conditions in docs/MATCHING_GUIDE.md, "Functions with a `conv` entry"). Other
+    custom calling convention. It may be matched as an ordinary `static` function together with all its callers
+    in the whole executable (one or several), with every caller in the same unit, and each of them matches byte
+    for byte in its own unit (owner rulings, 2026-12-17; conditions in docs/MATCHING_GUIDE.md, "Functions with a
+    `conv` entry"). Other
     such functions, and callers whose call site is affected, are skipped or go to the non-matching tier as
     equivalent C++.
 14. Progress: the headline counts exact matches of the owners `game`, `engine` and `musashi` (STATUS.md). Library code (`lib:*` owners) is reported

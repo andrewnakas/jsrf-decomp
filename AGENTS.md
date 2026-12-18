@@ -147,8 +147,8 @@ Directives a unit may carry, each on a line of its own:
     address). Cite the callee's matched unit and the `xbx match --strict` line that shows the rider placed and
     equal at its address. The caller's unit gets no credit for the callee.
   - **Static callees with a `conv` entry** (2026-12-17): a function with register arguments may be matched as an
-    ordinary `static` function when it has exactly one caller in the whole executable. Its unit then also holds
-    the body of that caller. See "Link-time code generation" below.
+    ordinary `static` function together with ALL its callers in the whole executable (one caller or several).
+    Its unit then also holds the bodies of those callers. See "Link-time code generation" below.
 - **No steering code.** A statement that exists only to push the compiler toward the retail bytes is banned:
   bare expression statements, self-assignments, empty branches, `do { } while (0)` wrappers, alias temporaries,
   untruthful callee declarations. The scan gate catches the first, second and fourth; all of them are rules.
@@ -192,7 +192,8 @@ Microsoft's standard calling conventions never pass arguments there. A non-empty
 gave the function a custom calling convention. A per-object compile reproduces it only for a `static` function
 that is compiled together with its caller: the compiler then picks the argument registers itself.
 
-- **One caller:** such a function may be matched (owner ruling, 2026-12-17) under the conditions in
+- **All callers together:** such a function may be matched with every function that calls it (owner rulings,
+  2026-12-17: one caller, then several callers) under the conditions in
   [MATCHING_GUIDE, "Functions with a `conv` entry"](docs/MATCHING_GUIDE.md#functions-with-a-conv-entry).
 - Otherwise skip it. `xbx asm` prints `reads eax at entry` (or the registers it reads)
   in the header line.
