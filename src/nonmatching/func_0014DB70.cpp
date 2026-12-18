@@ -1,4 +1,5 @@
-/* fuzzy: 57.4 */
+/* cflags: /Oy- */
+/* fuzzy: 92.3 */
 struct Vector3 {
     float x;
     float y;
@@ -90,7 +91,7 @@ void *__fastcall func_0014DA30(const Matrix *a, const Matrix *b);
 void __fastcall func_00186990(Vector3 *out, const float *scale, const float *a, const float *b);
 void __fastcall func_00186950(Vector3 *destination, const Vector3 *first, const Vector3 *second);
 void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
-void func_0014DB40(Vector3 *out, const Row_0014DB40 *rows, const Vector3 *v);
+static void func_0014DB40(Vector3 *out, const Vector3 *v, const Row_0014DB40 *rows);
 
 // A class whose table is at 0x1E1220 (6 slots; created by 0x14E430).
 struct Object_001E1220 {
@@ -111,13 +112,15 @@ struct Object_001E1220 {
 // - 0x100: the current material entry (5 registers); 0x200: the lit material colours (4 registers);
 // - 0x1000 to 0x3000: column 0 to 2 of the stack top; 0x4000 to 0x6000: rows 0 to 2 of that column, normalized.
 // Returns 0, or 0x80070057 for any other `third`.
-// Retail calls func_0014DB40 with out in esi, the rows in edi and the vector in ebx (custom convention from
-// link-time code generation; see that unit); here they are stack parameters.
+// func_0014DB40 is a static function with this one caller; the compiler passes its arguments in registers
+// (out in esi, the vector in ebx, the rows in edi), as retail does. Retail keeps the shared 0x80070057 return
+// right after the first switch; this form keeps it after the second (VC7 keeps the last jump table's copy).
 long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long second, unsigned long third)
 {
     long reg = (long)first;
     Vector3 *block = (Vector3 *)&data_00264C60;
     const Matrix *top;
+    long result;
 
     if (!second) {
         if (third & 0xF) {
@@ -125,79 +128,97 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
             case 1:
                 data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 0);
                 func_001905F0(reg, func_0014DA30(&data_00264C60, *data_002650D8->stack), 4);
-                return 0;
+                result = 0;
+                break;
             case 2:
                 data_002650D8->func_00154360(&data_00264C60);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             case 3:
                 data_002650D8->func_001542A0(1, (unsigned long)&data_00264C60, 1);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             case 4:
                 data_002650D8->func_001542A0(6, (unsigned long)&data_00264C60, 1);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             case 5:
                 data_002650D8->func_001542A0(7, (unsigned long)&data_00264C60, 1);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             case 6:
                 data_002650D8->func_001542A0(8, (unsigned long)&data_00264C60, 1);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             case 7:
                 data_002650D8->func_001542A0(9, (unsigned long)&data_00264C60, 1);
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
+            default:
+                result = 0x80070057;
+                break;
             }
-            return 0x80070057;
-        }
-        if (third & 0xF0) {
+        } else if (third & 0xF0) {
             switch (third) {
             case 0x20:
                 func_001905F0(reg, data_00264D28, 1);
                 func_001905F0(reg + 1, data_00264D38, 1);
-                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
+                func_0014DB40(block, &data_00264D08, (const Row_0014DB40 *)*data_002650D8->stack);
                 func_001905F0(reg + 2, block, 1);
-                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
+                func_0014DB40(block, &data_00264D18, (const Row_0014DB40 *)*data_002650D8->stack);
                 func_001905F0(reg + 3, block, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x50:
-                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D08);
+                func_0014DB40(block, &data_00264D08, (const Row_0014DB40 *)*data_002650D8->stack);
                 func_001905F0(reg, block, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x60:
-                func_0014DB40(block, (const Row_0014DB40 *)*data_002650D8->stack, &data_00264D18);
+                func_0014DB40(block, &data_00264D18, (const Row_0014DB40 *)*data_002650D8->stack);
                 func_001905F0(reg, block, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x70:
                 func_001905F0(reg, data_00264D28, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x80:
                 func_001905F0(reg, data_00264D38, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x30:
                 func_001905F0(reg, &data_00264D08, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x40:
                 func_001905F0(reg, &data_00264D18, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x10:
                 func_001905F0(reg, data_00264D28, 1);
                 func_001905F0(reg + 1, data_00264D38, 1);
                 func_001905F0(reg + 2, &data_00264D08, 1);
                 func_001905F0(reg + 3, &data_00264D18, 1);
-                return 0;
+                result = 0;
+                break;
+            default:
+                result = 0x80070057;
+                break;
             }
-            return 0x80070057;
-        }
-        if (third & 0xF00) {
-            if (third == 0x100) {
+        } else if (third & 0xF00) {
+            switch (third) {
+            case 0x100:
                 func_001905F0(reg, data_00264D48, 5);
-                return 0;
-            }
-            if (third == 0x200) {
+                result = 0;
+                break;
+            case 0x200: {
                 Entry_50 *entry = data_00264D48;
                 func_00186990(&block[0], data_00264D38, entry->material.ambient, entry->material.emissive);
                 func_00186950((Vector3 *)data_00264C60.m[1], (const Vector3 *)entry->material.diffuse, &data_00264CA4);
@@ -208,11 +229,14 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[3][2] = entry->unknown_48;
                 data_00264C60.m[3][3] = 0;
                 func_001905F0(reg, &data_00264C60, 4);
-                return 0;
+                result = 0;
+                break;
             }
-            return 0x80070057;
-        }
-        if (third & 0xF000) {
+            default:
+                result = 0x80070057;
+                break;
+            }
+        } else if (third & 0xF000) {
             switch (third) {
             case 0x1000:
                 top = *data_002650D8->stack;
@@ -221,7 +245,8 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][0];
                 data_00264C60.m[0][3] = top->m[3][0];
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x2000:
                 top = *data_002650D8->stack;
                 data_00264C60.m[0][0] = top->m[0][1];
@@ -229,7 +254,8 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][1];
                 data_00264C60.m[0][3] = top->m[3][1];
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x3000:
                 top = *data_002650D8->stack;
                 data_00264C60.m[0][0] = top->m[0][2];
@@ -237,7 +263,8 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][2];
                 data_00264C60.m[0][3] = top->m[3][2];
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x4000:
                 top = *data_002650D8->stack;
                 data_00264C60.m[0][0] = top->m[0][0];
@@ -245,7 +272,8 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][0];
                 func_0014C410(block, block);
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x5000:
                 top = *data_002650D8->stack;
                 data_00264C60.m[0][0] = top->m[0][1];
@@ -253,7 +281,8 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][1];
                 func_0014C410(block, block);
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
             case 0x6000:
                 top = *data_002650D8->stack;
                 data_00264C60.m[0][0] = top->m[0][2];
@@ -261,11 +290,29 @@ long __stdcall Object_001E1220::func_0014DB70(unsigned long first, unsigned long
                 data_00264C60.m[0][2] = top->m[2][2];
                 func_0014C410(block, block);
                 func_001905F0(reg, &data_00264C60, 1);
-                return 0;
+                result = 0;
+                break;
+            default:
+                result = 0x80070057;
+                break;
             }
+        } else {
+            result = 0x80070057;
         }
-        return 0x80070057;
+    } else {
+        func_001905F0(reg, (const void *)second, third);
+        result = 0;
     }
-    func_001905F0(reg, (const void *)second, third);
-    return 0;
+    return result;
+}
+
+float __fastcall func_0014C800(const Vector3 *a, const Vector3 *b);
+
+// Transforms `v` by the three rows of `rows` (dot products) and normalizes the result into `out`.
+static void func_0014DB40(Vector3 *out, const Vector3 *v, const Row_0014DB40 *rows)
+{
+    out->x = func_0014C800(&rows[0].xyz, v);
+    out->y = func_0014C800(&rows[1].xyz, v);
+    out->z = func_0014C800(&rows[2].xyz, v);
+    func_0014C410(out, out);
 }
