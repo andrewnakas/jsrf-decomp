@@ -1,4 +1,4 @@
-/* fuzzy: 69.5 */
+/* fuzzy: 76.0 */
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -140,49 +140,46 @@ long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
 {
     if (tag != 0x46464952 && tag != 0x5453494C)
         return 0x80004005;
-    if (chunk) {
-        if (after == this) {
-            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
-                if (*it == chunk) {
-                    list.remove(it);
-                    break;
-                }
-            }
-
-            list.push_front(chunk);
-            dirty = 0;
-            return 0;
-        }
-        if (!after) {
-            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
-                if (*it == chunk) {
-                    list.remove(it);
-                    break;
-                }
-            }
-
-            list.push_back(chunk);
-            dirty = 0;
-            return 0;
-        }
-        if (after == chunk)
-            return 0;
-        Object_00174220::iterator position = 0;
-        Object_00174220::iterator found = 0;
-        for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
-            if (*it == after)
-                position = it;
-            else if (*it == chunk)
-                found = it;
-            if (position.node && found.node) {
-                ((Unknown *)chunk)->slot1();
-                list.func_001741E0(found);
-                list.func_00174510(++position, chunk);
-                dirty = 0;
-                return 0;
+    if (!chunk)
+        return 0x80070057;
+    if (after == this) {
+        for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+            if (*it == chunk) {
+                list.remove(it);
+                break;
             }
         }
-        return 0x800710D8;
+        list.push_front(chunk);
+        dirty = 0;
+        return 0;
     }
-    return 0x80070057;
+    if (!after) {
+        for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+            if (*it == chunk) {
+                list.remove(it);
+                break;
+            }
+        }
+        list.push_back(chunk);
+        dirty = 0;
+        return 0;
+    }
+    if (after == chunk)
+        return 0;
+    Object_00174220::iterator position = 0;
+    Object_00174220::iterator found = 0;
+    for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
+        if (*it == after)
+            position = it;
+        else if (*it == chunk)
+            found = it;
+        if (position.node && found.node) {
+            ((Unknown *)chunk)->slot1();
+            list.func_001741E0(found);
+            list.func_00174510(++position, chunk);
+            dirty = 0;
+            return 0;
+    }
+    }
+    return 0x800710D8;
 }
