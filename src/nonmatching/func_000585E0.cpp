@@ -1,4 +1,4 @@
-/* fuzzy: 81.9 */
+/* fuzzy: 82.3 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -1550,10 +1550,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f40 > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(1, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(1, entries[index].f30, entries[index].f34, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(1, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[0].active = 1;
         channels[0].unknown_04 = 0;
@@ -1567,10 +1567,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f40 > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(0, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(0, entries[index].f30, entries[index].f34, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(0, entries[index].f30, entries[index].f3c, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[1].active = 1;
         channels[1].unknown_0c = channels[1].unknown_08 = entries[index].f38;
@@ -1586,10 +1586,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         if (entries[index].f3c > 1) {
             return;
         }
-        if (data_001FC724.func_00043700()) {
-            func_000FEA80(2, 0, entries[index].f38, (&entries[index].a)[data_001FC724.func_00043700()], 0);
-        } else {
+        if (!data_001FC724.func_00043700()) {
             func_000FEA80(2, 0, entries[index].f30, (&entries[index].a)[data_001FC724.func_00043700()], 0);
+        } else {
+            func_000FEA80(2, 0, entries[index].f38, (&entries[index].a)[data_001FC724.func_00043700()], 0);
         }
         channels[2].active = 1;
         channels[2].unknown_0c = channels[2].unknown_08 = entries[index].f34;
