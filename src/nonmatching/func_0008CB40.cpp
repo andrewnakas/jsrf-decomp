@@ -1,4 +1,4 @@
-/* fuzzy: 80.7 */
+/* fuzzy: 97.4 */
 struct Vector3 {
     float x;
     float y;
@@ -49,42 +49,13 @@ struct Object_000A1C50 {
     void func_0007EDC0(Vector3 *out, int base, int index, int count);
     int func_00087C70(Vector3 *from, Vector3 *to, Vector3 *unused);
     int func_0008CB40(Vector3 *out);
-};
 
-// Advances along the current grind rail path in forward or reverse direction by speed_cd4, updating segment_be4,
-// distOnSeg_be8, pos_bf0, and *out, and querying func_00087C70 when running past either end of the rail.
-int Object_000A1C50::func_0008CB40(Vector3 *out)
-{
-    int angle;
-    vec_1ac.x = 0.0f;
-    Vector3 diff;
-    Vector3 from = pos_bf0;
-    Vector3 pts[2];
-    int base;
-    int count;
-    float remain;
-    float segLen;
-    vec_190.x = 0.0f;
-    vec_190.y = 0.0f;
-    vec_190.z = 0.0f;
-    value_19c = 0;
-    vec_1ac.y = 0.0f;
-    vec_1ac.z = 0.0f;
-    if (hitKind_bdc)
+    // Moves back along the rail by speed_cd4 from segment_be4 / distOnSeg_be8, through as many segments as it takes;
+    // pts, diff, remain and segLen are the caller's work space. Returns the segment it stops on.
+    __forceinline int slideBack(Vector3 *out, int base, int count, int &angle, Vector3 *pts, Vector3 &diff,
+                                float &remain, float &segLen)
     {
-        base = path_bfc->base;
-        count = path_bfc->count;
-    }
-    else
-    {
-        Entry_000179B0 *entry = data_0022FCE8.func_000179B0(extra_be0);
-        base = entry->values_04[entry->index_0c];
-        count = entry->count_28;
-    }
-    *out = from;
-    int seg = segment_be4;
-    if (reverse_bec)
-    {
+        int seg = segment_be4;
         if (seg > 0)
         {
             func_0007EDC0(&pts[0], base, seg - 1, count);
@@ -128,9 +99,14 @@ int Object_000A1C50::func_0008CB40(Vector3 *out)
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
         }
+        return seg;
     }
-    else
+
+    // The same, forward along the rail.
+    __forceinline int slideForward(Vector3 *out, int base, int count, int &angle, Vector3 *pts, Vector3 &diff,
+                                   float &remain, float &segLen)
     {
+        int seg = segment_be4;
         if (seg < count)
         {
             func_0007EDC0(&pts[0], base, seg - 1, count);
@@ -174,6 +150,51 @@ int Object_000A1C50::func_0008CB40(Vector3 *out)
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
         }
+        return seg;
+    }
+};
+
+// Advances along the current grind rail path in forward or reverse direction by speed_cd4, updating segment_be4,
+// distOnSeg_be8, pos_bf0, and *out, and querying func_00087C70 when running past either end of the rail.
+int Object_000A1C50::func_0008CB40(Vector3 *out)
+{
+    int angle;
+    Vector3 diff;
+    Vector3 pts[2];
+    int base;
+    int count;
+    float remain;
+    float segLen;
+    Vector3 from = pos_bf0;
+    vec_190.x = 0.0f;
+    vec_190.y = 0.0f;
+    vec_190.z = 0.0f;
+    value_19c = 0;
+    vec_1ac.x = 0.0f;
+    vec_1ac.y = 0.0f;
+    vec_1ac.z = 0.0f;
+    if (hitKind_bdc)
+    {
+        base = path_bfc->base;
+        count = path_bfc->count;
+    }
+    else
+    {
+        Entry_000179B0 *entry = data_0022FCE8.func_000179B0(extra_be0);
+        base = entry->values_04[entry->index_0c];
+        count = entry->count_28;
+    }
+    out->y = from.y;
+    out->x = from.x;
+    out->z = from.z;
+    int seg;
+    if (reverse_bec)
+    {
+        seg = slideBack(out, base, count, angle, pts, diff, remain, segLen);
+    }
+    else
+    {
+        seg = slideForward(out, base, count, angle, pts, diff, remain, segLen);
     }
     if ((seg > 0 && seg < count) || func_00087C70(&from, out, (Vector3 *)&angle))
     {
