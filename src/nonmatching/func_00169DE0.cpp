@@ -1,4 +1,4 @@
-/* fuzzy: 85.9 */
+/* fuzzy: 88.7 */
 struct Guid;
 struct Target;
 struct Unknown;
@@ -83,7 +83,7 @@ long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *d
             }
             if (result < 0)
                 func_0016A5C0(0);
-            if ((unsigned long)result & 0x80000000) {
+            if (result < 0) {
                 if (this->sound) {
                     func_0019E4DC(this->sound);
                     this->sound = 0;
