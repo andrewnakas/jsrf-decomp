@@ -52,8 +52,19 @@ struct Object_000C2420 {
     unsigned int point;
 };
 
-// The handlers by state.
-extern void (Object_000C2420::*data_00215E50[])();
+// The handlers by state: slots 0-8 through vcall thunks (0xC2F50, 0xC2F60, 0xC2F70, 0xC2F80, 0xC2F90, 0xC2FA0,
+// 0xC2FB0, 0xC2F30, 0xC2F40). File-static: the call below (0xC24E8) is the only reference to it in the executable.
+static void (Object_000C2420::*data_00215E50[9])() = {
+    &Object_000C2420::func_000C2630,
+    &Object_000C2420::func_000C2700,
+    &Object_000C2420::func_000C3800,
+    &Object_000C2420::func_000C30C0,
+    &Object_000C2420::func_000C3100,
+    &Object_000C2420::func_000C3140,
+    &Object_000C2420::func_000C31B0,
+    &Object_000C2420::func_000C3350,
+    &Object_000C2420::func_000C33C0,
+};
 
 // Slot 10: finds the point of data_00257CEC nearest the position (func_0014C530), its distance at 0x44 (from
 // 1000) and index at 0x68; outside states 5 and 6, copies 0x20 to 0x40; runs the handler of the state at 0x34
