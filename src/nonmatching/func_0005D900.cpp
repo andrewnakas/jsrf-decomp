@@ -1,4 +1,4 @@
-/* fuzzy: 64.7 */
+/* fuzzy: 99.9 */
 // The func_0005D3B0 family (motion keys): one source in every member's unit. The seven helpers are static and
 // called only from this file (func_0005D3B0 from func_0005D6F0, func_0005D900, func_0005DAB0, func_0005E110,
 // func_0005E270, func_0005E880 and func_0005E9B0; func_0005D5C0, func_0005D650 and func_0005D6F0 from
@@ -304,24 +304,22 @@ static void func_0005D880(Sample_0005F060 *first, Vector3 *out, Sample_0005F060 
 static void func_0005D900(Sample_0005F060 *first, Sample_0005F060 *second, int *out, void *node)
 {
     if (first->keys->flags & 0x10) {
+        Angles_0005D3B0 *rotations = first->keys->rotations;
         if (first->first <= first->second) {
-            func_0005D3B0(out, &first->keys->rotations[first->first].x, &first->keys->rotations[first->second].x,
-                          first->blend, 0);
+            func_0005D3B0(out, &rotations[first->first].x, &rotations[first->second].x, first->blend, 0);
         } else {
-            func_0005D3B0(out, &first->keys->rotations[first->first].x, &first->keys->rotations[first->second].x,
-                          first->blend, 1);
+            func_0005D3B0(out, &rotations[first->first].x, &rotations[first->second].x, first->blend, 1);
         }
     } else {
         memset(out, 0, sizeof(int) * 3);
     }
     if (second->keys->flags & 0x10) {
         int add[3];
+        Angles_0005D3B0 *rotations = second->keys->rotations;
         if (second->first <= second->second) {
-            func_0005D3B0(add, &second->keys->rotations[second->first].x, &second->keys->rotations[second->second].x,
-                          second->blend, 0);
+            func_0005D3B0(add, &rotations[second->first].x, &rotations[second->second].x, second->blend, 0);
         } else {
-            func_0005D3B0(add, &second->keys->rotations[second->first].x, &second->keys->rotations[second->second].x,
-                          second->blend, 1);
+            func_0005D3B0(add, &rotations[second->first].x, &rotations[second->second].x, second->blend, 1);
         }
         out[0] += add[0];
         out[1] += add[1];
@@ -335,7 +333,8 @@ static void func_0005D900(Sample_0005F060 *first, Sample_0005F060 *second, int *
 // and position and a scale of 1 (the flag bit cleared). The two key cursors move on one bone per bone.
 void func_0005DAB0(void *target, Key_0005F060 **keys, int frame, Key_0005F060 **others, Sample_0005F060 *sample)
 {
-    for (Node_0005E480 *bone = (Node_0005E480 *)target; bone; bone = bone->sibling) {
+    while (target) {
+        Node_0005E480 *bone = (Node_0005E480 *)target;
         Key_0005F060 *out = *keys;
         Key_0005F060 *in = *others;
         Vector3 *position = &out->positions[frame];
@@ -384,6 +383,7 @@ void func_0005DAB0(void *target, Key_0005F060 **keys, int frame, Key_0005F060 **
         if (bone->child) {
             func_0005DAB0(bone->child, keys, frame, others, sample);
         }
+        target = bone->sibling;
     }
 }
 
@@ -393,31 +393,31 @@ void func_0005DAB0(void *target, Key_0005F060 **keys, int frame, Key_0005F060 **
 // not below the frame count, or the bone is past the motion's last; else 1.
 int func_0005E110(Motion_000E1240 *motion, float time, unsigned int bone, Pose_000E1240 *out)
 {
-    out->position.x = 0;
-    out->position.y = 0;
-    out->position.z = 0;
+    Vector3 *position = &out->position;
+    memset(position, 0, sizeof(*position));
     Angles_000C1300 *angles = &out->angles;
-    angles->x = 0;
-    angles->y = 0;
-    angles->z = 0;
-    Vector3 *scale = &out->unknown_18;
-    scale->x = 1.0f;
-    scale->z = 1.0f;
-    scale->y = 1.0f;
+    memset(angles, 0, sizeof(*angles));
+    out->unknown_18.z = 1.0f;
+    out->unknown_18.x = 1.0f;
+    out->unknown_18.y = 1.0f;
     if (time >= 0.0f && (float)motion->frames > time && bone < motion->bones) {
         Key_0005F060 *key = &motion->keys[bone];
         int first = func_0014C690((float)func_0017C61D(time));
         int second = func_0014C690((float)func_0017C54F(time));
         float blend = time - (float)first;
         if (key->flags & 1) {
-            func_0014C8B0(&out->position, &key->positions[first], &key->positions[second], blend);
+            func_0014C8B0(position, &key->positions[first], &key->positions[second], blend);
         }
         if (key->flags & 0x10) {
-            func_0005D3B0(&angles->x, &key->rotations[first].x, &key->rotations[second].x, blend,
-                          first > second ? 1 : 0);
+            Angles_0005D3B0 *rotations = key->rotations;
+            if (first <= second) {
+                func_0005D3B0(&angles->x, &rotations[first].x, &rotations[second].x, blend, 0);
+            } else {
+                func_0005D3B0(&angles->x, &rotations[first].x, &rotations[second].x, blend, 1);
+            }
         }
         if (key->flags & 4) {
-            func_0014C8B0(scale, &key->scales[first], &key->scales[second], blend);
+            func_0014C8B0(&out->unknown_18, &key->scales[first], &key->scales[second], blend);
         }
         return 1;
     }
@@ -437,13 +437,12 @@ void func_0005E270(void *target, Key_0005F060 **firstKeys, int frame, Sample_000
         Angles_0005D3B0 *rotations = (*firstKeys)->rotations;
         Vector3 *scales = (*firstKeys)->scales;
         func_001BA9C0();
-        int has = second->keys->flags & 1;
-        if (has || (blend->keys->flags & 1)) {
+        if ((second->keys->flags & 1) || (blend->keys->flags & 1)) {
             Vector3 *out = &positions[frame];
             if (blend->keys->flags & 1) {
                 func_0014C8B0(out, &blend->keys->positions[blend->first], &blend->keys->positions[blend->second],
                               blend->blend);
-            } else if (has) {
+            } else if (second->keys->flags & 1) {
                 func_0014C8B0(out, &second->keys->positions[second->first], &second->keys->positions[second->second],
                               second->blend);
             }
@@ -451,24 +450,21 @@ void func_0005E270(void *target, Key_0005F060 **firstKeys, int frame, Sample_000
         } else {
             (*firstKeys)->flags &= ~1;
         }
-        has = second->keys->flags & 0x10;
-        if (has || (blend->keys->flags & 0x10)) {
+        if ((second->keys->flags & 0x10) || (blend->keys->flags & 0x10)) {
             int angles[3];
             if (blend->keys->flags & 0x10) {
+                Angles_0005D3B0 *keyed = blend->keys->rotations;
                 if (blend->first <= blend->second) {
-                    func_0005D3B0(angles, &blend->keys->rotations[blend->first].x,
-                                  &blend->keys->rotations[blend->second].x, blend->blend, 0);
+                    func_0005D3B0(angles, &keyed[blend->first].x, &keyed[blend->second].x, blend->blend, 0);
                 } else {
-                    func_0005D3B0(angles, &blend->keys->rotations[blend->first].x,
-                                  &blend->keys->rotations[blend->second].x, blend->blend, 1);
+                    func_0005D3B0(angles, &keyed[blend->first].x, &keyed[blend->second].x, blend->blend, 1);
                 }
-            } else if (has) {
+            } else if (second->keys->flags & 0x10) {
+                Angles_0005D3B0 *keyed = second->keys->rotations;
                 if (second->first <= second->second) {
-                    func_0005D3B0(angles, &second->keys->rotations[second->first].x,
-                                  &second->keys->rotations[second->second].x, second->blend, 0);
+                    func_0005D3B0(angles, &keyed[second->first].x, &keyed[second->second].x, second->blend, 0);
                 } else {
-                    func_0005D3B0(angles, &second->keys->rotations[second->first].x,
-                                  &second->keys->rotations[second->second].x, second->blend, 1);
+                    func_0005D3B0(angles, &keyed[second->first].x, &keyed[second->second].x, second->blend, 1);
                 }
             }
             rotations[frame].x = (short)angles[0];
@@ -478,13 +474,12 @@ void func_0005E270(void *target, Key_0005F060 **firstKeys, int frame, Sample_000
         } else {
             (*firstKeys)->flags &= ~0x10;
         }
-        has = second->keys->flags & 4;
-        if (has || (blend->keys->flags & 4)) {
+        if ((second->keys->flags & 4) || (blend->keys->flags & 4)) {
             Vector3 *out = &scales[frame];
             if (blend->keys->flags & 4) {
                 func_0014C8B0(out, &blend->keys->scales[blend->first], &blend->keys->scales[blend->second],
                               blend->blend);
-            } else if (has) {
+            } else if (second->keys->flags & 4) {
                 func_0014C8B0(out, &second->keys->scales[second->first], &second->keys->scales[second->second],
                               second->blend);
             }
@@ -532,18 +527,16 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
             rotations[frame].x = (short)rotation[0];
             rotations[frame].y = (short)rotation[1];
             rotations[frame].z = (short)rotation[2];
-            flags = track->flags | 0x10;
+            track->flags |= 0x10;
         } else {
-            flags = track->flags & ~0x10;
+            track->flags &= ~0x10;
         }
-        track->flags = flags;
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
             func_0005D650(sample, a->scales, other, b->scales, (int)node, &scales[frame], weight);
-            flags = track->flags | 4;
+            track->flags |= 4;
         } else {
-            flags = track->flags & ~4;
+            track->flags &= ~4;
         }
-        track->flags = flags;
         (*keys)++;
         sample->keys++;
         other->keys++;
