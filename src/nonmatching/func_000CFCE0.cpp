@@ -1,10 +1,16 @@
-/* fuzzy: 61.1 */
+/* fuzzy: 62.1 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 struct Vector3 {
     float x;
     float y;
     float z;
+
+    void setUnitX()
+    {
+        x = 1.0f;
+        y = z = 0.0f;
+    }
 };
 
 struct Vertex_000CFCE0 {
@@ -124,9 +130,7 @@ void Object_000CFB70::func_000CFCE0()
             func_0014C3B0(&side, &side, &dir);
             func_0014C410(&side, &side);
         } else {
-            side.x = 1.0f;
-            side.y = 0.0f;
-            side.z = 0.0f;
+            side.setUnitX();
         }
 
         func_0014C370(&side, &side, 2.0f);
