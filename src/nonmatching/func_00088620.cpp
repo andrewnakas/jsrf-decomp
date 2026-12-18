@@ -1,4 +1,4 @@
-/* fuzzy: 77.0 */
+/* fuzzy: 82.2 */
 struct Vector3 {
     float x;
     float y;
@@ -223,12 +223,7 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
             if (func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count) &&
                 func_0007F0A0((Plane_0007F030 *)&walls[j], walls[i].points, walls[i].count)) {
                 unsigned int flagged = walls[i].flags & 0x100;
-                if (flagged && !(walls[j].flags & 0x100)) {
-                    count--;
-                    for (unsigned int k = i; k < count; k++) {
-                        walls[k] = walls[k + 1];
-                    }
-                } else {
+                if (!flagged || (walls[j].flags & 0x100)) {
                     if (!(walls[j].flags & 0x100) || flagged) {
                         Vector3 sweep;
                         func_0014C4C0(&sweep, to, from);
@@ -246,6 +241,11 @@ unsigned int Object_000A1C50::func_00088620(Vector3 *from, Vector3 *to, int argu
                     }
                     count--;
                     for (unsigned int k = j; k < count; k++) {
+                        walls[k] = walls[k + 1];
+                    }
+                } else {
+                    count--;
+                    for (unsigned int k = i; k < count; k++) {
                         walls[k] = walls[k + 1];
                     }
                 }
