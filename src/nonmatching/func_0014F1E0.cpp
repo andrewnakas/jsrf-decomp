@@ -1,4 +1,5 @@
-/* fuzzy: 41.4 */
+/* fuzzy: 59.3 */
+/* sym: ??0Swizzle@@QAE@KKK@Z = 0x0014EA40 */
 /* const: 0x1c0300 */
 /* const: 0x1f0300 */
 /* const: 0x30000 */
@@ -8,8 +9,9 @@
 // func_0014E540 (called only by func_0014EF20). Retail passes some of their arguments in registers (custom
 // convention); with every caller in view the compiler picks a static function's registers itself (MATCHING_GUIDE,
 // "Functions with a `conv` entry"). func_0014E4F0, func_0014E540 and func_0014EE50 compile to retail's bytes
-// here; the units of func_0014EF20 and func_0014F1E0 hold this source.
+// here, as does func_0014F340 after restoring its prior verified source. This remains an unsubmitted checkpoint.
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
+extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
 void operator delete(void *memory);
 
@@ -219,7 +221,7 @@ static long func_0014EE50(unsigned long format, unsigned long size, void *swizzl
 // - Kind 0x3000000: `target` points at a destination pointer, which is filled the same way (func_001BBE7C with
 //   the format `extra`) and advanced by the level size; returns the level size.
 // Retail passes `desc` in eax and the other five on the stack, removed by the caller; as a static function
-// here the compiler passes `desc` in ecx and `level` in eax (the main difference left).
+// here the compiler passes `desc` in ecx and `extra` in eax (the main difference left).
 static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long format, unsigned int level,
                    const unsigned char **cursor, unsigned long extra)
 {
@@ -236,51 +238,49 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
         flags = desc->format;
         size = func_0014E4F0(flags, width);
         if (kind == 0x2000000) {
-            void *memory;
-            unsigned char *aligned;
             if (flags & 0x1F0300) {
                 func_00024340(desc->data, lock.bits, size);
                 return 0;
             }
-            memory = func_0014A83E(0x40, size + 0x20);
+            void *memory = func_0014A83E(0x40, size + 0x20);
             if (memory) {
-                aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
+                unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
                 func_00024340(desc->data, aligned, size);
                 func_0014EE50(desc->format, desc->size >> level, lock.bits, aligned, 0);
                 func_0014A85B(memory);
                 return 0;
             }
             return 0x8007000E;
-        }
-        if (kind == 0x1000000) {
+        } else if (kind == 0x1000000) {
             memcpy(lock.bits, *cursor, size);
             *cursor += size;
             return 0;
-        }
-        if (flags & 0x1C0300) {
+        } else if (flags & 0x1C0300) {
             pitch = width * 2;
-            if ((flags & 0xF) == 5 || (flags & 0xF) == 6) {
+            flags &= 0xF;
+            if (flags == 5 || flags == 6) {
                 pitch <<= 1;
             }
-            SurfaceDesc surface = {0};
+            SurfaceDesc surface;
+            memset(&surface, 0, sizeof(surface));
             func_0018E5D0(target, level, &surface);
-            unsigned long compressed = 0;
+            int conversion = 0;
             if (surface.format == 0xE || surface.format == 0xF) {
-                compressed = 1;
+                conversion = 1;
             }
             func_001BBE7C(lock.bits, surface.format, lock.pitch, surface.width, surface.height, *cursor, format,
-                          pitch, 0.0f, compressed);
+                          pitch, 0.0f, conversion);
             *cursor += surface.height * pitch;
             return 0;
-        }
-        if (flags & 0x30000) {
+        } else if (flags & 0x30000) {
             memcpy(lock.bits, *cursor, size);
             *cursor += size;
             return 0;
+        } else {
+            func_0014EE50(flags, width, lock.bits, (void *)*cursor, 0);
+            *cursor += size;
+            return 0;
         }
-        func_0014EE50(flags, width, lock.bits, (void *)*cursor, 0);
-        *cursor += size;
-        return 0;
     }
 
     unsigned char **destination = (unsigned char **)target;
@@ -318,25 +318,25 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
 // (func_0014EE50). `*cursor` advances past what was read from it. Returns 0, or 0x8007000E when the buffer
 // cannot be allocated. `format` is not used.
 // Retail passes `desc` in eax and `volume` in edx and the other three on the stack, removed by the caller; as a
-// static function here the compiler picks other registers, and it expands func_0014E4F0 inline where retail
-// calls it (the main differences left).
+// static function here the compiler picks other registers. The complete kind branches retain the E4F0 call,
+// which the compiler inlined in the initial lane-3 draft.
 static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long format, unsigned int level,
                    const unsigned char **cursor)
 {
-    unsigned long kind = desc->format & 0xF000000;
+    unsigned long kind = desc->format;
     LockedBox lock;
     unsigned long depth;
     unsigned long width;
     unsigned long size;
 
     func_0018E660(volume, level, &lock, 0, 0);
-    depth = (desc->size >> 16) >> level;
+    depth = desc->height >> level;
     width = (desc->size & 0xFFFF) >> level;
     if (!depth) {
         depth = 1;
     }
-    size = func_0014E4F0(desc->format, width) * depth;
     if (kind & 0x2000000) {
+        size = func_0014E4F0(desc->format, width) * depth;
         void *memory;
         unsigned char *aligned;
         if (desc->format & 0x1F0300) {
@@ -346,22 +346,27 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
         }
         memory = func_0014A83E(0x40, size + 0x20);
         if (memory) {
-            aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
-            func_00024340(desc->data, aligned, size);
-            func_0014EE50(desc->format, width, lock.bits, aligned, depth);
-            func_0014A85B(memory);
-            return 0;
+        aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
+        func_00024340(desc->data, aligned, size);
+        func_0014EE50(desc->format, width, lock.bits, aligned, depth);
+        func_0014A85B(memory);
+        return 0;
         }
         return 0x8007000E;
-    }
-    if (!(kind & 0x1000000) && !(desc->format & 0x1F0300)) {
+    } else {
+    size = func_0014E4F0(desc->format, width) * depth;
+    if (kind & 0x1000000) {
+        memcpy(lock.bits, *cursor, size);
+        *cursor += size;
+    } else if (desc->format & 0x1F0300) {
+        memcpy(lock.bits, *cursor, size);
+        *cursor += size;
+    } else {
         func_0014EE50(desc->format, width, lock.bits, (void *)*cursor, depth);
         *cursor += size;
-        return 0;
     }
-    memcpy(lock.bits, *cursor, size);
-    *cursor += size;
     return 0;
+    }
 }
 
 // Gives `*surface` a depth surface of `width` x `height` in `format`, sharing one already in the slot table
@@ -372,24 +377,31 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
 // when the back buffer (func_0018D620 index 0) is twice the size of the front buffer (index -1) both ways.
 // Returns 0, 0x8007000E (`*surface` 0) when the memory cannot be allocated, or 0x80004005 (`*surface` 0, the
 // header and memory freed) when no tile slot is free.
-// Retail passes `height` in eax and `width` in ecx and the other three on the stack, removed by the caller; as
-// a static function here all five stay on the stack.
+// Retail passes `height` in eax and `width` in ecx and the other three on the stack, removed by the caller;
+// compiled here as a static function it gets the same registers.
+static __forceinline unsigned long findFreeTile()
+{
+    for (unsigned long index = 2; index < 8; index++) {
+        Tile_0014F340 tile;
+        memset(&tile, 0, sizeof(tile));
+        func_0018CE80(index, tile.words);
+        if (!tile.words[1]) {
+            return index;
+        }
+    }
+    return 0;
+}
+
 static long func_0014F340(unsigned long width, unsigned long height, unsigned long format, void **surface,
                    unsigned long *table)
 {
-    void *back = 0;
-    void *front;
     unsigned long supersampled = 0;
+    void *back = 0;
     Slot_0014E580 *slots = (Slot_0014E580 *)table;
-    void *object;
-    void *memory;
-    unsigned long index;
-    unsigned long i;
-
     func_0018D620(0, 0, &back);
     if (back) {
         func_00192990(back);
-        front = 0;
+        void *front = 0;
         func_0018D620(-1, 0, &front);
         if (front) {
             SurfaceDesc backDesc;
@@ -402,75 +414,68 @@ static long func_0014F340(unsigned long width, unsigned long height, unsigned lo
             }
         }
     }
-    for (i = 2; i < 8; i++) {
+    for (unsigned long i = 2; i < 8; i++) {
         if (slots[i].unknown_04 == width && slots[i].unknown_04 == height && slots[i].unknown_08 == format) {
             *surface = slots[i].object;
             slots[i].references++;
             return 0;
         }
     }
-
-    object = operator new(0x18);
+    void *object = operator new(0x18);
     func_001BBCA5(width, height, format, object, 0, 0);
-    memory = func_00199B40((format != 0x30 ? 4 : 2) * width * height, 0x4000);
-    if (!memory) {
-        *surface = 0;
-        return 0x8007000E;
-    }
-    func_001929E0((Resource *)object, memory);
-    *surface = object;
-
-    index = 0;
-    for (i = 2; i < 8; i++) {
-        Tile_0014F340 tile = {0, 0, 0, 0, 0, 0};
-        func_0018CE80(i, tile.words);
-        if (!tile.words[1]) {
-            index = i;
-            break;
+    void *memory = func_00199B40((format != 0x30 ? 4 : 2) * width * height, 0x4000);
+    if (memory) {
+        func_001929E0((Resource *)object, memory);
+        *surface = object;
+        unsigned long index = findFreeTile();
+        if (index) {
+            func_0018E160(index, 0);
+            SurfaceDesc desc;
+            memset(&desc, 0, sizeof(desc));
+            func_0018E730(object, &desc);
+            Tile_0014F340 highest;
+            memset(&highest, 0, sizeof(highest));
+            func_0018CE80(1, highest.words);
+            for (unsigned long i = 2; i < 8; i++) {
+                Tile_0014F340 tile;
+                memset(&tile, 0, sizeof(tile));
+                func_0018CE80(i, tile.words);
+                if (tile.words[1] && tile.words[4] > highest.words[4]) {
+                    highest = tile;
+                }
+            }
+            Tile_0014F340 created;
+            memset(&created, 0, sizeof(created));
+            created.words[0] = (format == 0x30 ? 0 : 0x4000000) | 0x80000001;
+            if (supersampled) {
+                created.words[0] &= 0x7FFFFFFF;
+            }
+            created.words[3] = desc.size / desc.height;
+            created.words[1] = (unsigned long)memory;
+            created.words[2] = desc.size;
+            created.words[4] = ((highest.words[2] >> 6) + highest.words[4] + 0xFF) & 0xFFFFFF00;
+            created.words[5] = 0;
+            func_0018E160(index, &created);
+            slots[index].unknown_08 = format;
+            slots[index].object = object;
+            slots[index].unknown_04 = desc.width;
+            slots[index].references = 1;
+            return 0;
         }
-    }
-    if (!index) {
         func_00199B60(memory);
         operator delete(object);
         *surface = 0;
         return 0x80004005;
     }
-
-    func_0018E160(index, 0);
-    SurfaceDesc desc = {0, 0, 0, 0, 0, 0, 0};
-    func_0018E730(object, &desc);
-    Tile_0014F340 highest = {0, 0, 0, 0, 0, 0};
-    func_0018CE80(1, highest.words);
-    for (i = 2; i < 8; i++) {
-        Tile_0014F340 tile = {0, 0, 0, 0, 0, 0};
-        func_0018CE80(i, tile.words);
-        if (tile.words[1] && tile.words[4] > highest.words[4]) {
-            highest = tile;
-        }
-    }
-    Tile_0014F340 created = {0, 0, 0, 0, 0, 0};
-    created.words[0] = format == 0x30 ? 0x80000001 : 0x84000001;
-    if (supersampled) {
-        created.words[0] &= 0x7FFFFFFF;
-    }
-    created.words[1] = (unsigned long)memory;
-    created.words[2] = desc.size;
-    created.words[3] = desc.size / desc.height;
-    created.words[4] = ((highest.words[2] >> 6) + highest.words[4] + 0xFF) & 0xFFFFFF00;
-    created.words[5] = 0;
-    func_0018E160(index, &created);
-    slots[index].unknown_08 = format;
-    slots[index].object = object;
-    slots[index].unknown_04 = desc.width;
-    slots[index].references = 1;
-    return 0;
+    *surface = 0;
+    return 0x8007000E;
 }
 
-// Slot 14: creates texture `argument1` from the description at `argument2` after func_0014E730 has checked it
+// Slot 14: creates texture `index` from the description `desc` after func_0014E730 has checked it
 // and picked its two format codes, releasing what the entry held (func_0014F640) unless the description is of
 // kind 0x3000000:
 // - plain textures (no flag 0x8000, 0x1000 or 0x800): size x size with the level count (flag 0x400) or 1,
-//   every level loaded by func_0014EF20; kind 0x3000000 instead fills the memory `argument1` points at (it
+//   every level loaded by func_0014EF20; kind 0x3000000 instead fills the memory `index` points at (it
 //   must not be a small index) and returns the bytes written;
 // - flag 0x8000: a volume texture (depth from the high half of the size, at least 1), levels from
 //   func_0014F1E0;
@@ -479,116 +484,97 @@ static long func_0014F340(unsigned long width, unsigned long height, unsigned lo
 //   that must match the depth format; when it is larger than the back buffer (func_0018D620,
 //   func_0018E730) a depth surface (func_0014F340, format +0x3C) goes to the table at data_00264F6C.
 // The texture goes to the table at data_00264F68. Returns the last result.
-// Retail calls func_0014EF20, func_0014F1E0 and func_0014F340 with arguments in eax/edx/ecx (custom convention;
-// see those functions above).
+// Every failed step returns its result through the one exit at the end, as in retail.
+static __forceinline long createTexture(unsigned long width, unsigned long height, unsigned long levels,
+ unsigned long usage, unsigned long format, unsigned long pool, void **texture)
+{ *texture = 0; return func_0018CBF0(width, height, levels, usage, format, pool, texture); }
+static __forceinline long createVolume(unsigned long width, unsigned long height, unsigned long depth,
+ unsigned long levels, unsigned long usage, unsigned long format, unsigned long pool, void **volume)
+{ *volume = 0; return func_0018CC20(width, height, depth, levels, usage, format, pool, volume); }
 long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned long argument2)
 {
-    const TextureDesc *desc = (const TextureDesc *)argument2;
-    unsigned long format = 0xFFFFFFFF;
-    unsigned long extra = 0xFFFFFFFF;
-    unsigned long kind;
-    unsigned long flags;
-    unsigned long levels;
-    const unsigned char *cursor;
-    unsigned int i;
     long result;
-
-    result = func_0014E730(argument1, desc, &format, &extra);
-    if (result < 0) {
-        return result;
-    }
-    kind = desc->format & 0xF000000;
-    if (kind != 0x3000000) {
-        func_0014F640(argument1);
-    }
-    flags = desc->format & 0xFFFF00;
-    if (!(flags & 0x9800)) {
-        levels = (flags & 0x400) ? desc->levels : 1;
+    const TextureDesc *desc = (const TextureDesc *)argument2;
+    struct Formats { unsigned long extra; unsigned long format; } formats;
+    formats.extra = formats.format = 0xFFFFFFFF;
+    result = func_0014E730(argument1, desc, &formats.format, &formats.extra);
+    if (result >= 0) {
+        unsigned long kind = desc->format & 0xF000000;
         if (kind != 0x3000000) {
-            void *texture = 0;
-            result = func_0018CBF0(desc->size, desc->size, levels, 0, format, 0, &texture);
-            if (result < 0) {
+            func_0014F640(argument1);
+        }
+        unsigned long word = desc->format;
+        unsigned long flags = word & 0xFFFF00;
+        if (!(flags & 0x9800)) {
+            unsigned long levels = (flags & 0x400) ? desc->levels : 1;
+            if (kind != 0x3000000) {
+                result = createTexture(desc->size, desc->size, levels, 0, formats.extra, 0, (void **)&argument2);
+                if (result >= 0) {
+                    const unsigned char *cursor = (const unsigned char *)desc->data;
+                    for (unsigned int i = 0; i < levels; i++) {
+                        func_0014EF20(desc, (void *)argument2, formats.format, i, &cursor, 0xFFFFFFFF);
+                    }
+                    data_00264F68[argument1] = (void *)argument2;
+                }
+            } else if (argument1 & 0xFFFF0000) {
+                long total = 0;
+                unsigned char *destination = (unsigned char *)argument1;
+                const unsigned char *source = (const unsigned char *)desc->data;
+                for (unsigned int i = 0; i < levels; i++) {
+                    total += func_0014EF20(desc, &destination, formats.format, i, &source, formats.extra);
+                }
+                return total;
+            } else {
+                result = 0x80070057;
+            }
+        } else if (flags & 0x8000) {
+            unsigned long levels = (flags & 0x400) ? desc->levels : 1;
+            unsigned short sourceDepth = desc->height;
+            unsigned long depth = sourceDepth ? sourceDepth : 1;
+            result = createVolume(desc->width, desc->width, depth, levels, 0, formats.extra, 0, (void **)&argument2);
+            if (result >= 0) {
+                const unsigned char *cursor = (const unsigned char *)desc->data;
+                for (unsigned int i = 0; i < levels; i++) {
+                    func_0014F1E0(desc, (void *)argument2, formats.format, i, &cursor);
+                }
+                data_00264F68[argument1] = (void *)argument2;
+            }
+        } else if (flags & 0x800) {
+            result = createTexture(desc->size, desc->size, 1, 0, formats.extra, 0, (void **)&argument2);
+            if (result >= 0) {
+                data_00264F68[argument1] = (void *)argument2;
+            }
                 return result;
+        } else if (flags & 0x1000) {
+            formats.format = 0;
+            unsigned long targetFormat = value_38;
+            if (word & 0xF) {
+                targetFormat = (unsigned long)func_00154900(word & 0xF, 1);
             }
-            cursor = (const unsigned char *)desc->data;
-            for (i = 0; i < levels; i++) {
-                func_0014EF20(desc, texture, format, i, &cursor, 0xFFFFFFFF);
+            result = func_0018CBF0(desc->size, desc->size, 1, 1, targetFormat, 0, (void **)&formats.format);
+            if (result >= 0) {
+                result = func_00199A60(0, 1, value_38, 1, 3, targetFormat);
+                if (result >= 0) {
+                    SurfaceDesc back;
+                    argument2 = 0;
+                    func_0018D620(0, 0, (void **)&argument2);
+                    func_0018E730((void *)argument2, &back);
+                    if (desc->size > back.width || desc->size > back.height) {
+                        result = func_00199AE0(0, 1, value_38, value_38, value3C());
+                        if (result >= 0) {
+                            void *depth = 0;
+                            result = func_0014F340(desc->size, desc->size, value3C(), &depth, data_00264F78);
+                            if (result >= 0) {
+                                data_00264F6C[argument1] = depth;
+                            }
+                        }
+                    }
+                    if (result >= 0) {
+                        data_00264F68[argument1] = (void *)formats.format;
+                    }
+                }
             }
-            data_00264F68[argument1] = texture;
-            return result;
         }
-        if (argument1 & 0xFFFF0000) {
-            unsigned char *destination = (unsigned char *)argument1;
-            long total = 0;
-            cursor = (const unsigned char *)desc->data;
-            for (i = 0; i < levels; i++) {
-                total += func_0014EF20(desc, &destination, format, i, &cursor, extra);
-            }
-            return total;
-        }
-        return 0x80070057;
-    }
-    if (flags & 0x8000) {
-        void *volume = 0;
-        unsigned long depth;
-        levels = (flags & 0x400) ? desc->levels : 1;
-        depth = desc->size >> 16;
-        if (!depth) {
-            depth = 1;
-        }
-        result = func_0018CC20(desc->size & 0xFFFF, desc->size & 0xFFFF, depth, levels, 0, format, 0, &volume);
-        if (result < 0) {
-            return result;
-        }
-        cursor = (const unsigned char *)desc->data;
-        for (i = 0; i < levels; i++) {
-            func_0014F1E0(desc, volume, format, i, &cursor);
-        }
-        data_00264F68[argument1] = volume;
-        return result;
-    }
-    if (flags & 0x800) {
-        void *texture = 0;
-        result = func_0018CBF0(desc->size, desc->size, 1, 0, extra, 0, &texture);
-        if (result < 0) {
-            return result;
-        }
-        data_00264F68[argument1] = texture;
-        return result;
-    }
-    if (flags & 0x1000) {
-        void *target = 0;
-        void *surface;
-        SurfaceDesc back;
-        unsigned long targetFormat = value_38;
-        if (desc->format & 0xF) {
-            targetFormat = (unsigned long)func_00154900(desc->format & 0xF, 1);
-        }
-        result = func_0018CBF0(desc->size, desc->size, 1, 1, targetFormat, 0, &target);
-        if (result < 0) {
-            return result;
-        }
-        result = func_00199A60(0, 1, value_38, 1, 3, targetFormat);
-        if (result < 0) {
-            return result;
-        }
-        surface = 0;
-        func_0018D620(0, 0, &surface);
-        func_0018E730(surface, &back);
-        if (desc->size > back.width || desc->size > back.height) {
-            void *depth;
-            result = func_00199AE0(0, 1, value_38, value_38, value3C());
-            if (result < 0) {
-                return result;
-            }
-            depth = 0;
-            result = func_0014F340(desc->size, desc->size, value3C(), &depth, data_00264F78);
-            if (result < 0) {
-                return result;
-            }
-            data_00264F6C[argument1] = depth;
-        }
-        data_00264F68[argument1] = target;
     }
     return result;
 }
