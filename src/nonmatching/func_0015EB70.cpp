@@ -1,4 +1,4 @@
-/* fuzzy: 79.6 */
+/* fuzzy: 80.9 */
 struct Vector3 {
     float x;
     float y;
@@ -81,6 +81,7 @@ long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned lon
         for (unsigned long v = 0; v < picture->pitch; v++) {
             float tangent[4];
             float bitangent[4];
+            unsigned long i = 0;
             tangent[0] = 0.0f;
             tangent[1] = 0.0f;
             tangent[2] = 0.0f;
@@ -88,7 +89,6 @@ long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned lon
             bitangent[1] = 0.0f;
             bitangent[2] = 0.0f;
 
-            unsigned long i = 0;
             if (picture->value_18 == 1) {
                 for (; i < picture->paletteSize - 2; i++) {
                     const unsigned short *idx = (const unsigned short *)picture->palette + i;
