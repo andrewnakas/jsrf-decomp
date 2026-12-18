@@ -1,4 +1,4 @@
-/* fuzzy: 82.9 */
+/* fuzzy: 85.1 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" char *strcpy(char *destination, const char *source);
@@ -1030,15 +1030,30 @@ static void func_0002AAA0(Event_0002AD60 *event)
     }
 }
 
-// Hands the entries of the part list `list` to a list of models, one per model, and moves `list` to the next part.
-static __forceinline void setData(Event_0002AD60 *event, char *file, char *&list, int kind)
+struct ChunkView_0002AD60 {
+    int tag;
+    int next;
+    int reserved[2];
+    struct List {
+        int tag;
+        unsigned int count;
+        int reserved[2];
+        char first[0x10];
+        char *nextEntry(char *entry) { return (char *)this + *(int *)(entry + 4); }
+    } list;
+    int nextOffset() const { return next; }
+};
+
+static __forceinline int setData(Event_0002AD60 *event, char *file, int offset, int kind)
 {
-    char *entry = list + 0x10;
-    for (unsigned int i = 0; i < event->partCounts[kind]; i++) {
+    ChunkView_0002AD60::List *list = &((ChunkView_0002AD60 *)(file + offset))->list;
+    ChunkView_0002AD60 *head = (ChunkView_0002AD60 *)(file + offset);
+    char *entry = list->first;
+    for (unsigned int i = 0; i < event->partCounts[kind]; ++i) {
         event->partLists[kind][i]->data = entry + 0x10;
-        entry = list + *(int *)(entry + 4);
+        entry = (char *)list + *(int *)(entry + 4);
     }
-    list = file + *(int *)(list - 0xc) + 0x10;
+    return head->next;
 }
 
 // Loads the current event (+0xc04) a step at a time (+0x748): <name>.dat (D:\Media\Event\Event\, name from the
@@ -1128,11 +1143,11 @@ int Object_000265A0::func_0002AD60()
         event->header = data + 0x30;
         data = files[index] + *(int *)(data + 4);
         func_0002A9B0(event, data);
-        list = files[index] + *(int *)(data + 4) + 0x10;
-        setData(event, files[index], list, 0);
-        setData(event, files[index], list, 1);
-        setData(event, files[index], list, 2);
-        data = list - 0x10;
+        int offset = *(int *)(data + 4);
+        offset = setData(event, files[index], offset, 0);
+        offset = setData(event, files[index], offset, 1);
+        offset = setData(event, files[index], offset, 2);
+        data = files[index] + offset;
         func_0002AA10(event, data);
         data = files[index] + *(int *)(data + 4);
         func_0002AA40(event, data);
