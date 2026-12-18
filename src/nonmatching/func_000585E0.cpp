@@ -1,4 +1,4 @@
-/* fuzzy: 86.7 */
+/* fuzzy: 89.1 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -545,6 +545,27 @@ struct Object_0004ABA0 : Node {
         }
         return position;
     }
+    __forceinline void placeInto(Place_000585E0 *place, unsigned int slot, int spot, Vector3 *&position)
+    {
+        if (spot >= 0) {
+            Spot_000585E0 *from = &level->spots[spot];
+            switch (from->kind) {
+            case 0:
+            case 2:
+                place->area.values[0] = from->area.values[0];
+                place->area.values[1] = from->area.values[1];
+                place->area.values[2] = from->area.values[2];
+                place->area.values[3] = from->area.values[3];
+                place->area.values[4] = from->area.values[4];
+                place->area.values[5] = from->area.values[5];
+                break;
+            }
+            if (from->kind > 0 && from->kind <= 2) {
+                position = &positions[slot];
+                *position = from->position;
+            }
+        }
+    }
 };
 
 // Runs script event `index` of `entries` once its conditions hold. Kinds 0x2c-0x39 also start a load when none runs
@@ -755,7 +776,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
             } else {
                 place->kind = 0;
                 place->unknown_08 = 0;
-                position = placeAt(place, slot, spot);
+                placeInto(place, slot, spot, position);
                 place->unknown_24 = 0;
                 place->unknown_2c = 0;
                 place->finish = 0;
@@ -808,10 +829,12 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                             Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
                             Place_000585E0 *to = &places[slot];
                             *to = all->places[slot];
+                            int spot = follow->spot;
+                            Vector3 *position = 0;
                             to->kind = 4;
                             to->unknown_04 = 0;
                             to->unknown_08 = 0;
-                            Vector3 *position = placeAt(to, slot, follow->spot);
+                            placeInto(to, slot, spot, position);
                             to->unknown_24 = 0;
                             to->unknown_2c = 0;
                             to->finish = &level->finishes[follow->finish];
@@ -951,9 +974,10 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
+        Finish_000585E0 *finish = &level->finishes[entries[index].b];
         place->kind = 4;
         place->unknown_2c = 0;
-        place->finish = &level->finishes[entries[index].b];
+        place->finish = finish;
         all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
