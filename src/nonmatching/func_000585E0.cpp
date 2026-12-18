@@ -1,4 +1,4 @@
-/* fuzzy: 82.3 */
+/* fuzzy: 86.7 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -706,9 +706,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         int mode = data_0022FCE0->func_000127E0(0xb);
         unsigned int slot = entries[index].a;
         Place_000585E0 *object = (Place_000585E0 *)data_0022FCE0->func_000127E0(slot + 0x14d);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         int key = data_0022FCE0->func_000127E0(slot + 0xd);
         if (key == -1) {
             return;
@@ -777,7 +777,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
             break;
         }
         }
-        *saved = *place;
+        all->places[slot] = *place;
         if (entries[index].e > 0) {
             List_00058240 *follows = &level->follows[entries[index].e - 1];
             for (unsigned int i = 0; i < follows->count; i++) {
@@ -805,9 +805,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                     for (slot = 4; slot < 0x20; slot++) {
                         if (data_0022FCE0->func_00012910(slot + 0xc) && !data_0022FCE0->func_000127E0(slot + 0x6d)) {
                             data_0022FCE0->func_000127C0(slot + 0x2d, follow->key);
-                            Place_000585E0 *from = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+                            Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
                             Place_000585E0 *to = &places[slot];
-                            *to = *from;
+                            *to = all->places[slot];
                             to->kind = 4;
                             to->unknown_04 = 0;
                             to->unknown_08 = 0;
@@ -815,7 +815,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
                             to->unknown_24 = 0;
                             to->unknown_2c = 0;
                             to->finish = &level->finishes[follow->finish];
-                            *from = *to;
+                            all->places[slot] = *to;
                             data_0022FCE0->func_000127C0(slot + 0x6d, (int)to);
                             data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
                             data_0022FCE0->func_000127C0(slot + 0xad, -1);
@@ -834,9 +834,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     case 0x4f: {
         unsigned int slot = entries[index].a;
         data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
@@ -844,7 +844,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
-        *saved = *place;
+        all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
         if (level->unknown_1c) {
@@ -864,9 +864,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     case 0x49: {
         unsigned int slot = entries[index].a;
         data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
@@ -874,7 +874,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
-        *saved = *place;
+        all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
         data_0022FCE0->func_000127C0(slot + 0xad, -1);
@@ -892,9 +892,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
             break;
         }
         data_0022FCE0->func_000127C0(slot + 0x2d, key);
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         place->kind = 0;
         place->unknown_04 = 0;
         place->unknown_08 = 0;
@@ -902,7 +902,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
-        *saved = *place;
+        all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
         data_0022FCE0->func_000127C0(slot + 0xad, -1);
@@ -915,9 +915,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     }
     case 0x4a: {
         unsigned int slot = entries[index].a;
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         data_0022FCE0->func_000127C0(slot + 0x4d, entries[index].b);
         int spot = data_0022FCE0->func_000127E0(slot + 0x4d);
         place->kind = 0;
@@ -927,7 +927,7 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         place->unknown_24 = 0;
         place->unknown_2c = 0;
         place->finish = 0;
-        *saved = *place;
+        all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
         if (entries[index].c && func_0004D790(1, 0x200)) {
@@ -948,25 +948,25 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
     }
     case 0x4b: {
         unsigned int slot = entries[index].a;
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         place->kind = 4;
         place->unknown_2c = 0;
         place->finish = &level->finishes[entries[index].b];
-        *saved = *place;
+        all->places[slot] = *place;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
     }
     case 0x4c: {
         unsigned int slot = entries[index].a;
-        Place_000585E0 *saved = &((Places_000585E0 *)data_0022FCE0->func_000128C0(0xb))->places[slot];
+        Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
-        *place = *saved;
+        *place = all->places[slot];
         Place_000585E0 *preset = level->presets[entries[index].b];
         *place = *preset;
-        *saved = *preset;
+        all->places[slot] = *preset;
         data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
@@ -1152,9 +1152,9 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
             pairIds[entries[index].a].count = 1;
             pairIds[entries[index].a].ids = (int *)operator new(pairIds[entries[index].a].count * 4);
         }
-        Pairs_000585E0 *pair = &level->pairs[entries[index].a];
+        Info_000B9E70 *items = level->pairs[entries[index].a].items;
         for (unsigned int i = 0; i < pairIds[entries[index].a].count; i++) {
-            pairIds[entries[index].a].ids[i] = maker->func_000BB440(pair->items, pair->count);
+            pairIds[entries[index].a].ids[i] = maker->func_000BB440(items, level->pairs[entries[index].a].count);
         }
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
         break;
