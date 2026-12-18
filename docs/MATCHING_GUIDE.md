@@ -665,6 +665,11 @@ the unit that proves it.
   `static inline unsigned long Release(void *object) { return func_00192990(object); }`. The helper's parameters are
   copies, and they move the rotation of the scratch registers (`func_0014D4C0`, `func_0014D5F0`, `func_00156AB0`,
   `func_0016CFF0`, `func_00171B50`). It does not help every such unit.
+- A caller that keeps a value in `ecx` (or another scratch register) across a call to an ordinary C function and uses
+  it afterwards with no reload was compiled seeing the callee. With the callee's body in the unit as a rider, VC7
+  knows which registers the callee leaves alone and keeps the value there. The callee is not always inlined:
+  `func_00135800` keeps `this` in `ecx` across `call func_00135710` and matched with that rider. Earlier notes put
+  this pattern down to link-time code generation.
 - A returned iterator that retail stores in the stack slot of a parameter needs the callee's body in view as a rider,
   with the copy loop written as a helper (`func_0016B5E0` with `func_0016B010`).
 - Equal compares of which some are inlined and the last is a call are one function used for all of them: the inliner
