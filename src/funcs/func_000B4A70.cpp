@@ -1,4 +1,3 @@
-/* fuzzy: 93.2 */
 struct Vector3 {
     float x;
     float y;
@@ -43,11 +42,13 @@ int func_0014C7D0(float first, float second);
 // Samples back and front axle positions interpolated between the object's current lane and the opposite lane,
 // adjusts the parametric span toward the object's wheelbase, updates midpoint position, yaw, pitch, roll lean,
 // and look-ahead steer angle, and adds the path's world offset.
-static __forceinline void lerpVec2(float t, float invT, Vector3 &out, const Vector3 &b, const Vector3 &a)
+// `1.0f - t` written in the helper (the compiler keeps it once per blend) and the bracketed first product give
+// retail's x87 order: blend value first in each product, the b product first in each sum.
+static __forceinline void lerpVec2(float t, Vector3 &out, const Vector3 &b, const Vector3 &a)
 {
-    out.x = b.x * t + invT * a.x;
-    out.y = b.y * t + invT * a.y;
-    out.z = b.z * t + invT * a.z;
+    out.x = (b.x * t) + (1.0f - t) * a.x;
+    out.y = (b.y * t) + (1.0f - t) * a.y;
+    out.z = (b.z * t) + (1.0f - t) * a.z;
 }
 
 static __forceinline void midVec(Vector3 &out, const Vector3 &a, const Vector3 &b)
@@ -59,8 +60,6 @@ static __forceinline void midVec(Vector3 &out, const Vector3 &a, const Vector3 &
 
 void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
 {
-    float invB;
-    float invT;
     Vector3 back;
     Vector3 sample[2];
     Vector3 delta;
@@ -75,8 +74,7 @@ void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
 
     func_000B45A0(lane, object->distance, &sample[0]);
     func_000B45A0(otherLane, object->distance, &sample[1]);
-    invB = 1.0f - tb;
-    lerpVec2(tb, invB, back, sample[1], sample[0]);
+    lerpVec2(tb, back, sample[1], sample[0]);
 
     float t = object->blendFront;
     if (t >= 1.0f) {
@@ -85,8 +83,7 @@ void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
 
     func_000B45A0(lane, object->span + object->distance, &sample[0]);
     func_000B45A0(otherLane, object->span + object->distance, &sample[1]);
-    invT = 1.0f - t;
-    lerpVec2(t, invT, front, sample[1], sample[0]);
+    lerpVec2(t, front, sample[1], sample[0]);
 
     delta.x = front.x - back.x;
     float dy = front.y - back.y;
@@ -98,7 +95,7 @@ void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
         object->span += 0.2f;
         func_000B45A0(lane, object->span + object->distance, &sample[0]);
         func_000B45A0(otherLane, object->span + object->distance, &sample[1]);
-        lerpVec2(t, invT, front, sample[1], sample[0]);
+        lerpVec2(t, front, sample[1], sample[0]);
         delta.x = front.x - back.x;
         dy = front.y - back.y;
         delta.y = dy;
@@ -110,7 +107,7 @@ void Object_000B45A0::func_000B4A70(Object_000ACFB0 *object)
         }
         func_000B45A0(lane, object->span + object->distance, &sample[0]);
         func_000B45A0(otherLane, object->span + object->distance, &sample[1]);
-        lerpVec2(t, invT, front, sample[1], sample[0]);
+        lerpVec2(t, front, sample[1], sample[0]);
         delta.x = front.x - back.x;
         dy = front.y - back.y;
         delta.y = dy;
