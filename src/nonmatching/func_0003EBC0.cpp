@@ -1,4 +1,4 @@
-/* fuzzy: 88.0 */
+/* fuzzy: 97.0 */
 struct Vector3 {
     float x;
     float y;
@@ -79,8 +79,9 @@ inline Model_0003EBC0 *findModel(int key)
 void Object_0003EBC0::func_0003EBC0()
 {
     Sighting_0003EBC0 *sighting = 0;
+    int frame = data_0022FCE0->frame;
     for (unsigned int i = 0; i < count; i++) {
-        if (sightings[i].frame == data_0022FCE0->frame) {
+        if (sightings[i].frame == frame) {
             sighting = &sightings[i];
             break;
         }
