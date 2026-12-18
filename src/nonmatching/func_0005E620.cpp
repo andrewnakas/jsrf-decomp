@@ -55,12 +55,17 @@ struct Object_00016200 {
 extern Object_00016200 data_0022FCE8;
 
 // The keys of a bone in a motion (0x10 bytes): flags (bit 0: positions, bit 2: scales, bit 4: rotations) and the
-// position, rotation and scale keys.
+// position, rotation and scale keys, also read as an array of the three (func_0005E880).
 struct Key_0005F060 {
     unsigned int flags;
-    Vector3 *positions;
-    Angles_0005D3B0 *rotations;
-    Vector3 *scales;
+    union {
+        struct {
+            Vector3 *positions;
+            Angles_0005D3B0 *rotations;
+            Vector3 *scales;
+        };
+        void *tracks[3];
+    };
 };
 
 // A motion sampled at a time: the keys of the bone it is on, the frames on either side of the time and how far
@@ -598,9 +603,10 @@ void func_0005E620(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
 void func_0005E880(Bone_0005E880 *bone, Sample_0005F060 *sample)
 {
     while (bone) {
-        Vector3 *positions = sample->keys->positions;
-        Angles_0005D3B0 *rotations = sample->keys->rotations;
-        Vector3 *scales = sample->keys->scales;
+        void **tracks = sample->keys->tracks;
+        Vector3 *positions = (Vector3 *)tracks[0];
+        Angles_0005D3B0 *rotations = (Angles_0005D3B0 *)tracks[1];
+        Vector3 *scales = (Vector3 *)tracks[2];
         func_001BA9C0();
         func_001BAAA0(&bone->position.x);
         if (sample->keys->flags & 1) {
