@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 extern "C" void *__cdecl memset(void *, int, unsigned int);
 struct Unknown {
     virtual void slot0();
@@ -29,15 +28,15 @@ struct PairList {
     void func_0016EAC0(unsigned int);
 };
 struct Object_0016E310 {
-    struct Value { int first, second; };
+    struct Value { int first, second; Value(int a, int b) : first(a), second(b) {} };
     struct Node { Node *next, *previous; Value value; };
     char allocator;
     Node *head;
     unsigned int size;
     Node *func_0016E360(Node *, Node *, const Value &);
-    void append(const Value &value) { insert(head, value); }
-    void insert(Node *where, const Value &value) {
-        Node *node = func_0016E360(where, where->previous, value);
+    __forceinline void append(int a, int b) { insert(head, a, b); }
+    __forceinline void insert(Node *where, int a, int b) {
+        Node *node = func_0016E360(where, where->previous, Value(a, b));
         ((PairList *)this)->func_0016EAC0(1);
         where->previous = node;
         node->previous->next = node;
@@ -60,10 +59,7 @@ long __stdcall Object_001E3C08::func_001726F0(void *argument)
         item.description = *(Description *)argument;
         items.func_0016F860(item);
         if (item.description.flags) {
-            Object_0016E310::Value value;
-            value.first = items.size() - 1;
-            value.second = item.description.flags;
-            queue.append(value);
+            queue.append(items.size() - 1, item.description.flags);
         }
     } else {
         for (Item *entry = items.first + 1; entry != items.last; ++entry) {
