@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 struct Vector3 {
     float x;
     float y;
@@ -11,24 +10,6 @@ struct Game {
 
 extern Game *data_0022FCE0;
 
-struct Interface_002589F4 {
-    virtual long __stdcall slot0();
-    virtual long __stdcall slot1();
-    virtual long __stdcall slot2();
-    virtual long __stdcall slot3();
-    virtual long __stdcall slot4();
-    virtual long __stdcall slot5();
-    virtual long __stdcall slot6();
-    virtual long __stdcall slot7();
-    virtual long __stdcall slot8();
-    virtual long __stdcall slot9();
-    virtual long __stdcall slot10();
-    virtual long __stdcall slot11();
-    virtual long __stdcall slot12();
-    virtual long __stdcall slot13(unsigned int bank, int channel, unsigned long *status);
-};
-
-extern Interface_002589F4 *data_002589F4;
 
 // The variants of sounds 3 and 4 of bank 10: four channels each.
 extern int data_00224FC0[2][4];
@@ -72,15 +53,34 @@ struct Object_00118CB0 {
     }
 
     int func_001191D0(unsigned int bank, int sound, int voice, Vector3 *position, int slot);
-    int func_001192E0(unsigned int bank, int sound, Vector3 *position);
+    int func_001192E0(int bank, int sound, void *position);
 };
+
+struct Interface_002589F4 {
+    virtual long __stdcall slot0();
+    virtual long __stdcall slot1();
+    virtual long __stdcall slot2();
+    virtual long __stdcall slot3();
+    virtual long __stdcall slot4();
+    virtual long __stdcall slot5();
+    virtual long __stdcall slot6();
+    virtual long __stdcall slot7();
+    virtual long __stdcall slot8();
+    virtual long __stdcall slot9();
+    virtual long __stdcall slot10();
+    virtual long __stdcall slot11();
+    virtual long __stdcall slot12();
+    virtual long __stdcall slot13(unsigned int bank, int channel, unsigned long *status);
+};
+
+extern Interface_002589F4 *data_002589F4;
 
 // Plays sound `sound` of bank `bank`: -1 when the bank is not loaded, 0 when the sound is out of range. Fails
 // (-1) for sounds flagged 1 while object 2 exists or +0x3eb4 is set, for sounds flagged 2 while object 0x12ac
 // exists, and for sounds placed farther than ten times their range from the listener (unless the bank has flag 1).
 // Sounds 3 and 4 of bank 10 take the first free variant of data_00224FC0 among as many as there are objects
 // 0xc..0x2b plus one (at most 4). Plays on the first free copy (else copy 0) through func_001191D0.
-int Object_00118CB0::func_001192E0(unsigned int bank, int sound, Vector3 *position)
+int Object_00118CB0::func_001192E0(int bank, int sound, void *position)
 {
     void *pause = data_0022FCE0->func_000128C0(2);
     void *menu = data_0022FCE0->func_000128C0(0x12ac);
@@ -101,7 +101,7 @@ int Object_00118CB0::func_001192E0(unsigned int bank, int sound, Vector3 *positi
     }
     if (position && !(samples->flags & 1)) {
         float range = samples->sounds[sound].range * 10.0f;
-        if (range * range < func_0014C580(&this->position, position)) {
+        if (range * range < func_0014C580(&this->position, (Vector3 *)position)) {
             return -1;
         }
     }
@@ -131,5 +131,5 @@ int Object_00118CB0::func_001192E0(unsigned int bank, int sound, Vector3 *positi
             break;
         }
     }
-    return func_001191D0(bank, sound, voice, position, slot);
+    return func_001191D0(bank, sound, voice, (Vector3 *)position, slot);
 }
