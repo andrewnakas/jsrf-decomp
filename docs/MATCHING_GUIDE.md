@@ -904,6 +904,19 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    `mov [esp + N], reg` between a call's first `push` and the `call` whose slot is then passed by address
    (`lea reg, [esp + M]; push reg`). A sweep of the units below 0x100000 (lane 1, round 148) found that shape only
    where ours already has it; the late stores there are callee-save pushes, EH `this` slots or register spills.
+12. **Reload order can come from the declarations above the function.** When a unit is down to the order of two
+   reloads of spilled values at a join (`mov ebx, [esp+0x10]; mov ebp, [esp+0x14]` the other way round), it may not
+   depend on the function body at all. In `func_001192E0` (#759) use counts, inline helpers, loop forms, renames and
+   the order of the locals never moved the reloads of `slot` and `this`. Prepending N unused `extern int` lines (a
+   test only, never shipped) gave retail's order for 45 of every 64 values of N and ours for the other 19: the
+   pattern repeats exactly every 64. Prepended function definitions shift it by about five per function. Structs and
+   locals added inside the function do not shift it. So VC7 numbers declarations across the file and takes that
+   number modulo 64. The shipped fix only moves existing declarations: `Interface_002589F4` and its global are declared
+   just before the function. It is not general: the matched `func_00052D10` and `func_000163D0` (199 values of N),
+   six other matched units with join reloads (64 values each), and `func_00019970`, `func_0015C730` and
+   `func_0015D9E0` (up to 399) never change with prepended declarations (lane 1, round 152). Test: score the unit with
+   1..64 prepended dummy externs. If some counts match, look for a reordering of the declarations already in the file
+   that lands in a matching window.
 
 #### Repeated work is an inline member, expanded in each branch
 
