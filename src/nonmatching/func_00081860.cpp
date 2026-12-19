@@ -1,4 +1,4 @@
-/* fuzzy: 95.6 */
+/* fuzzy: 98.8 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -217,7 +217,6 @@ struct Object_00047470 {
     void func_00047970(void *data, int argument);
     int func_00047EE0();
     void func_000480C0(unsigned int index);
-    void setColour(int index, float value) { colour[index] = value; }
 };
 
 // An effect (constructor 0x15420): its model at +0x38.
@@ -491,7 +490,7 @@ void Object_000A1C50::func_00081860(int pass)
                 model->fade = fade;
                 func_0007EA80(model->frame, color_a44);
                 if (parts_54[i].coloured) {
-                    model->setColour(0, colour_e10[0]);
+                    model->colour[0] = colour_e10[0];
                     model->colour[1] = colour_e10[1];
                     model->colour[2] = colour_e10[2];
                     model->colour[3] = colour_e10[3];
