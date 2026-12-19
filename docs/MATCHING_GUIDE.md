@@ -877,6 +877,23 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    holds 0. In `func_0008D280` (#663) `if (entry) { if (f() && x) ... } else { if (f() && !x) ... }` matches; a
    local holding `f()`'s result before the `if` gives `cmp eax, ebx`.
 
+8. **A statement copied into each arm moves a load earlier.** When retail loads a word (and the vtable) right
+   after an earlier store, in a place the single statement before the `if` never gives, write the statement in
+   each arm. In `func_00036970` (#748) `object->flags |= 2;` in both arms of `if (owner->unknown_5f8 == 0)` matches;
+   the one statement before the `if` leaves the vtable load late in every order.
+9. **Hoisted and duplicated stores.** VC7 lifts a store that both arms contain above the branch (even when it is
+   not the first statement of the arms), and copies a small statement that follows the if/else into each arm. So
+   the same store at the end of each retail arm is usually one store after the `if` in source. In
+   `func_0008E5A0` (#750) retail stores +0x118 above the branch and +0x11c and +0xa38 in each arm; the source is
+   `if (roll < 10) { value_118 = 1; value_11c = 0xc4; } else { value_118 = 1; value_11c = 0xc5; } value_a38 =
+   0x10f;`. Writing `value_118 = 1` after the if/else gave the mirror image (+0xa38 hoisted, +0x118 in the arms). When ours hoists store A and retail keeps it per
+   arm, move A after the `if` and write what retail hoisted in each arm.
+10. **Search from a draft that fixes the meaning.** For a unit that is down to an order of two `lea` or a
+   base/index pair, first fix every semantic difference by hand, then start `xbx search` from that draft rather than
+   from the tree unit. `func_00084200` (#749, 3196 bytes) matched that way after several searches from the base form
+   found nothing: the order of the `lea` pairs toggled with distinct references (`count_f98 = count_f9c`, `table_c90 =
+   table_2a4`, a struct copy in place of `memcpy`), not with operand orders, types or signedness.
+
 #### Repeated work is an inline member, expanded in each branch
 
 Two or more branches that do the same thing are often one inline member (or file-local helper) called from each of
