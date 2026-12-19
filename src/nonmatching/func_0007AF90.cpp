@@ -1,4 +1,4 @@
-/* fuzzy: 24.8 */
+/* fuzzy: 25.5 */
 /* sym: ?func_00011C90@Object_0007AF80@@UAEXXZ = 0x0007AF90 */
 struct Vector3 {
     float x;
@@ -143,9 +143,9 @@ void Object_0007AF80::func_00011C90()
 {
     int aimFound;
     int followFound;
-    int follow;
     int aim;
     Shot_0007AF80 shot;
+    int follow;
     View_00050860 view;
     View_00050860 out;
     ready = 0;
@@ -178,14 +178,14 @@ void Object_0007AF80::func_00011C90()
     }
     if (steps[index].path) {
         Path_00050860 *path = steps[index].path;
-        if (steps[index].flags & 0x100) {
-            float length = (float)path->count;
-            if (length <= time)
-                time = time - length;
-        } else {
+        if (!(steps[index].flags & 0x100)) {
             float last = (float)(path->count - 1);
             if (last <= time)
                 time = last;
+        } else {
+            float length = (float)path->count;
+            if (length <= time)
+                time = time - length;
         }
         view.eye.x = steps[index].shot.eye.x;
         view.eye.y = steps[index].shot.eye.y;
@@ -205,8 +205,8 @@ void Object_0007AF80::func_00011C90()
     if (steps[index].flags & 0xf0) {
         aim = 1;
         Vector3 sum;
-        unsigned int found = 0;
         unsigned int count = 0;
+        unsigned int found = 0;
         sum.x = 0.0f;
         sum.y = 0.0f;
         sum.z = 0.0f;
