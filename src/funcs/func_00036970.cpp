@@ -1,4 +1,3 @@
-/* fuzzy: 93.9 */
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 struct Frame_000479D0;
 
@@ -88,9 +87,8 @@ void func_00036970(Owner_00036B50 *owners, Table_00036B50 *table)
                 owner->model = object;
                 object->unknown_48 = object->unknown_4c = 0.25f;
                 object->unknown_50 = object->unknown_54 = 0.0f;
-                int kind = owner->unknown_5f8;
-                object->flags |= 2;
-                if (kind == 0) {
+                if (owner->unknown_5f8 == 0) {
+                    object->flags |= 2;
                     object->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)data);
                     if (object->unknown_0c) {
                         object->mode = 3;
@@ -99,6 +97,7 @@ void func_00036970(Owner_00036B50 *owners, Table_00036B50 *table)
                         object->mode = 0;
                     }
                 } else {
+                    object->flags |= 2;
                     if (owner->unknown_5f4 == 1)
                         object->func_00047470(data_00251D6C, data_00251D74, (Frame_000479D0 *)data);
                     else
