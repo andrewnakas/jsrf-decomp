@@ -1,4 +1,3 @@
-/* fuzzy: 84.7 */
 /* sym: ??0Object_00097350@@QAE@PAUNode@@HIHH@Z = 0x00097190 */
 struct Node {
     virtual ~Node();
@@ -244,14 +243,14 @@ void Object_000A1C50::func_0008E5A0()
                 default: {
                     unsigned int roll = func_0007F9B0(0x1e);
                     if (value_e50 == 1 && !func_000A0320() && roll < 20) {
-                        value_118 = 1;
                         if (roll < 10) {
+                            value_118 = 1;
                             value_11c = 0xc4;
-                            value_a38 = 0x10f;
                         } else {
+                            value_118 = 1;
                             value_11c = 0xc5;
-                            value_a38 = 0x10f;
                         }
+                        value_a38 = 0x10f;
                     } else {
                         value_a38 = 0x10a;
                     }
