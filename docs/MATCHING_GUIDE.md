@@ -893,6 +893,17 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    from the tree unit. `func_00084200` (#749, 3196 bytes) matched that way after several searches from the base form
    found nothing: the order of the `lea` pairs toggled with distinct references (`count_f98 = count_f9c`, `table_c90 =
    table_2a4`, a struct copy in place of `memcpy`), not with operand orders, types or signedness.
+11. **A struct built in the argument list is a temporary.** When retail stores the fields of a stack struct only
+   after it has loaded the callee's other arguments (the last store may even come after the pushes), the struct
+   is a temporary built in the call (`f(x, Value(a, b))`, possibly through a `__forceinline` helper), not a named
+   local. VC7 sinks a temporary's stores down to the call; a named local has its address taken, so its stores
+   stay ahead of every later load. In `func_001726F0` (#753, lane 3) retail stores `value.first` after loading
+   `head` and `head->previous` and `value.second` after the pushes; the match is a `Value(int, int)` constructor
+   and `__forceinline insert(where, a, b)` that calls `func_0016E360(where, where->previous, Value(a, b))`.
+   Without `__forceinline` the members with int arguments are not inlined. To find candidates, look for
+   `mov [esp + N], reg` between a call's first `push` and the `call` whose slot is then passed by address
+   (`lea reg, [esp + M]; push reg`). A sweep of the units below 0x100000 (lane 1, round 148) found that shape only
+   where ours already has it; the late stores there are callee-save pushes, EH `this` slots or register spills.
 
 #### Repeated work is an inline member, expanded in each branch
 
