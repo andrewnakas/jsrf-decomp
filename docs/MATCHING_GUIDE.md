@@ -918,6 +918,13 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    1..64 prepended dummy externs. If some counts match, look for a reordering of the declarations already in the file
    that lands in a matching window.
 
+   Narrower than it looks (lane 1, round 153): declarations added between `func_001192E0`'s helper class and the
+   function change nothing. The number that matters is the one given to the local of the inline helper `find()`,
+   defined earlier in the file, whose value carries `slot` into the join. So the lever applies only when one of the
+   reloaded values comes from an inline helper defined above the function. The same probe (0..63 externs at the top,
+   before the function, and 0..63 small function definitions) left all 132 other open non-matching units exactly
+   flat, so it is not worth running on a unit without that shape. It costs about 0.08 s per compile.
+
 #### Repeated work is an inline member, expanded in each branch
 
 Two or more branches that do the same thing are often one inline member (or file-local helper) called from each of
