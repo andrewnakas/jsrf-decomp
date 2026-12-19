@@ -3,8 +3,10 @@ struct Time_0003AE00 {
     unsigned int seconds;
 };
 
+struct File_0003AB60;
+
 struct Object_00039BE0 {
-    void func_0003AB60(void *buffer);
+    void func_0003AB60(File_0003AB60 *file);
     void func_0003AE00(Time_0003AE00 *out);
 };
 
@@ -26,7 +28,7 @@ struct List_000678D0 {
 struct Object_00067980 {
     char unknown_000[0x678];
     List_000678D0 *list;
-    void *buffers[1];
+    File_0003AB60 *buffers[1];
 
     int func_000678D0(int index);
 };
