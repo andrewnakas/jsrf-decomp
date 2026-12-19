@@ -1,4 +1,3 @@
-/* fuzzy: 99.2 */
 struct Matrix_001BA950 {
     float m[4][4];
 };
@@ -115,7 +114,8 @@ void Object_00022990::func_00020A90(int index, unsigned int message, int first, 
     switch (message) {
     case 8: {
         Item_00020A90 *head = state->items[slot]->head;
-        head->unknown_74 = 2.0f;
+        // Stored through the full path, not through head: retail loads head's vptr after this store.
+        state->items[slot]->head->unknown_74 = 2.0f;
         head->unknown_84 = 0x102;
         if (first)
             head->slot5(first, second);
