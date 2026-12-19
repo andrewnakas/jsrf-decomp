@@ -1,4 +1,4 @@
-/* fuzzy: 75.9 */
+/* fuzzy: 77.8 */
 struct Vector3 {
     float x;
     float y;
@@ -65,7 +65,11 @@ int func_000B9D20(Hits_000B9D20 *hits, Contact_000B9D20 **nearest)
                     hasPriority = 1;
                 }
             } else if (hits->contacts[i].flags & 3) {
-                if (hits->contacts[i].distance < priorityDist || priorityDist == -1.0f) {
+                if (hits->contacts[i].distance < priorityDist) {
+                    priorityDist = hits->contacts[i].distance;
+                    *nearest = &hits->contacts[i];
+                    hasPriority = 1;
+                } else if (priorityDist == -1.0f) {
                     priorityDist = hits->contacts[i].distance;
                     *nearest = &hits->contacts[i];
                     hasPriority = 1;
