@@ -924,6 +924,17 @@ Forms that closed large units in lane 1's round 122 (#657, #659, #660, #663):
    reloaded values comes from an inline helper defined above the function. The same probe (0..63 externs at the top,
    before the function, and 0..63 small function definitions) left all 132 other open non-matching units exactly
    flat, so it is not worth running on a unit without that shape. It costs about 0.08 s per compile.
+13. **A store through the full path keeps a later load behind it.** VC7's scheduler moves a load through a local
+   pointer above earlier stores through the same local at other offsets (they cannot overlap), but not above a store
+   written through a different expression, even when CSE puts both in the same register. In `func_00020A90` (#762)
+   retail loads `head`'s vptr (hoisted out of `if (first) head->slot5(first, second); else head->slot5(0, 0);`)
+   between the `+0x74` and `+0x84` stores; ours loaded it above both. The match writes the first store through the
+   path the local came from, `state->items[slot]->head->unknown_74 = 2.0f;`, and keeps `head->unknown_84 = 0x102;`.
+   A model (lane 1, round 154) shows the same: with `Item *head = list[slot];`, `head->a = ..; head->b = ..;
+   head->call();` loads the vptr before both stores, `list[slot]->a = ..; head->b = ..;` loads it between them. The
+   other way round (`head->a = ..; list[slot]->b = ..;`) also reloads `list[slot]`, since the first store might
+   have changed it. To find candidates, look for a load (often a vptr) that retail places after one store through
+   the same register and before another.
 
 #### Repeated work is an inline member, expanded in each branch
 
