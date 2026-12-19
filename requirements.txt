@@ -1,2 +1,2 @@
 # One exact commit of the xbx tools. Bump deliberately (maintainers only): a tools change re-judges every unit.
-decompathon-xbox @ git+https://github.com/andrewnakas/decompathon-xbox@3de3af6feb014d8192f0af74cf729f3d635a8666
+decompathon-xbox @ git+https://github.com/andrewnakas/decompathon-xbox@8311683ba43e5afa8a1706e7a29f49c0fcad0073
