@@ -1,4 +1,3 @@
-/* fuzzy: 99.3 */
 /* sym: ??0Object_000A1C50@@QAE@PAUNode@@HIPAUDesc_000A6B10@@@Z = 0x00084200 */
 /* sym: ??1Object_000A1C50@@UAE@XZ = 0x0007E830 */
 /* sym: ??0Object_000121E0@@QAE@PAUNode@@HI@Z = 0x000121E0 */
@@ -16,7 +15,6 @@
 /* sym: ??0Object_000969E0@@QAE@PAUNode@@HI@Z = 0x000969E0 */
 /* sym: ??0Object_0009C3C0@@QAE@PAUNode@@HIH@Z = 0x0009C3C0 */
 /* sym: ??0Object_000A4D80@@QAE@PAUNode@@HIPAUParams_000A4D80@@@Z = 0x000A4D80 */
-extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 // A point or direction.
@@ -457,7 +455,7 @@ Object_000A1C50::Object_000A1C50(Node *owner, int id, unsigned int flags, Desc_0
 
     Table_00084200 *table = (Table_00084200 *)func_00025700(1, desc->bank, 6, 0);
     table_2a4 = table;
-    table_c90 = table;
+    table_c90 = table_2a4;
     data_2a8 = table->data_1e0;
     mesh_2ac = (Mesh_00017F60 *)table->mesh_b40;
     data_50 = table->data_b58;
@@ -489,10 +487,10 @@ Object_000A1C50::Object_000A1C50(Node *owner, int id, unsigned int flags, Desc_0
     value_f1c = 0;
     limit_fa4 = table_c90->limit_0c;
     count_f9c = table_c90->count_00;
-    count_f98 = table_c90->count_00;
     value_c44 = 0;
     count_fa0 = 0;
     state_fb4 = -1;
+    count_f98 = count_f9c;
     if (key_c9c == 0 && index_c98 != -1) {
         count_fa0 = data_0022FCE0->func_000127E0(0x172);
         if (count_fa0 > limit_fa4) {
@@ -611,7 +609,7 @@ Object_000A1C50::Object_000A1C50(Node *owner, int id, unsigned int flags, Desc_0
         camera_46c->defaults->unknown_9c = 0;
         camera_46c->defaults->distance_a0 = 14.0f;
         camera_46c->defaults->unknown_a4 = 0;
-        memcpy(&camera_46c->view, &camera_46c->defaults->view, sizeof(camera_46c->view));
+        camera_46c->view = camera_46c->defaults->view;
         camera_46c->unknown_90 = 0;
         camera_46c->distance_94 = 14.0f;
         camera_46c->unknown_98 = 0;
