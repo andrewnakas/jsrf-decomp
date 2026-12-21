@@ -532,20 +532,29 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
         track->flags = flags;
         if ((sample->keys->flags & 0x10) || (other->keys->flags & 0x10)) {
             int rotation[3];
-            func_0005D6F0(sample, b->rotations, other, a->rotations, (int)node, rotation, weight);
+            // FAKEMATCH: `weight` is passed through a volatile read. Retail loads it into ecx (0x5E529 `mov ecx, [esp +
+            // 0x44]`) and then reloads `a` from its slot (0x5E532); the plain read takes edx and keeps `a` in ecx, which
+            // reorders the whole call setup (dist 17). Ours now loads it with fld/fstp and still keeps `a` (dist 9).
+            func_0005D6F0(sample, b->rotations, other, a->rotations, (int)node, rotation, *(volatile float *)&weight);
             rotations[frame].x = (short)rotation[0];
             rotations[frame].y = (short)rotation[1];
             rotations[frame].z = (short)rotation[2];
-            track->flags |= 0x10;
+            flags = track->flags | 0x10;
         } else {
-            track->flags &= ~0x10;
+            // FAKEMATCH: the clear arms of blocks 2 and 3 read the flags through a volatile lvalue. Retail reloads them
+            // (0x5E521 and 0x5E59D `mov eax, [ebp]`) and merges the store at the join (0x5E58C, 0x5E5DC); a plain read
+            // is forwarded from the value stored at the previous join (dist 23; 15 with `|=` / `&=`).
+            flags = *(volatile unsigned int *)&track->flags & ~0x10;
         }
+        track->flags = flags;
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
             func_0005D650(sample, b->scales, other, a->scales, (int)node, &scales[frame], weight);
-            track->flags |= 4;
+            flags = track->flags | 4;
         } else {
-            track->flags &= ~4;
+            // FAKEMATCH: as in block 2 (0x5E59D).
+            flags = *(volatile unsigned int *)&track->flags & ~4;
         }
+        track->flags = flags;
         (*keys)++;
         sample->keys++;
         other->keys++;
