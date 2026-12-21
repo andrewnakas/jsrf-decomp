@@ -1,4 +1,4 @@
-/* fuzzy: 92.4 */
+/* fuzzy: 93.4 */
 /* sym: ??0Swizzle@@QAE@KKK@Z = 0x0014EA40 */
 /* const: 0x1c0300 */
 /* const: 0x1f0300 */
@@ -9,7 +9,12 @@
 // func_0014E540 (called only by func_0014EF20). Retail passes some of their arguments in registers (custom
 // convention); with every caller in view the compiler picks a static function's registers itself (MATCHING_GUIDE,
 // "Functions with a `conv` entry"). func_0014E4F0, func_0014E540 and func_0014EE50 compile to retail's bytes
-// here, as does func_0014F340 after restoring its prior verified source. This remains an unsubmitted checkpoint.
+// here, as does func_0014F340 after restoring its prior verified source.
+// Parameter orders: the order of a static callee's parameters changes the registers its callers pick while the
+// callee's own code stays the same (lane 1, func_0005E480). Every order was compiled (xbx score): func_0014EE50
+// as (swizzled, linear, size, format, depth) and func_0014E540 as (width, format) bring func_0014EF20 from
+// dist 163 to 40, func_0014F1E0 from 80 to 76 and func_0014F720 from 38 to 34, and both callees still compile
+// to retail's bytes. Both are static with every caller in this unit, so the order is not observable outside it.
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
@@ -155,7 +160,7 @@ static unsigned long func_0014E4F0(unsigned long format, unsigned long size)
 // bits 0x1C0300) take 8 bytes per 4-pixel block, 16 when (format & 0xF) is 4 or 6; the others take 2 bytes
 // per pixel, 4 when (format & 0xF) is 5 or 6, 1 when it is 15.
 // Retail passes `format` in ecx and `width` in eax; compiled here as a static function it gets the same registers.
-static unsigned long func_0014E540(unsigned long format, unsigned long width)
+static unsigned long func_0014E540(unsigned long width, unsigned long format)
 {
     if (format & 0x1C0300) {
         switch (format & 0xF) {
@@ -184,7 +189,7 @@ static unsigned long func_0014E540(unsigned long format, unsigned long width)
 // whatever the callee left in eax.
 // Each case of the format switch has its own call and return: retail repeats the whole call and epilogue
 // per case in both halves (VC7 still merges the three calls of the last switch, which ends the function).
-static long func_0014EE50(unsigned long format, unsigned long size, void *swizzled, void *linear, unsigned long depth)
+static long func_0014EE50(void *swizzled, void *linear, unsigned long size, unsigned long format, unsigned long depth)
 {
     if (!(format & 0x8000)) {
         Swizzle swizzle(size, size, 1);
@@ -248,7 +253,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
             if (memory) {
                 unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
                 func_00024340(desc->data, aligned, size);
-                func_0014EE50(desc->format, desc->size >> level, lock.bits, aligned, 0);
+                func_0014EE50(lock.bits, aligned, desc->size >> level, desc->format, 0);
                 func_0014A85B(memory);
                 return 0;
             }
@@ -279,7 +284,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
             *cursor += size;
             return 0;
         } else {
-            func_0014EE50(flags, width, lock.bits, (void *)*cursor, 0);
+            func_0014EE50(lock.bits, (void *)*cursor, width, flags, 0);
             *cursor += size;
             return 0;
         }
@@ -298,7 +303,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
         if (extra == 0xE || extra == 0xF) {
             conversion = 1;
         }
-        func_001BBE7C(*destination, extra, func_0014E540(flags, width), width, width, *cursor, format, pitch, 0.0f,
+        func_001BBE7C(*destination, extra, func_0014E540(width, flags), width, width, *cursor, format, pitch, 0.0f,
                       conversion);
         *cursor += width * pitch;
         *destination += size;
@@ -310,7 +315,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
         *destination += size;
         return size;
     }
-    func_0014EE50(flags, width, *destination, (void *)*cursor, 0);
+    func_0014EE50(*destination, (void *)*cursor, width, flags, 0);
     *cursor += size;
     *destination += size;
     return size;
@@ -354,7 +359,7 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
         if (memory) {
         aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
         func_00024340(desc->data, aligned, size);
-        func_0014EE50(desc->format, width, lock.bits, aligned, depth);
+        func_0014EE50(lock.bits, aligned, width, desc->format, depth);
         func_0014A85B(memory);
         return 0;
         }
@@ -368,7 +373,7 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
         memcpy(lock.bits, *cursor, size);
         *cursor += size;
     } else {
-        func_0014EE50(desc->format, width, lock.bits, (void *)*cursor, depth);
+        func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
         *cursor += size;
     }
     return 0;
