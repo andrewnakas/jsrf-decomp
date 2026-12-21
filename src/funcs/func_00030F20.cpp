@@ -1,4 +1,3 @@
-/* fuzzy: 93.0 */
 /* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 struct Device_00251D6C;
 struct Interface_00251D74;
@@ -116,7 +115,10 @@ void Object_000265A0::func_00030F20(void *data)
                 Object_00047470 *part = slot->parts[i];
                 unsigned int flags = part->flags;
                 if (i != 0x27) {
-                    part->flags = flags & ~2;
+                    // FAKEMATCH: the dead store of ~2 (the `&=` overwrites it) keeps retail's order: flags reloaded
+                    // before the i != 0x27 test and the `and eax, -3` store after it (0x31073-0x31084).
+                    part->flags = ~2;
+                    part->flags &= flags;
                     slot->parts[i]->flags |= 2;
                     slot->parts[i]->unknown_18 = 2;
                     slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);

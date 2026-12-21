@@ -1,4 +1,3 @@
-/* fuzzy: 86.4 */
 /* sym: ??0Object_000BC0C0@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000BBD10 */
 /* sym: ??1Object_000BC0C0@@UAE@XZ = 0x000BC0C0 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
@@ -163,6 +162,11 @@ Object_000BC0C0::Object_000BC0C0(Node *owner, int id, unsigned int flags, Params
         return;
     }
     this->count = count;
+    // FAKEMATCH: a one-use size local, declared before the zero store. Retail keeps the size (imul edi, edi,
+    // 0x1d0 at 0xBBD79) in edi across the allocation for the memset (0xBBDAF), and its loop puts the entry base
+    // first in every [ebx+reg] address (0xBBDF3 `lea edi, [ebx+eax+0x20]` through 0xBC06A); without the local
+    // ours swaps base and index in all of them.
+    long argument = count * sizeof(Entry_000BC0C0);
     entries = 0; // retail stores the zero at 0xBBD83 and the allocation at 0xBBD92
     entries = (Entry_000BC0C0 *)operator new(count * sizeof(Entry_000BC0C0));
     if (!entries) {
@@ -170,7 +174,7 @@ Object_000BC0C0::Object_000BC0C0(Node *owner, int id, unsigned int flags, Params
         func_00011C20(child);
         return;
     }
-    memset(entries, 0, count * sizeof(Entry_000BC0C0));
+    memset(entries, 0, argument);
     for (unsigned int i = 0; i < count; i++) {
         entries[i].placement = placements[i];
         unsigned int group = placements[i].model >> 10;
