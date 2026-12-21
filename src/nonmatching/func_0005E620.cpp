@@ -1,4 +1,4 @@
-/* fuzzy: 90.2 */
+/* fuzzy: 92.6 */
 // The func_0005D3B0 family (motion keys): one source in every member's unit. The seven helpers are static and
 // called only from this file (func_0005D3B0 from func_0005D6F0, func_0005D900, func_0005DAB0, func_0005E110,
 // func_0005E270, func_0005E880 and func_0005E9B0; func_0005D5C0, func_0005D650 and func_0005D6F0 from
@@ -618,7 +618,11 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
         (*keys)++;
         sample->keys++;
         other->keys++;
-        node = (Node_0005E480 *)target;
+        // FAKEMATCH: the node is read from the argument slot through a plain `Node_0005E480 *` lvalue, not through the
+        // volatile parameter. Retail reads the slot into esi (0x5E749 `mov esi, [esp + 0x28]`) and loads the sibling
+        // into eax (0x5E76A `mov eax, [esi + 0x68]`); `node = (Node_0005E480 *)target` puts the sibling in esi (dist
+        // 11), this read gives eax (dist 8).
+        node = *(Node_0005E480 **)&target;
         if (node->child) {
             func_0005E620(node->child, keys, frame, sample, other);
         }
