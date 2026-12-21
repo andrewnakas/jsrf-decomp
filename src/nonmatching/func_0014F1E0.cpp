@@ -1,4 +1,4 @@
-/* fuzzy: 59.3 */
+/* fuzzy: 62.8 */
 /* sym: ??0Swizzle@@QAE@KKK@Z = 0x0014EA40 */
 /* const: 0x1c0300 */
 /* const: 0x1f0300 */
@@ -9,7 +9,12 @@
 // func_0014E540 (called only by func_0014EF20). Retail passes some of their arguments in registers (custom
 // convention); with every caller in view the compiler picks a static function's registers itself (MATCHING_GUIDE,
 // "Functions with a `conv` entry"). func_0014E4F0, func_0014E540 and func_0014EE50 compile to retail's bytes
-// here, as does func_0014F340 after restoring its prior verified source. This remains an unsubmitted checkpoint.
+// here, as does func_0014F340 after restoring its prior verified source.
+// Parameter orders: the order of a static callee's parameters changes the registers its callers pick while the
+// callee's own code stays the same (lane 1, func_0005E480). Every order was compiled (xbx score): func_0014EE50
+// as (swizzled, linear, size, format, depth) and func_0014E540 as (width, format) bring func_0014EF20 from
+// dist 163 to 40, func_0014F1E0 from 80 to 76 and func_0014F720 from 38 to 34, and both callees still compile
+// to retail's bytes. Both are static with every caller in this unit, so the order is not observable outside it.
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
@@ -155,7 +160,7 @@ static unsigned long func_0014E4F0(unsigned long format, unsigned long size)
 // bits 0x1C0300) take 8 bytes per 4-pixel block, 16 when (format & 0xF) is 4 or 6; the others take 2 bytes
 // per pixel, 4 when (format & 0xF) is 5 or 6, 1 when it is 15.
 // Retail passes `format` in ecx and `width` in eax; compiled here as a static function it gets the same registers.
-static unsigned long func_0014E540(unsigned long format, unsigned long width)
+static unsigned long func_0014E540(unsigned long width, unsigned long format)
 {
     if (format & 0x1C0300) {
         switch (format & 0xF) {
@@ -184,7 +189,7 @@ static unsigned long func_0014E540(unsigned long format, unsigned long width)
 // whatever the callee left in eax.
 // Each case of the format switch has its own call and return: retail repeats the whole call and epilogue
 // per case in both halves (VC7 still merges the three calls of the last switch, which ends the function).
-static long func_0014EE50(unsigned long format, unsigned long size, void *swizzled, void *linear, unsigned long depth)
+static long func_0014EE50(void *swizzled, void *linear, unsigned long size, unsigned long format, unsigned long depth)
 {
     if (!(format & 0x8000)) {
         Swizzle swizzle(size, size, 1);
@@ -220,8 +225,10 @@ static long func_0014EE50(unsigned long format, unsigned long size, void *swizzl
 //   0x8007000E when the buffer cannot be allocated.
 // - Kind 0x3000000: `target` points at a destination pointer, which is filled the same way (func_001BBE7C with
 //   the format `extra`) and advanced by the level size; returns the level size.
-// Retail passes `desc` in eax and the other five on the stack, removed by the caller; as a static function
-// here the compiler passes `desc` in ecx and `extra` in eax (the main difference left).
+// Retail passes `desc` in eax and the other five on the stack, removed by the caller; compiled here as a
+// static function it gets the same registers (with the conversion flag computed as in the other block branch;
+// the inline `extra == 0xE || extra == 0xF` argument gave `extra` a register too). Ours still spills `flags`
+// (frame 0x2C against 0x28) and keeps the level size in ebx in the kind 0x3000000 branch.
 static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long format, unsigned int level,
                    const unsigned char **cursor, unsigned long extra)
 {
@@ -234,8 +241,8 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
     if (kind != 0x3000000) {
         LockedRect lock;
         func_0018E630(target, level, &lock, 0, 0);
-        width = desc->size >> level;
         flags = desc->format;
+        width = desc->size >> level;
         size = func_0014E4F0(flags, width);
         if (kind == 0x2000000) {
             if (flags & 0x1F0300) {
@@ -246,7 +253,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
             if (memory) {
                 unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
                 func_00024340(desc->data, aligned, size);
-                func_0014EE50(desc->format, desc->size >> level, lock.bits, aligned, 0);
+                func_0014EE50(lock.bits, aligned, desc->size >> level, desc->format, 0);
                 func_0014A85B(memory);
                 return 0;
             }
@@ -277,7 +284,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
             *cursor += size;
             return 0;
         } else {
-            func_0014EE50(flags, width, lock.bits, (void *)*cursor, 0);
+            func_0014EE50(lock.bits, (void *)*cursor, width, flags, 0);
             *cursor += size;
             return 0;
         }
@@ -292,8 +299,12 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
         if ((flags & 0xF) == 5 || (flags & 0xF) == 6) {
             pitch <<= 1;
         }
-        func_001BBE7C(*destination, extra, func_0014E540(flags, width), width, width, *cursor, format, pitch, 0.0f,
-                      extra == 0xE || extra == 0xF);
+        int conversion = 0;
+        if (extra == 0xE || extra == 0xF) {
+            conversion = 1;
+        }
+        func_001BBE7C(*destination, extra, func_0014E540(width, flags), width, width, *cursor, format, pitch, 0.0f,
+                      conversion);
         *cursor += width * pitch;
         *destination += size;
         return size;
@@ -304,7 +315,7 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
         *destination += size;
         return size;
     }
-    func_0014EE50(flags, width, *destination, (void *)*cursor, 0);
+    func_0014EE50(*destination, (void *)*cursor, width, flags, 0);
     *cursor += size;
     *destination += size;
     return size;
@@ -348,7 +359,7 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
         if (memory) {
         aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
         func_00024340(desc->data, aligned, size);
-        func_0014EE50(desc->format, width, lock.bits, aligned, depth);
+        func_0014EE50(lock.bits, aligned, width, desc->format, depth);
         func_0014A85B(memory);
         return 0;
         }
@@ -362,7 +373,7 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
         memcpy(lock.bits, *cursor, size);
         *cursor += size;
     } else {
-        func_0014EE50(desc->format, width, lock.bits, (void *)*cursor, depth);
+        func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
         *cursor += size;
     }
     return 0;
@@ -484,7 +495,9 @@ static long func_0014F340(unsigned long width, unsigned long height, unsigned lo
 //   that must match the depth format; when it is larger than the back buffer (func_0018D620,
 //   func_0018E730) a depth surface (func_0014F340, format +0x3C) goes to the table at data_00264F6C.
 // The texture goes to the table at data_00264F68. Returns the last result.
-// Every failed step returns its result through the one exit at the end, as in retail.
+// Every failed step returns its result through the one exit at the end, as in retail. The new texture, the
+// destination/source pointers of kind 0x3000000 and the back buffer are locals: retail keeps them in the dead
+// argument slots (`index` and `desc`), which the compiler only does when no argument has its address taken.
 static __forceinline long createTexture(unsigned long width, unsigned long height, unsigned long levels,
  unsigned long usage, unsigned long format, unsigned long pool, void **texture)
 { *texture = 0; return func_0018CBF0(width, height, levels, usage, format, pool, texture); }
@@ -508,18 +521,19 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
         if (!(flags & 0x9800)) {
             unsigned long levels = (flags & 0x400) ? desc->levels : 1;
             if (kind != 0x3000000) {
-                result = createTexture(desc->size, desc->size, levels, 0, formats.extra, 0, (void **)&argument2);
+                void *texture;
+                result = createTexture(desc->size, desc->size, levels, 0, formats.extra, 0, &texture);
                 if (result >= 0) {
                     const unsigned char *cursor = (const unsigned char *)desc->data;
                     for (unsigned int i = 0; i < levels; i++) {
-                        func_0014EF20(desc, (void *)argument2, formats.format, i, &cursor, 0xFFFFFFFF);
+                        func_0014EF20(desc, texture, formats.format, i, &cursor, 0xFFFFFFFF);
                     }
-                    data_00264F68[argument1] = (void *)argument2;
+                    data_00264F68[argument1] = texture;
                 }
             } else if (argument1 & 0xFFFF0000) {
                 long total = 0;
-                unsigned char *destination = (unsigned char *)argument1;
                 const unsigned char *source = (const unsigned char *)desc->data;
+                unsigned char *destination = (unsigned char *)argument1;
                 for (unsigned int i = 0; i < levels; i++) {
                     total += func_0014EF20(desc, &destination, formats.format, i, &source, formats.extra);
                 }
@@ -531,20 +545,22 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
             unsigned long levels = (flags & 0x400) ? desc->levels : 1;
             unsigned short sourceDepth = desc->height;
             unsigned long depth = sourceDepth ? sourceDepth : 1;
-            result = createVolume(desc->width, desc->width, depth, levels, 0, formats.extra, 0, (void **)&argument2);
+            void *texture;
+            result = createVolume(desc->width, desc->width, depth, levels, 0, formats.extra, 0, &texture);
             if (result >= 0) {
                 const unsigned char *cursor = (const unsigned char *)desc->data;
                 for (unsigned int i = 0; i < levels; i++) {
-                    func_0014F1E0(desc, (void *)argument2, formats.format, i, &cursor);
+                    func_0014F1E0(desc, texture, formats.format, i, &cursor);
                 }
-                data_00264F68[argument1] = (void *)argument2;
+                data_00264F68[argument1] = texture;
             }
         } else if (flags & 0x800) {
-            result = createTexture(desc->size, desc->size, 1, 0, formats.extra, 0, (void **)&argument2);
+            void *texture;
+            result = createTexture(desc->size, desc->size, 1, 0, formats.extra, 0, &texture);
             if (result >= 0) {
-                data_00264F68[argument1] = (void *)argument2;
+                data_00264F68[argument1] = texture;
             }
-                return result;
+            return result;
         } else if (flags & 0x1000) {
             formats.format = 0;
             unsigned long targetFormat = value_38;
@@ -556,9 +572,9 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
                 result = func_00199A60(0, 1, value_38, 1, 3, targetFormat);
                 if (result >= 0) {
                     SurfaceDesc back;
-                    argument2 = 0;
-                    func_0018D620(0, 0, (void **)&argument2);
-                    func_0018E730((void *)argument2, &back);
+                    void *backBuffer = 0;
+                    func_0018D620(0, 0, &backBuffer);
+                    func_0018E730(backBuffer, &back);
                     if (desc->size > back.width || desc->size > back.height) {
                         result = func_00199AE0(0, 1, value_38, value_38, value3C());
                         if (result >= 0) {
