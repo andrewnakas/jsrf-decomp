@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 /* const: 0x20803 */
 long __stdcall func_00159E90(void *first, void *second);
 
@@ -139,7 +138,15 @@ long __stdcall Object_001E141C::func_00156E70(unsigned long first, unsigned long
                     return hr;
                 {
                     Vertex *verts = 0;
-                    long locked = vb->slot4((void **)&verts, 0);
+                    // FAKEMATCH: the Lock call runs inside a one-pass flag loop. With it the result is
+                    // compared with the zero register as retail (0x156F29 `cmp eax, edi`, as the hr tests
+                    // at 0x156EBD, 0x156EE3 and 0x156F0D); with a plain call ours tests it (`test eax, eax`).
+                    long locked;
+                    int once = 0;
+                    while (!once) {
+                        locked = vb->slot4((void **)&verts, 0);
+                        once = 1;
+                    }
                     if (locked >= 0) {
                         float z = data_00265110->slot34(1.0f);
                         float rhw = data_00265110->slot35(1.0f);
