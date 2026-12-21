@@ -149,10 +149,13 @@ Directives a unit may carry, each on a line of its own:
   - **Static callees with a `conv` entry** (2026-12-17): a function with register arguments may be matched as an
     ordinary `static` function together with ALL its callers in the whole executable (one caller or several).
     Its unit then also holds the bodies of those callers. See "Link-time code generation" below.
-- **No steering code.** A statement that exists only to push the compiler toward the retail bytes is banned:
-  bare expression statements, self-assignments, empty branches, `do { } while (0)` wrappers, alias temporaries,
-  untruthful callee declarations. The scan gate catches the first, second and fourth; all of them are rules.
-  The rulings are in [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md#rulings).
+- **Steering code only as a marked FAKEMATCH** (owner ruling 2026-12-20). Write the honest form first. A
+  statement that exists only to push the compiler toward the retail bytes (a bare expression statement, a
+  self-assignment, an empty branch, a loop that never loops, an alias temporary, `#pragma auto_inline`,
+  `__declspec(noinline)`, the `/Ob1` flag) is allowed only in a unit with a `// FAKEMATCH: <why>` comment
+  next to it. The comment says what the code steers and what retail shows. Inline assembly, `__emit`, naked
+  functions and untruthful callee declarations stay banned everywhere. The scan gate refuses steering forms in
+  units without the note. See [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md#fakematches).
 - **Never edit protected paths:** `tools/`, `config/`, `toolchain/`, `include/`, `tests/`, `xbx.toml`,
   `requirements.txt`, `steward.toml`, `.github/`, or the docs. If the function table, a symbol or a tool is
   wrong, open a `tooling` issue with a minimal repro (the `.cpp` plus the `xbx match` output).

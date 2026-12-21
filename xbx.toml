@@ -20,7 +20,15 @@ cflags = ["/O2", "/GX"]
 # while their neighbours have none; eight already match with it and not without: STATUS.md, "How the flags
 # were pinned"
 allowed_cflags = ["/Oy-"]
+# Only in a unit with a FAKEMATCH note (owner ruling 2026-12-20): /Ob1 inlines only what is marked inline, for a
+# unit whose rider retail calls instead of inlining
+fakematch_cflags = ["/Ob1"]
 includes = ["include", "include/game", "include/sdk"]
+
+[rules]
+# Owner ruling 2026-12-20: a unit may keep code that steers the compiler when a `// FAKEMATCH: <why>` note says
+# what it steers and what retail shows (docs/MATCHING_GUIDE.md, "Fakematches"). Inline assembly stays refused.
+fakematch = true
 
 [layout]
 functions = "config/functions.csv"
