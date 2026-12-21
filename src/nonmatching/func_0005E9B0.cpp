@@ -590,8 +590,12 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
             (*keys)->flags &= ~0x10;
         }
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
+            // FAKEMATCH: the copy reads `target` before `scales[frame]` is formed, as retail does at 0x5E71A (slot read
+            // ahead of the two leas), and with it the child call is set up as at 0x5E754 (`push eax` then `mov eax,
+            // [esp + 0x34]`); passing `target` directly gives dist 14, the copy 11.
+            void *bone = target;
             Vector3 *out = &scales[frame];
-            func_0005D880(sample, out, other, target);
+            func_0005D880(sample, out, other, bone);
             (*keys)->flags |= 4;
         } else {
             (*keys)->flags &= ~4;
