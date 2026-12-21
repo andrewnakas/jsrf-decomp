@@ -399,7 +399,7 @@ higher fuzzy score is not.
 
 These carry over from the earlier Decompathon projects and hold here from the first unit. The scan gate
 catches bare expression statements, self-assignments and `do { } while (0)` wrappers. The rest are rules all
-the same.
+the same. Since 2026-12-20 a unit may break them only as a marked fakematch (below).
 
 ### The instruction test
 
@@ -426,9 +426,29 @@ was written. Each choice must still read as code a programmer would write.
 - **Dead stores and dead initialisations** that the compiler removes, and comma tricks.
 - **`volatile` to force a reload or a store.** Declare something `volatile` only when hardware or another
   thread really touches it, and say which in a comment.
-- **Per-unit flags as a lever.** The allow-list in `xbx.toml` is the whole list. A flag is a claim about how the
+- **Per-unit flags as a lever.** The allow-list in `xbx.toml` is the whole list (with `fakematch_cflags` for
+  units with a FAKEMATCH note). A flag is a claim about how the
   original source file was compiled; a maintainer adds one only with evidence that the matched neighbours from
   the same source file still match with it.
+
+### Fakematches
+
+Owner ruling, 2026-12-20. Some functions match only when the source steers the compiler, because the retail
+build saw code we cannot reconstruct or was built by a slightly different compiler. Other decomp projects
+accept such a unit as a marked fakematch, and so does this one. The rules above still say what the honest form
+is. A fakematch is the last resort after the honest forms, the permuter and the levers in "Findings" fail.
+
+- Put a `// FAKEMATCH: <why>` comment next to the steering code. It says what the code steers (a register,
+  an order, a loop pad, an inline decision) and what retail shows that the honest form misses, with addresses.
+  `xbx scan` refuses steering forms in a unit without the note, and refuses a note with no reason.
+- Allowed with the note: the banned constructs above, `#pragma auto_inline(off/on)` around a rider,
+  `__declspec(noinline)`, and the flags in `fakematch_cflags` (`/Ob1`).
+- Never allowed: inline assembly, `__emit`, naked functions, other pragmas, and untruthful callee declarations.
+  A wrong declaration is a wrong claim about another function, not a steer.
+- Prefer the form that is most likely to be the original: a real loop whose exit the optimiser later removed
+  over a `do { } while (0)`, a callee kept out of line over a reordered body.
+- The unit counts as matched. `xbx report` prints how many matched units carry a note, so the count stays
+  visible.
 
 ### Signatures are behaviour
 
@@ -449,7 +469,7 @@ code and its call sites.
 
 Owner rulings, 2026-12-11. Retail was built with link-time code generation from multi-function source files,
 so a function can see what its own file defines: data no other file can reach, and the bodies of its
-neighbours. Both may be written into a unit, under these conditions. Steering forms stay banned.
+neighbours. Both may be written into a unit, under these conditions. Steering forms are allowed only as a marked fakematch.
 
 **File-static data.** A unit may define `static` data instead of an `extern` declaration (at file scope, or
 as a function-local static when one function uses it):
