@@ -157,46 +157,34 @@ static void func_0005D3B0(int *out, const short *from, const short *to, float t,
     short dx;
     short dy;
     short dz;
-    short toY = to[1];
-    short toZ = to[2];
     short x = from[0];
-    short toX = to[0];
     short y = from[1];
     short z = from[2];
+    short toX = to[0];
+    short toY = to[1];
+    short toZ = to[2];
     if (!either) {
         dx = (short)(int)((short)(toX - x) * t);
         dy = (short)(int)((short)(toY - y) * t);
         dz = (short)(int)((short)(toZ - z) * t);
     } else {
-        short shiftX;
-        short shiftY;
-        short shiftZ;
-        // FAKEMATCH: the one-pass flag loop keeps the three half-turn shifts as values of their own. Retail forms
-        // them first (0x5D483 `lea ecx, [eax - 0x8000]`, 0x5D48D `mov ebx, 0xffff8000` / `sub ebx, esi`, 0x5D49A
-        // `lea ecx, [edi - 0x8000]`) and subtracts x, y and z afterwards (0x5D4A2-0x5D4AA). Without the loop VC7
-        // reassociates `toX - 0x8000 - x` into `(toX - x) - 0x8000` and hoists `toX - x` above the test (dist 77);
-        // with it, dist 46.
-        int done = 0;
-        while (!done) {
-            shiftX = toX - 0x8000;
-            shiftY = -0x8000 - toY;
-            shiftZ = toZ - 0x8000;
-            done = 1;
-        }
-        short otherY = shiftY - y;
-        short otherX = shiftX - x;
-        short directY = toY - y;
-        short otherZ = shiftZ - z;
-        short directX = toX - x;
-        short directZ = toZ - z;
-        unsigned int direct = func_0014C840(directX, -directX) + func_0014C840(directY, -directY)
-            + func_0014C840(directZ, -directZ);
+        short otherX = toX - 0x8000;
+        short otherY = -0x8000 - toY;
+        short otherZ = toZ - 0x8000;
+        toX -= x;
+        toY -= y;
+        toZ -= z;
+        otherX -= x;
+        otherY -= y;
+        otherZ -= z;
+        unsigned int direct = func_0014C840(toX, -toX) + func_0014C840(toY, -toY)
+            + func_0014C840(toZ, -toZ);
         unsigned int other = func_0014C840(otherX, -otherX) + func_0014C840(otherY, -otherY)
             + func_0014C840(otherZ, -otherZ);
         if (direct <= other) {
-            dx = (short)(int)(directX * t);
-            dy = (short)(int)(directY * t);
-            dz = (short)(int)(directZ * t);
+            dx = (short)(int)(toX * t);
+            dy = (short)(int)(toY * t);
+            dz = (short)(int)(toZ * t);
         } else {
             dx = (short)(int)(otherX * t);
             dy = (short)(int)(otherY * t);
