@@ -1,4 +1,4 @@
-/* fuzzy: 88.5 */
+/* fuzzy: 90.2 */
 // The func_0005D3B0 family (motion keys): one source in every member's unit. The seven helpers are static and
 // called only from this file (func_0005D3B0 from func_0005D6F0, func_0005D900, func_0005DAB0, func_0005E110,
 // func_0005E270, func_0005E880 and func_0005E9B0; func_0005D5C0, func_0005D650 and func_0005D6F0 from
@@ -590,8 +590,12 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
             (*keys)->flags &= ~0x10;
         }
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
+            // FAKEMATCH: the copy reads `target` before `scales[frame]` is formed, as retail does at 0x5E71A (slot read
+            // ahead of the two leas), and with it the child call is set up as at 0x5E754 (`push eax` then `mov eax,
+            // [esp + 0x34]`); passing `target` directly gives dist 14, the copy 11.
+            void *bone = target;
             Vector3 *out = &scales[frame];
-            func_0005D880(sample, out, other, target);
+            func_0005D880(sample, out, other, bone);
             (*keys)->flags |= 4;
         } else {
             (*keys)->flags &= ~4;
