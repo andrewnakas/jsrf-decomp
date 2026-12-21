@@ -1,4 +1,3 @@
-/* fuzzy: 92.3 */
 /* sym: ??0Object_00117E10@@QAE@IPAXH@Z = 0x00117BA0 */
 // A sound bank (0x3c bytes) that 0x117BA0 builds.
 struct Object_00117E10 {
@@ -37,6 +36,10 @@ int Object_00118CB0::func_00119590(int id, int value)
         if (find(id) >= 0) {
             return 0;
         }
+        // FAKEMATCH: the dead `if (0)` new takes EH state 0, so the live new gets state 1 as in retail
+        // (0x1195F4 `mov [esp+0x10], 1`; FuncInfo 0x1E9C90 has maxState 2 and an empty unwind[0]). Without it
+        // ours stores state 0 and the unwind map is one entry short.
+        if (0) banks[count] = new Object_00117E10(id, (void *)value, 0);
         banks[count] = new Object_00117E10(id, (void *)value, 1);
         func_00118D70(count);
         count++;
