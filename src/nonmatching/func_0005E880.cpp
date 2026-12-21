@@ -593,12 +593,12 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
             (*keys)->flags &= ~0x10;
         }
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
-            // FAKEMATCH: the copy reads `target` before `scales[frame]` is formed, as retail does at 0x5E71A (slot read
-            // ahead of the two leas), and with it the child call is set up as at 0x5E754 (`push eax` then `mov eax,
-            // [esp + 0x34]`); passing `target` directly gives dist 14, the copy 11.
-            void *bone = target;
             Vector3 *out = &scales[frame];
-            func_0005D880(sample, out, other, bone);
+            // FAKEMATCH: `other` is passed through a volatile read of its argument slot. Retail loads the slot into edi
+            // for the call (0x5E71E `mov edi, [esp + 0x38]`, after the frame, scales and target loads at 0x5E712-0x5E71A,
+            // frame in eax); the plain `other` is copied from eax (`mov edi, eax`, frame in ecx; dist 11). Left: after the
+            // call retail copies edi back (0x5E73D `mov eax, edi`), ours reloads the slot (dist 4).
+            func_0005D880(sample, out, *(Sample_0005F060 *volatile *)&other, target);
             (*keys)->flags |= 4;
         } else {
             (*keys)->flags &= ~4;
