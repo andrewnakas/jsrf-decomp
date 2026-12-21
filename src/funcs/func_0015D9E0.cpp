@@ -1,4 +1,3 @@
-/* fuzzy: 99.5 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 long __fastcall func_0015D3F0(unsigned long format);
@@ -57,11 +56,18 @@ struct Object_001E1640 {
     int value_0C;
     int value_10;
 
-    Slot *FreeSlot()
+    // FAKEMATCH: `held` is a volatile copy of the free slot, stored in the found path only. Retail spills the slot
+    // between the null test and its branch (`test eax, eax; mov [esp + 0x1c], eax; je` at 0x15DA3E..0x15DA44) and
+    // reloads it for the tail stores (`mov eax, [esp + 0x1c]` at 0x15DBCD); the honest pointer stays in a register
+    // and stores the tail in another order. The not-found path keeps its own `return 0` epilogue (0x15DA2D).
+    // __forceinline because with the out parameter VC7 stops inlining the helper (retail has the loop inline).
+    __forceinline Slot *FreeSlot(Slot *volatile *held)
     {
         for (unsigned int i = 0; i < count; i++) {
-            if (!slots[i].image)
+            if (!slots[i].image) {
+                *held = &slots[i];
                 return &slots[i];
+            }
         }
         return 0;
     }
@@ -76,7 +82,9 @@ Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float ar
     unsigned long format = picture->format;
     if (func_0015D3F0(format) < 0)
         goto none;
-    Slot *slot = FreeSlot();
+    // FAKEMATCH: volatile slot copy (see FreeSlot): retail's spill at 0x15DA40, reload at 0x15DBCD.
+    Slot *volatile held;
+    Slot *slot = FreeSlot(&held);
     if (!slot)
         goto none;
 
@@ -139,13 +147,15 @@ Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float ar
                 func_0015D450(this, memory, format, picture, 0, argument2);
             func_00159140(memory, picture->pitch * size, 2);
         }
-        slot->image = image;
-        slot->memory = memory;
-        slot->format = format;
-        slot->size = size;
-        slot->value_10 = picture->value_18;
-        slot->usage = usage;
-        return slot;
+        // FAKEMATCH: the tail goes through the volatile copy, as retail reloads [esp + 0x1c] at 0x15DBCD.
+        Slot *out = held;
+        out->image = image;
+        out->memory = memory;
+        out->format = format;
+        out->size = size;
+        out->value_10 = picture->value_18;
+        out->usage = usage;
+        return out;
     }
 failed:
     while (image->slot2())

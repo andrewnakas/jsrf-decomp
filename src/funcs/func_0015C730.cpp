@@ -1,4 +1,3 @@
-/* fuzzy: 99.8 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 extern "C" void *__cdecl memcpy(void *destination, const void *source, unsigned int size);
 
@@ -109,11 +108,17 @@ struct Object_001E1640 {
     Slot *slots;
     unsigned int count;
 
-    Slot *FreeSlot()
+    // FAKEMATCH: `held` is a volatile copy of the free slot, stored in the found path only. Retail spills the slot
+    // between the null test and its branch (`cmp eax, ebp; mov [esp + 0x44], eax; je` at 0x15C76D..0x15C773) and
+    // reloads it for the tail stores (`mov eax, [esp + 0x44]` at 0x15CB97); the not-found path keeps its own
+    // `return 0` epilogue (0x15C75C).
+    Slot *FreeSlot(Slot *volatile *held)
     {
         for (unsigned int i = 0; i < count; i++) {
-            if (!slots[i].buffer)
+            if (!slots[i].buffer) {
+                *held = &slots[i];
                 return &slots[i];
+            }
         }
         return 0;
     }
@@ -124,7 +129,9 @@ struct Object_001E1640 {
 long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned long argument2,
                                               unsigned long argument3)
 {
-    Slot *slot = FreeSlot();
+    // FAKEMATCH: volatile slot copy (see FreeSlot): retail's spill at 0x15C76F, reload at 0x15CB97.
+    Slot *volatile held;
+    Slot *slot = FreeSlot(&held);
     if (!slot)
         goto none;
 
@@ -241,13 +248,17 @@ long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned 
             }
             ProtectMemory(memory, totalVerts * stride, 2);
         }
-        slot->buffer = created;
-        slot->memory = memory;
-        slot->format = format;
-        slot->size = stride;
-        slot->value_10 = value_10;
-        slot->usage = usage;
-        return (long)slot;
+        // FAKEMATCH: read `created` through a volatile alias after the slot copy, so the tail loads the slot first
+        // and the buffer second, as retail (`mov eax, [esp + 0x44]; mov edx, [esp + 0x4c]` at 0x15CB97).
+        Buffer *volatile *made = &created;
+        Slot *out = held;
+        out->buffer = *made;
+        out->memory = memory;
+        out->format = format;
+        out->size = stride;
+        out->value_10 = value_10;
+        out->usage = usage;
+        return (long)out;
     }
 
 failed:
