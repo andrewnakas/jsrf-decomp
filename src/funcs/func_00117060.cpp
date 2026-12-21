@@ -1,4 +1,3 @@
-/* fuzzy: 95.6 */
 struct Entry_001160D0 {
     int id;
     const char *name;
@@ -65,10 +64,17 @@ void func_00117060(int id, unsigned int frames)
             func_0013A6B0(object->handles[channel]);
             func_0013AEB0(object->handles[channel], data_001D3878[index].name);
         }
-        object->value_110 = 1;
-        object->value_100 = 0;
-        object->value_e0 = 0;
-        object->step = 1.0f / frames;
-        object->fading = 1;
+        // FAKEMATCH: one-pass flag loop. Retail aligns the join at 0x117100 like a loop head (`jmp 0x117100` at
+        // 0x1170FB, pad `lea ecx, [ecx]` at 0x1170FD) but has no loop there; the honest straight-line tail
+        // leaves no pad. A loop whose exit is known only after copy propagation reproduces it.
+        int done = 0;
+        while (!done) {
+            object->value_110 = 1;
+            object->value_100 = 0;
+            object->value_e0 = 0;
+            object->step = 1.0f / frames;
+            object->fading = 1;
+            done = 1;
+        }
     }
 }
