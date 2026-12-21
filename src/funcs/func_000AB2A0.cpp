@@ -1,4 +1,3 @@
-/* fuzzy: 97.0 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
 /* sym: ??0Object_000AB670@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000AB2A0 */
 /* sym: ??1Object_000AB670@@UAE@XZ = 0x000AB670 */
@@ -170,11 +169,17 @@ Object_000AB670::Object_000AB670(Node *owner, int id, unsigned int flags, Params
                                  unsigned int count)
     : Node(owner, id, flags)
 {
+    // FAKEMATCH: the first exit runs through a flag (as in func_000A87E0). With it the unrolled j loop puts the
+    // item base first in its five addresses as retail (0xAB43A `mov [edi+ecx-0xc], esi` through 0xAB461
+    // `mov [edi+edx+8], ecx`); with a plain `return` ours swaps base and index in all five.
+    int found = 0;
     if (!placements) {
         func_00011BE0(this);
         func_00011C20(child);
-        return;
+        found = 1;
     }
+    if (found)
+        return;
     this->count = count;
     entries = 0;
     entries = (Item_000AB2A0 *)operator new(count * sizeof(Item_000AB2A0));
