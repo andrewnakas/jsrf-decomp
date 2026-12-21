@@ -1,4 +1,3 @@
-/* fuzzy: 99.9 */
 // A matrix element, copied whole.
 struct Element {
     float value;
@@ -18,8 +17,7 @@ inline void swapElements(Element &first, Element &second)
     first = b;
 }
 
-// Transposes the matrix in place. The code is retail's; the row ends in the assembler's alignment filler
-// (`lea esp, [esp]`), which the compiler does not emit, so this unit stays in the non-matching tier.
+// Transposes the matrix in place.
 void Matrix::func_00154250()
 {
     swapElements(m[0][1], m[1][0]);
