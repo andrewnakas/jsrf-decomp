@@ -1,4 +1,4 @@
-/* fuzzy: 98.1 */
+/* fuzzy: 98.9 */
 struct Vector3 { float x, y, z; };
 struct Angles_000C1300 { int x, y, z; };
 struct Object_000C1440 {
@@ -50,6 +50,14 @@ inline void groundOffset(Vector3 *out, const Vector3 *to, const Vector3 *from)
     out->x = to->x - from->x;
     out->y = 0;
     out->z = to->z - from->z;
+}
+
+// Moves a point along `way` by `speed` and up by `rise`.
+inline void advance(Vector3 &at, const Vector3 &way, const float &speed, const float &rise)
+{
+    at.x = way.x * speed + at.x;
+    at.y = rise + at.y;
+    at.z = way.z * speed + at.z;
 }
 
 // Advances toward the target, choosing speed and steering from the behaviour's tuning.
@@ -119,8 +127,6 @@ float Object_000C7910::func_000CA2F0()
     }
     data_00257CE8->func_000C1300(&turned, &way);
     angles.y = turned.y;
-    moved.x = way.x * speed + moved.x;
-    moved.y = rise + moved.y;
-    moved.z = way.z * speed + moved.z;
+    advance(moved, way, speed, rise);
     return distance - speed;
 }
