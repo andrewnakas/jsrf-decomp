@@ -1,5 +1,3 @@
-/* fuzzy: 65.5 */
-extern "C" unsigned int _mm_getcsr(void);  // compiler built-in: the SSE control and status register
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 
 // The key table the interpolators walk (func_0015F3D0 and its neighbours).
@@ -22,11 +20,11 @@ extern unsigned long data_00265150;
 
 // Sets a track up on an array of keys: at least four, 16-byte aligned, with a stride that is a multiple of four
 // (E_INVALIDARG otherwise). Returns 0x8000FFFF when the SSE rounding mode is not round-to-nearest.
-// Retail stores the register with one instruction (`stmxcsr dword ptr [0x265150]` at 0x0015F0F1), which the built-in
-// does not give: it goes through a stack temporary.
 long __stdcall func_0015F0F0(Storage *track, void *data, unsigned long stride, unsigned long count)
 {
-    data_00265150 = _mm_getcsr();
+    // FAKEMATCH: retail stores the register with one instruction (0x0015F0F1); the built-in _mm_getcsr() goes through
+    // a stack temporary.
+    __asm stmxcsr data_00265150
     if (data_00265150 & 0x6000)
         return 0x8000FFFF;
     if (data && !(stride & 3) && !((unsigned long)data & 0xf) && count >= 4) {
@@ -39,5 +37,9 @@ long __stdcall func_0015F0F0(Storage *track, void *data, unsigned long stride, u
         track->length = (float)track->keys->count;
         return 0;
     }
+    // FAKEMATCH: both returns are the same. The extra use of `data` makes the compiler save esi on entry (0x0015F0F0)
+    // and still load `count` only for the last test (0x0015F120).
+    if (data)
+        return 0x80070057;
     return 0x80070057;
 }
