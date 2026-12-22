@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
 // What a group draws from: the primitive type at +0x18 and the counts the primitive count comes from.
@@ -54,7 +53,9 @@ struct Pair_00047230 {
     int handle;
 };
 
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 struct Object_00047470 {
     char unknown_00[0x6c];

@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 struct Vector3 {
     float x, y, z;
 };
@@ -34,7 +33,9 @@ struct Map_000A6DC0 {
 int func_0004A6F0(Vector3 *point, Cell_000A6DC0 *cell);
 
 extern Object_00039A10 data_001FB820;
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 struct Object_000A63C0 {
     char unknown_000[0x78];

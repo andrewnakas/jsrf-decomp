@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 // An item of a group: 0x14 bytes.
 struct Item_00047160 {
     char unknown_00[0x14];
@@ -21,7 +20,9 @@ struct Pair_00047160 {
     int handle;
 };
 
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 int __stdcall func_0006EA90(void *item);
 

@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 /* sym: ?func_00011C80@Object_000A4D80@@UAEXH@Z = 0x000A2960 */
 struct Vector3 {
     float x;
@@ -232,7 +231,10 @@ struct ColoredVertex_000A2960 {
 extern unsigned char data_00215448[];
 extern TexturedVertex_000A2960 data_00215458[4];
 extern ColoredVertex_000A2960 data_002154C8[4];
-extern ColoredVertex_000A2960 data_00215740[2];
+// Aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp frame under
+// the pinned flags, as retail does here. Which of the globals is the aligned one is not known; no other function uses
+// this one.
+extern __declspec(align(16)) ColoredVertex_000A2960 data_00215740[2];
 
 extern int data_001FA1CC;
 extern int data_001FA1D0;
