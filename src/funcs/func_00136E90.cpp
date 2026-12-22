@@ -1,4 +1,3 @@
-/* fuzzy: 91.5 */
 struct Object_0006E130 {
     int func_0006E130(int id);
 };
@@ -114,7 +113,7 @@ struct Vertex_00136E90 {
 };
 
 // A sprite batch (an interface in data_0025E360).
-struct Sprite_00136E90 {
+struct Interface_00136690 {
     virtual long __stdcall slot0();
     virtual long __stdcall slot1();
     virtual long __stdcall slot2();
@@ -156,7 +155,7 @@ struct Object_00134880 {
 void *func_00025700(unsigned int kind, int a, int b, int c);
 int func_001354A0();
 
-extern Sprite_00136E90 *data_0025E360[4][5];
+extern Interface_00136690 *data_0025E360[4][5];
 extern int data_0025EB98[4][5];
 extern Vertex_00136E90 data_0025E410[4][5][4];
 extern Point_00136E90 data_0022CA30[5];
@@ -171,7 +170,6 @@ void Object_00134880::func_00136E90(int player)
 {
     int count = func_001354A0() != -1 ? 1 : 5;
     for (int i = 0; i < count; i++) {
-        Vertex_00136E90 *quad = data_0025E410[player][i];
         float x;
         float y;
         if (icons[player].textures[i] < 0) {
@@ -180,36 +178,38 @@ void Object_00134880::func_00136E90(int player)
                 y = data_0022CA30[i].y;
                 y += player * 0x66;
                 float digit = icons[player].counts[i];
-                float u = digit * data_0022CAD0[i].x + data_0022CAA8[i].x;
-                float v = digit * data_0022CAD0[i].y + data_0022CAA8[i].y;
+                float u = digit * data_0022CAD0[i].x;
+                u += data_0022CAA8[i].x;
+                float v = digit * data_0022CAD0[i].y;
+                v += data_0022CAA8[i].y;
                 int texture = data_00252790.func_0006E130((int)func_00025700(0x12, 1, 1, 4));
                 SET_STAGE(data_00251D54, 0, texture);
-                quad[0].x = x;
-                quad[0].y = y;
-                quad[0].color = -1;
-                quad[0].z = 0.0f;
-                quad[0].u = u;
-                quad[0].v = v;
-                quad[1].x = x + data_0022CA58[i].width;
-                quad[1].y = y;
-                quad[1].color = -1;
-                quad[1].z = 0.0f;
-                quad[1].u = u + data_0022CA58[i].u;
-                quad[1].v = v;
-                quad[2].x = x;
-                quad[2].y = y + data_0022CA58[i].height;
-                quad[2].color = -1;
-                quad[2].z = 0.0f;
-                quad[2].u = u;
-                quad[2].v = v + data_0022CA58[i].v;
-                quad[3].x = x + data_0022CA58[i].width;
-                quad[3].y = y + data_0022CA58[i].height;
-                quad[3].color = -1;
-                quad[3].z = 0.0f;
-                quad[3].u = u + data_0022CA58[i].u;
-                quad[3].v = v + data_0022CA58[i].v;
+                data_0025E410[player][i][0].x = x;
+                data_0025E410[player][i][0].y = y;
+                data_0025E410[player][i][0].color = -1;
+                data_0025E410[player][i][0].z = 0.0f;
+                data_0025E410[player][i][0].u = u;
+                data_0025E410[player][i][0].v = v;
+                data_0025E410[player][i][1].x = x + data_0022CA58[i].width;
+                data_0025E410[player][i][1].y = y;
+                data_0025E410[player][i][1].color = -1;
+                data_0025E410[player][i][1].z = 0.0f;
+                data_0025E410[player][i][1].u = u + data_0022CA58[i].u;
+                data_0025E410[player][i][1].v = v;
+                data_0025E410[player][i][2].x = x;
+                data_0025E410[player][i][2].y = y + data_0022CA58[i].height;
+                data_0025E410[player][i][2].color = -1;
+                data_0025E410[player][i][2].z = 0.0f;
+                data_0025E410[player][i][2].u = u;
+                data_0025E410[player][i][2].v = v + data_0022CA58[i].v;
+                data_0025E410[player][i][3].x = x + data_0022CA58[i].width;
+                data_0025E410[player][i][3].y = y + data_0022CA58[i].height;
+                data_0025E410[player][i][3].color = -1;
+                data_0025E410[player][i][3].z = 0.0f;
+                data_0025E410[player][i][3].u = u + data_0022CA58[i].u;
+                data_0025E410[player][i][3].v = v + data_0022CA58[i].v;
                 data_0025E360[player][i]->slot8(10.0f, -0.1f);
-                data_0025E360[player][i]->slot5(quad, 0);
+                data_0025E360[player][i]->slot5(data_0025E410[player][i], 0);
             }
             data_0025E360[player][i]->slot4();
             data_0025E360[player][i]->slot10(-1);
@@ -220,32 +220,32 @@ void Object_00134880::func_00136E90(int player)
                 y = data_0022CA30[i].y;
                 y += player * 0x66;
                 SET_STAGE(data_00251D54, 0, data_00252790.func_0006E130(data_0025EB98[player][i]));
-                quad[0].x = x;
-                quad[0].y = y;
-                quad[0].color = -1;
-                quad[0].z = 0.0f;
-                quad[0].u = 0.0f;
-                quad[0].v = 0.0f;
-                quad[1].x = x + data_0022CA58[i].width;
-                quad[1].y = y;
-                quad[1].color = -1;
-                quad[1].z = 0.0f;
-                quad[1].u = data_0022CA58[i].width;
-                quad[1].v = 0.0f;
-                quad[2].x = x;
-                quad[2].y = y + data_0022CA58[i].height;
-                quad[2].color = -1;
-                quad[2].z = 0.0f;
-                quad[2].u = 0.0f;
-                quad[2].v = data_0022CA58[i].height;
-                quad[3].x = x + data_0022CA58[i].width;
-                quad[3].y = y + data_0022CA58[i].height;
-                quad[3].color = -1;
-                quad[3].z = 0.0f;
-                quad[3].u = data_0022CA58[i].width;
-                quad[3].v = data_0022CA58[i].height;
+                data_0025E410[player][i][0].x = x;
+                data_0025E410[player][i][0].y = y;
+                data_0025E410[player][i][0].color = -1;
+                data_0025E410[player][i][0].z = 0.0f;
+                data_0025E410[player][i][0].u = 0.0f;
+                data_0025E410[player][i][0].v = 0.0f;
+                data_0025E410[player][i][1].x = x + data_0022CA58[i].width;
+                data_0025E410[player][i][1].y = y;
+                data_0025E410[player][i][1].color = -1;
+                data_0025E410[player][i][1].z = 0.0f;
+                data_0025E410[player][i][1].u = data_0022CA58[i].width;
+                data_0025E410[player][i][1].v = 0.0f;
+                data_0025E410[player][i][2].x = x;
+                data_0025E410[player][i][2].y = y + data_0022CA58[i].height;
+                data_0025E410[player][i][2].color = -1;
+                data_0025E410[player][i][2].z = 0.0f;
+                data_0025E410[player][i][2].u = 0.0f;
+                data_0025E410[player][i][2].v = data_0022CA58[i].height;
+                data_0025E410[player][i][3].x = x + data_0022CA58[i].width;
+                data_0025E410[player][i][3].y = y + data_0022CA58[i].height;
+                data_0025E410[player][i][3].color = -1;
+                data_0025E410[player][i][3].z = 0.0f;
+                data_0025E410[player][i][3].u = data_0022CA58[i].width;
+                data_0025E410[player][i][3].v = data_0022CA58[i].height;
                 data_0025E360[player][i]->slot8(10.0f, -0.1f);
-                data_0025E360[player][i]->slot5(quad, 0);
+                data_0025E360[player][i]->slot5(data_0025E410[player][i], 0);
             }
             data_0025E360[player][i]->slot4();
             data_0025E360[player][i]->slot10(-1);
