@@ -1,4 +1,3 @@
-/* fuzzy: 72.4 */
 struct Vector3 {
     float x;
     float y;
@@ -77,21 +76,27 @@ void Object_00086060::func_000861A0()
 {
     Contact_000C4A90 *nearest = 0;
     Hit_00018260 hit;
+    int kind;
+    int touched = 0;
     if ((model.count > 0 || model.unknown_14 > 0) &&
         data_0022FCE8.func_0001BE50(&model, &first, &second, 3.5f, &hit, 0xffff, 0, -1))
     {
-        int missed = !data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest);
-        func_000856D0((Hit_000856D0 *)nearest, missed);
-        if (flags & 4)
-        {
-            flags &= ~4;
-            data_001EB938.func_000149F0(0);
-        }
+        kind = !data_0022FCE8.func_000194B0((Hits_000C4C60 *)&hit, &nearest);
+        touched = 1;
     }
     else if (!(flags & 0x20))
     {
         func_0014C4C0(&velocity, &second, &first);
         unknown_08c = func_0014C460(&velocity, &velocity);
+    }
+    if (touched)
+    {
+        func_000856D0((Hit_000856D0 *)nearest, kind);
+        if (flags & 4)
+        {
+            flags &= ~4;
+            data_001EB938.func_000149F0(0);
+        }
     }
     model.unknown_1c = 0;
     first = second;
