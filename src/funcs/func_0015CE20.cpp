@@ -1,4 +1,5 @@
-/* fuzzy: 92.8 */
+extern "C" void *memset(void *destination, int value, unsigned int size);
+
 struct Surface;
 struct Holder;
 
@@ -48,9 +49,14 @@ long __stdcall Object_001E1640::func_0015CE20(unsigned long argument1, unsigned 
                                               unsigned long argument3)
 {
     Slot *slot = (Slot *)argument1;
-    unsigned long count = 0;
-    void *locked = 0;
-    unsigned long format = 0;
+    // FAKEMATCH: the zero is cleared with memset and copied. Written as three constants, the zeros and the 0 of the
+    // `hr >= 0` test count as one constant and the stores become immediates; retail stores eax (0x15CE37 xor, 0x15CE3F
+    // to 0x15CE47) and still tests with jl (0x15CE53).
+    unsigned long zero;
+    memset(&zero, 0, sizeof(zero));
+    void *locked = (void *)zero;
+    unsigned long count = zero;
+    unsigned long format = zero;
     long hr = func_00159510((Surface **)slot, &locked, &count, &format);
     if (hr >= 0) {
         if (format & 0x10)
