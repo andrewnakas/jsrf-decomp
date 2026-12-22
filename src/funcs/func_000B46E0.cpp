@@ -1,4 +1,3 @@
-/* fuzzy: 98.2 */
 struct Vector3 {
     float x;
     float y;
@@ -51,7 +50,10 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
     if (object->span == 0.0f) {
         object->span = 1.0f;
     }
-    func_000B45A0(object->segment, object->time + object->span, &front);
+    // FAKEMATCH: the volatile read of time steers the fadd operand order: retail loads time and adds span
+    // (fld [esi+0x1bc]; fadd [esi+0x1c4] at 0xB4723 and 0xB4813); the plain sum loads span first. The
+    // +0.2 arm and the 3*span sum already match retail without it.
+    func_000B45A0(object->segment, *(volatile float *)&object->time + object->span, &front);
     delta.x = front.x - rear.x;
     dy = front.y - rear.y;
     delta.y = dy;
@@ -70,7 +72,8 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
         if (object->span < 0.0f) {
             object->span = 0.0f;
         }
-        func_000B45A0(object->segment, object->time + object->span, &front);
+        // FAKEMATCH: same steer as above (retail fld time / fadd span at 0xB4813).
+        func_000B45A0(object->segment, *(volatile float *)&object->time + object->span, &front);
         delta.x = front.x - rear.x;
         dy = front.y - rear.y;
         delta.y = dy;
