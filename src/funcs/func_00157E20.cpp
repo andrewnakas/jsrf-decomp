@@ -1,5 +1,7 @@
-/* fuzzy: 89.8 */
-/* sym: ?func_00157F10@Object_001E1498@@UAGJK@Z = 0x00158030 */
+// func_00158030 with its two helpers, one source in each of the three units. func_00157E20 and func_00157E80 are static
+// and called only from func_00158030 (one call and three; the position loop has func_00157E20 expanded in line), so the
+// compiler picks their argument registers itself, as retail's link-time code generation did. Each unit is credited for
+// its own function.
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Vector3 {
@@ -209,8 +211,6 @@ static __forceinline void UnpackPoints(Point_00158030 *points, const Mesh_001580
 // across each edge from func_00157E80 and the face normal) and then the positions, 0x10 apart; and the triangle
 // count. Returns the entry, or 0 when there is no free entry, the format is not one of 2, 6 or 8 in bits 1-3, or
 // an allocation or lock fails (the buffer is then released down to 0).
-// func_00157E20 and func_00157E80 are static functions with this one caller; retail calls the first in the buffer's
-// loop and has it expanded in the position loop.
 long __stdcall Object_001E1498::func_00157F10(unsigned long value)
 {
     const Mesh_00158030 *mesh = (const Mesh_00158030 *)value;
@@ -235,24 +235,27 @@ long __stdcall Object_001E1498::func_00157F10(unsigned long value)
     default:
         return 0;
     }
-    VertexBuffer *buffer = 0;
+    long vertexBytes = mesh->vertexCount * 2;
     long indexBytes = mesh->indexCount * 3 * 4;
     unsigned long triangles = mesh->indexCount / 3;
-    long vertexBytes = mesh->vertexCount * 2;
+    VertexBuffer *buffer = 0;
     if (data_00265110->slot54(0x42, vertexBytes, indexBytes, 0, &buffer) < 0)
         return 0;
-    i = 0;
     data = 0;
-    if (buffer->slot4(&data, 0) >= 0) {
+    long result = buffer->slot4(&data, 0);
+    if (result >= 0) {
         Vertex_00157E20 *out = (Vertex_00157E20 *)data;
         const unsigned char *src = mesh->vertices;
-        for (; i < mesh->vertexCount; i++) {
+        for (i = 0; i < mesh->vertexCount; i++) {
             func_00157E20(out, src, mesh->fvf);
             out = (Vertex_00157E20 *)((unsigned char *)out + 0x20);
             src += mesh->stride;
         }
         buffer->slot5();
-        if (buffer->slot6(&data, 0) >= 0) {
+    }
+    if (result >= 0) {
+        result = buffer->slot6(&data, 0);
+        if (result >= 0) {
             memset(data, 0, indexBytes * 2);
             buffer->slot7();
             unsigned long size = (vertexBytes + triangles * 2) * 16;
@@ -291,11 +294,15 @@ long __stdcall Object_001E1498::func_00157F10(unsigned long value)
                         edge[i].normal.z = faces[i].normal.z;
                     }
                     func_0014A85B(faces);
-                    holder->buffer = buffer;
-                    holder->data_0C = points;
-                    holder->data_04 = memory;
-                    holder->count = triangles;
-                    return (long)holder;
+                    // FAKEMATCH: `holder` and `buffer` are read through volatile lvalues, in this order. Retail loads
+                    // the entry first and the buffer second at the end (`mov eax, [esp + 0x20]; mov ecx, [esp + 0x28]`
+                    // at 0x001583AC and 0x001583B0); plain reads load them the other way round.
+                    ShadowHolder *out = *(ShadowHolder *volatile *)&holder;
+                    out->buffer = *(VertexBuffer *volatile *)&buffer;
+                    out->data_0C = points;
+                    out->data_04 = memory;
+                    out->count = triangles;
+                    return (long)out;
                 }
             }
         }
