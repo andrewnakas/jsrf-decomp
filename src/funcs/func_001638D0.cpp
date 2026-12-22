@@ -1,9 +1,9 @@
-/* fuzzy: 94.0 */
 /* sym: ??0Object_001E2008@@QAE@PAUUnknown@@@Z = 0x00165DC0 */
 void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 
+struct Info;
 struct Guid;
 struct Unknown;
 struct Object_001E1968;
@@ -50,7 +50,7 @@ struct Device {
     virtual unsigned long __stdcall slot1();
     virtual unsigned long __stdcall slot2();
     virtual long __stdcall slot3(Caps *caps);
-    virtual long __stdcall slot4(int(__stdcall *callback)(const void *, void *), void *context, unsigned long flags);
+    virtual long __stdcall slot4(int(__stdcall *callback)(const Info *, void *), void *context, unsigned long flags);
     virtual void slot5();
     virtual long __stdcall slot6(unsigned long property, Property *header);
     virtual long __stdcall slot7();
@@ -76,7 +76,7 @@ struct Object_001E2008 {
 };
 
 // The callback that receives each of the device's objects.
-int __stdcall func_00163820(const void *instance, void *context);
+int __stdcall func_00163820(const Info *instance, void *context);
 
 // Gives the count for the kind of object.
 long __stdcall func_00161C90(Object_001E1968 *self, unsigned long kind, unsigned int *count);
@@ -125,55 +125,56 @@ long __stdcall Object_001E1968::func_001638D0(void *argument1, void *argument2, 
     window = argument2;
     memset(&state, 0, sizeof(state));
     state.size = sizeof(state);
-    long result = input->slot15(&state);
-    if (result < 0)
-        return result;
-    memset(&caps, 0, sizeof(caps));
-    caps.size = sizeof(caps);
-    result = input->slot3(&caps);
-    if (result < 0)
-        return result;
-    input->slot1();
-    device = input;
-    format = data_001E2188;
-    words = data_001E1FCC;
-    result = input->slot11(&format);
-    if (result >= 0) {
-        result = func_00161C90(this, caps.type, &count);
-        if (result >= 0) {
-            result = input->slot13(window, count);
+    long hr = input->slot15(&state);
+    if (hr >= 0) {
+        memset(&caps, 0, sizeof(caps));
+        caps.size = sizeof(caps);
+        hr = input->slot3(&caps);
+        if (hr >= 0) {
+            input->slot1();
+            device = input;
+            format = data_001E2188;
+            words = data_001E1FCC;
+            long result = input->slot11(&format);
             if (result >= 0) {
-                func_00161E70((void *)-1, (void *)-10000, (void *)10000);
-                Property property;
-                memset(&property, 0, sizeof(property));
-                property.size = sizeof(property);
-                property.headerSize = 0x10;
-                property.how = 0;
-                property.object = 0;
-                property.data = 2500;
-                input->slot6(5, &property);
-                input->slot4(func_00163820, this, 0);
-                result = input->slot7();
+                result = func_00161C90(this, caps.type, &count);
                 if (result >= 0) {
-                    child = new Object_001E2008(0);
-                    if (!child) {
-                        result = 0x8007000E;
-                    } else {
-                        result = child->slot3(this);
-                        if (result >= 0)
-                            return result;
-                        if (child) {
-                            child->slot2();
-                            child = 0;
+                    result = input->slot13(window, count);
+                    if (result >= 0) {
+                        func_00161E70((void *)-1, (void *)-10000, (void *)10000);
+                        Property property;
+                        memset(&property, 0, sizeof(property));
+                        property.size = sizeof(property);
+                        property.headerSize = 0x10;
+                        property.how = 0;
+                        property.object = 0;
+                        property.data = 2500;
+                        input->slot6(5, &property);
+                        input->slot4(func_00163820, this, 0);
+                        result = input->slot7();
+                        if (result >= 0) {
+                            child = new Object_001E2008(0);
+                            if (!child) {
+                                result = 0x8007000E;
+                            } else {
+                                result = child->slot3(this);
+                                if (result >= 0)
+                                    return result;
+                                if (child) {
+                                    child->slot2();
+                                    child = 0;
+                                }
+                            }
                         }
                     }
                 }
             }
+            if (device) {
+                device->slot2();
+                device = 0;
+            }
+            return result;
         }
     }
-    if (device) {
-        device->slot2();
-        device = 0;
-    }
-    return result;
+    return hr;
 }

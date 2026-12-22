@@ -1,4 +1,3 @@
-/* fuzzy: 93.9 */
 struct Vector3 {
     float x;
     float y;
@@ -39,11 +38,16 @@ void __stdcall Object_001E1798::func_0015F4E0(Vector3 *out, float time)
             int index = func_0014C6A0(position);
             func_0015F3D0(keys, index);
             func_0015F3F0(keys, out, position - (float)index);
-            return;
+        } else {
+            key = (const Vector3 *)(keys->data + keys->stride * keys->count);
+            out->x = key->x;
+            out->y = key->y;
+            out->z = key->z;
         }
-        key = (const Vector3 *)(keys->data + keys->stride * keys->count);
     } else {
         key = (const Vector3 *)keys->data;
+        out->x = key->x;
+        out->y = key->y;
+        out->z = key->z;
     }
-    *out = *key;
 }
