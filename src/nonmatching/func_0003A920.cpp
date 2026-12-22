@@ -1,6 +1,7 @@
-/* cflags: /Oy- */
-/* fuzzy: 78.8 */
-// Retail keeps an EBP frame without stack realignment at 0x3A920.
+/* fuzzy: 79.4 */
+// Not matching: the aligned scratch block gives retail's ebp frame, but retail also shifts it (lea ebp, [esp - 0x74]),
+// which the pinned compiler does not do in a function that uses aligned data. That shift is the only difference left:
+// it changes the offset in every access to a local.
 // The header of a scrambled save (0x50 bytes): the expected number of set bits for each of the eight byte lanes,
 // a rotation for each of 32 places, the lane order and the bit order.
 struct Header_0003A920 {
@@ -16,7 +17,7 @@ struct File_0003A920 {
     unsigned char data[0x3510];
 };
 
-extern unsigned char data_00231D40[];
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 // The saved state: 0x3508 bytes from +0x4; two small tables at +0x34a0 and +0x34b4 of it.
 struct Save_0003A920 {
@@ -44,6 +45,7 @@ struct Object_00039BE0 {
 // tables to +0x6f58 / +0x6ff8) and returns 0.
 int Object_00039BE0::func_0003A920(File_0003A920 *file)
 {
+    unsigned char *data = file->data;
     Header_0003A920 header = file->header;
     int counts[8];
     unsigned int i;
@@ -52,7 +54,7 @@ int Object_00039BE0::func_0003A920(File_0003A920 *file)
     for (i = 0; i < 0x3510; i++) {
         unsigned int lane = i & 7;
         unsigned int place = header.order[lane] + (i >> 3) * 8;
-        unsigned int value = file->data[i];
+        unsigned int value = data[i];
         for (unsigned int bit = 0; bit < 8; bit++) {
             if (value & (1 << bit))
                 counts[lane]++;

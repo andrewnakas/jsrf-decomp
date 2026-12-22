@@ -1,10 +1,10 @@
-/* cflags: /Oy- */
 /* sym: ??0Object_000D27F0@@QAE@PAUDesc_000D27F0@@@Z = 0x000D27F0 */
 /* sym: ??1Object_000CC600@@UAE@XZ = 0x000E7EB0 */
 /* sym: ?func_000CD1E0@Object_000D27F0@@UAEXXZ = 0x000D2B90 */
 /* sym: ?func_00011C90@Object_000D27F0@@UAEXXZ = 0x000D2C50 */
 /* sym: ?func_00011C80@Object_000D27F0@@UAEXH@Z = 0x000D2D80 */
 /* sym: ?func_00011C80_1@Object_000D27F0@@UAEXH@Z = 0x000D3040 */
+/* sym: ??1Object_000D27F0@@UAE@XZ = 0x000D2AA0 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
@@ -31,7 +31,9 @@ extern Object_0006DB80 data_00251F78;
 extern Mesh_00017F60 data_00216958;
 extern Mesh_00017F60 data_00216994;
 extern char data_00216830[];
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 // 24 bytes; 0x231D40 holds 300 of them, filled from the one at 0x216A74.
 struct Entry_000D27F0 {

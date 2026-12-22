@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 /* sym: ??0Object_000E45D0@@QAE@PAUNode@@HIPAUInit_000E45D0@@@Z = 0x000E45D0 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
@@ -7,6 +6,7 @@
 /* sym: ?func_00011C80@Object_000E45D0@@UAEXH@Z = 0x000E3930 */
 /* sym: ?func_00011C80_3@Object_000E45D0@@UAEXH@Z = 0x000E3BB0 */
 /* sym: ?func_00011C80_4@Object_000E45D0@@UAEXH@Z = 0x000B3DE0 */
+/* sym: ??1Object_000E45D0@@UAE@XZ = 0x000E3830 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Mesh_00017FD0;
@@ -55,7 +55,9 @@ extern Object_00046670 data_001F93C8;
 extern Mesh_00017FD0 data_00218AB4;
 extern Vector4_000E45D0 data_00218AE4;
 extern char data_00218990[];
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 struct List_000E45D0 {
     void *entries;

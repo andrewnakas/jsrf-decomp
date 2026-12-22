@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 /* sym: ??0Object_000EDC30@@QAE@PAUDesc_000EDC30@@@Z = 0x000EDC30 */
 /* sym: ??0Object_000CD1E0@@QAE@XZ = 0x000CD7D0 */
 /* sym: ??1Object_000CD1E0@@UAE@XZ = 0x000E7EB0 */
@@ -10,6 +9,7 @@
 /* sym: ?func_000CD850@Object_000EDC30@@UAEXXZ = 0x000EE600 */
 /* sym: ?func_000D77D0@Object_000EDC30@@UAEXXZ = 0x000EFB20 */
 /* sym: ?func_000D7880@Object_000EDC30@@UAEXXZ = 0x000EFFF0 */
+/* sym: ??1Object_000EDC30@@UAE@XZ = 0x000EF940 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 
 struct Vector3;
@@ -40,7 +40,9 @@ extern char data_0021A900[];
 extern char data_0021A3B0[];
 extern char data_0021A510[];
 extern char data_0021A670[];
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 // 24 bytes; 0x231D40 holds a list of them.
 struct Entry_000EDC30 {

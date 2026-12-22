@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 extern "C" void *memcpy(void *, const void *, unsigned int);
 
 struct Vector3 {
@@ -127,7 +126,9 @@ struct Object_0006E130 {
 extern Object_0006E130 data_00252790;
 extern int data_00251D54;
 extern int data_001FA1CC;
-extern unsigned char data_00231D40[];
+// Scratch block, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here.
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 // Sets stage `stage` of the texture state at 0x251D54 when it changes.
 #define SET_STAGE(cache, stage, value) \

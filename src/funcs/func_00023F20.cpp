@@ -1,4 +1,3 @@
-/* cflags: /Oy- */
 /* sym: ?func_00011C80_1@Object_000239D0@@UAEXH@Z = 0x00023F20 */
 struct Vector3 {
     float x;
@@ -166,7 +165,10 @@ struct Light_001EC020 {
     unsigned int ambient;
 };
 
-extern Light_001EC020 data_001EBFE0;
+// The light, aligned: with a global aligned to 8 or more in use, a function that reads its parameters keeps an ebp
+// frame under the pinned flags, as retail does here. That the light is the aligned one is inferred: no other function
+// uses it.
+extern __declspec(align(16)) Light_001EC020 data_001EBFE0;
 extern int data_00251D54;
 extern int data_00251D58;
 extern int data_001FA1D0;
