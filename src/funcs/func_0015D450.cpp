@@ -1,4 +1,3 @@
-/* fuzzy: 99.8 */
 struct Object_001E1640;
 
 struct Format {
@@ -9,6 +8,11 @@ struct Format {
     const void *palette;
     unsigned long paletteSize;
     unsigned long value_18;
+};
+
+// The two blend weights that follow a position in the widest vertex form.
+struct Weights_0015D450 {
+    float weight[2];
 };
 
 static inline unsigned long TexCoordCount(unsigned long format, unsigned int stage)
@@ -104,8 +108,10 @@ long __stdcall func_0015D450(Object_001E1640 *object, void *destination, unsigne
                 dst[0] = scale * src[3] + src[0];
                 dst[1] = scale * src[4] + src[1];
                 dst[2] = scale * src[5] + src[2];
-                for (int k = 3; k < 5; k++)
-                    dst[k] = 0.0f;
+                Weights_0015D450 none;
+                for (int k = 0; k < 2; k++)
+                    none.weight[k] = 0.0f;
+                *(Weights_0015D450 *)(dst + 3) = none;
                 src += 3;
                 dst += 5;
             } else if (srcPos == 6) {
