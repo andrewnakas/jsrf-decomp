@@ -153,10 +153,11 @@ Directives a unit may carry, each on a line of its own:
   statement that exists only to push the compiler toward the retail bytes (a bare expression statement, a
   self-assignment, an empty branch, a loop that never loops, an alias temporary, `#pragma auto_inline`,
   `__declspec(noinline)`, the `/Ob1` flag) is allowed only in a unit with a `// FAKEMATCH: <why>` comment
-  next to it. The comment says what the code steers and what retail shows. `__emit`, naked functions and
-  untruthful callee declarations stay banned everywhere, and inline assembly everywhere but in the five functions
+  next to it. The comment says what the code steers and what retail shows. `__emit` and
+  untruthful callee declarations stay banned everywhere, and inline assembly everywhere but in the four functions
   `xbx.toml` lists under `[rules.assembly]` (owner ruling 2026-12-22): there only the listed instructions, each
-  `__asm` with its own note. The scan gate refuses steering forms in units without the note. See
+  `__asm` with its own note, and in the hand-written callees that two units may carry (`[rules.assembly_riders]`,
+  one of them naked). The scan gate refuses steering forms in units without the note. See
   [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md#fakematches).
 - **Never edit protected paths:** `tools/`, `config/`, `toolchain/`, `include/`, `tests/`, `xbx.toml`,
   `requirements.txt`, `steward.toml`, `.github/`, or the docs. If the function table, a symbol or a tool is

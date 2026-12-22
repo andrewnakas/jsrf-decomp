@@ -11,14 +11,14 @@
 
 ## Function table
 
-`config/functions.csv` lists 9,259 functions. The headline counts 7,004 of them (1,383,486 bytes).
+`config/functions.csv` lists 9,259 functions. The headline counts 7,002 of them (1,383,365 bytes).
 
 | Owner | Functions | Bytes | Counts toward |
 |---|---|---|---|
 | `game` | 5,682 (4,681 kind `func`, 1,001 kind `eh`) | 1,203,193 | the headline |
-| `engine` | 479 | 67,541 | the headline |
+| `engine` | 477 | 67,420 | the headline |
 | `musashi` | 843 (693 kind `func`, 150 kind `eh`) | 112,752 | the headline |
-| `asm` | 145 | 15,148 | its own category: hand-written assembly |
+| `asm` | 147 | 15,269 | its own category: hand-written assembly |
 | `lib:adx` | 429 | 41,908 | the library category |
 | `lib:crt` | 264 (262 kind `func`, 2 kind `eh`) | 27,628 | the library category |
 | `lib:d3d8` | 275 | 57,181 | the library category |
@@ -116,3 +116,4 @@ that comes from aligned locals under the pinned flags and needs no per-file flag
 | 2026-12-11 | Owner rulings: a unit may define file-static data and may carry a same-file callee's body (a rider) that compiles to the callee's matched bytes (AGENTS.md, MATCHING_GUIDE "Rulings"). Tools pinned at `075f7ba`, which verifies both; the probe no longer reads `lea ebx, [ebx+0]` padding as an argument, so 12 rows (10 `game`) lose a false `ebx` conv. |
 | 2026-12-17 | Owner ruling: a function with register arguments may be matched as a `static` function together with its only caller (AGENTS.md, MATCHING_GUIDE "Rulings"). Tools pinned at `3de3af6`, which adds `xbx riders`; nothing that judges a unit changed. |
 | 2026-12-22 | Owner ruling: inline assembly in five functions only, for the instructions the compiler does not write from C++, and the assembler's filler after the `ret` of `0x14C2B0`, `0x14C620` and `0x14C640` is not compared (MATCHING_GUIDE "Fakematches"). Both are listed by address in `xbx.toml`. Tools pinned at `8da0a76`. |
+| 2026-12-22 | Second owner ruling on the same point: `0x14C910` may also use `fld`; the filler after the `ret` of `0x15FA20` is not compared; `0x15F630` and `0x154C10` (121 bytes) move to owner `asm`, so the headline is 7,002 functions; the units of `0x15C600` and `0x15A880` may carry the assembly of the hand-written routines they call (`0x15C280`; `0x15A6A0`, `0x15A720`, `0x15A810`), `0x15C280` as a naked function (MATCHING_GUIDE "Fakematches"). Tools pinned at `a7e8b9b`. |

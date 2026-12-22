@@ -443,15 +443,21 @@ is. A fakematch is the last resort after the honest forms, the permuter and the 
   `xbx scan` refuses steering forms in a unit without the note, and refuses a note with no reason.
 - Allowed with the note: the banned constructs above, `#pragma auto_inline(off/on)` around a rider,
   `__declspec(noinline)`, and the flags in `fakematch_cflags` (`/Ob1`).
-- Never allowed: inline assembly (but see the next point), `__emit`, naked functions, other pragmas, and
+- Never allowed: inline assembly and naked functions (but see the next points), `__emit`, other pragmas, and
   untruthful callee declarations. A wrong declaration is a wrong claim about another function, not a steer.
 - Owner ruling, 2026-12-22: retail holds instructions the compiler does not write from C++ in `0x7AF90`,
-  `0x14C910`, `0x15F0F0`, `0x15F630` and `0x15FA20`. Those five units may write them in `__asm`, only the
+  `0x14C910`, `0x15F0F0` and `0x15FA20`. Those four units may write them in `__asm`, only the
   instructions `xbx.toml` lists for each under `[rules.assembly]`, and each `__asm` has a `// FAKEMATCH:` note
   right before it. The rest of the function stays C++.
-- The same ruling leaves the assembler's filler after the `ret` of `0x14C2B0`, `0x14C620` and `0x14C640` (a `jmp`
+- The same ruling leaves the assembler's filler after the `ret` of `0x14C2B0`, `0x14C620`, `0x14C640` and `0x15FA20` (a `jmp`
   over `lea esp, [esp]` to the next 16-byte boundary) out of the comparison: `jump_filler` in `xbx.toml`. Every
   byte up to the `ret` must match, and any other bytes there are compared as usual.
+- Owner ruling, 2026-12-22 (second): two C++ functions call hand-written routines of their own source file, and
+  the compiler knew which registers those routines leave alone. `0x15C600` may carry the assembly of `0x15C280`,
+  and `0x15A880` that of `0x15A6A0`, `0x15A720` and `0x15A810` (`[rules.assembly_riders]` in `xbx.toml`): each a
+  function whose whole body is one `__asm` block, with a `// FAKEMATCH:` note right before it, `0x15C280` naked
+  (`naked_riders`). Their bytes are compared with retail like any rider's (the filler after the `ret` of the
+  last three as above) and credited to nobody. The two functions themselves stay C++.
 - Prefer the form that is most likely to be the original: a real loop whose exit the optimiser later removed
   over a `do { } while (0)`, a callee kept out of line over a reordered body.
 - The unit counts as matched. `xbx report` prints how many matched units carry a note, so the count stays
