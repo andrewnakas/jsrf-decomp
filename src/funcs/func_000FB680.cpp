@@ -1,4 +1,3 @@
-/* fuzzy: 78.5 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" unsigned int __cdecl strlen(const char *text);
@@ -41,21 +40,36 @@ int func_000FB2E0(unsigned int index);
 // one is there already.
 void Object_000FB530::func_000FB680(int name)
 {
-    char ch;
     if (!data_0025889C[line].text) {
         return;
     }
-    char buffer[0x100];
-    char *out = buffer;
+    char ch;
+    char buffer[256];
     memset(buffer, 0, sizeof(buffer));
+    char *out = buffer;
     const char *p = data_0025889C[line].text;
     while ((ch = *p) != 0) {
         unsigned short c = ch & 0xff;
-        int wide = 0;
         if (c >= 0x80 && c < 0xa0) {
-            wide = 1;
+            *(unsigned short *)out = *(const unsigned short *)p;
+            out += 2;
+            p += 2;
         } else if (c == '$') {
             switch (p[1]) {
+            case 'P':
+            case 'p': {
+                int length = strlen(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[name]]);
+                memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[name]], length);
+                out += length;
+                // FAKEMATCH: both steps are the same. The extra use of `length` gives it ebx (0x000FB755) and `out` ebp
+                // (0x000FB6BA) as in retail; without it the two registers are swapped.
+                if (length) {
+                    p += 2;
+                } else {
+                    p += 2;
+                }
+                break;
+            }
             case 'E':
             case 'N':
             case 'R':
@@ -63,35 +77,23 @@ void Object_000FB530::func_000FB680(int name)
             case 'e':
             case 'n':
             case 'r':
-                wide = 1;
-                break;
-            case 'P':
-            case 'p': {
-                unsigned int length = strlen(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[name]]);
-                memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[name]], length);
-                out += length;
+                *(unsigned short *)out = *(const unsigned short *)p;
+                out += 2;
                 p += 2;
-                continue;
+                break;
             }
-            default:
-                continue;
-            }
-        }
-        if (wide) {
-            memcpy(out, p, 2);
-            out += 2;
-            p += 2;
         } else {
-            *out++ = ch;
+            *out = ch;
+            out++;
             p++;
         }
     }
     if (data_0025889C[line].kind == 3) {
         strcpy(out, data_0025889C[func_000FB2E0(value)].text);
     }
-    unsigned int length = strlen(buffer);
-    if (length < 0x100 && !this->text) {
-        this->text = (char *)operator new(length + 1);
+    unsigned int total = strlen(buffer);
+    if (total < 0x100 && !this->text) {
+        this->text = new char[total + 1];
         strcpy(this->text, buffer);
     }
 }
