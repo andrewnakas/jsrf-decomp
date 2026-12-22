@@ -1,4 +1,3 @@
-/* fuzzy: 92.2 */
 struct Game {
     void func_000127C0(int index, unsigned int value);
 };
@@ -114,13 +113,12 @@ void Object_001379E0::func_001395F0()
             if (counts[0] == -1) {
                 shown[1] = 1;
                 shown[2] = 1;
+            } else if (counts[2] == -1) {
+                shown[0] = 1;
+                shown[3] = 1;
             } else {
                 shown[0] = 1;
-                if (counts[2] == -1) {
-                    shown[3] = 1;
-                } else {
-                    shown[2] = 1;
-                }
+                shown[2] = 1;
             }
             break;
         case 2:
@@ -142,27 +140,23 @@ void Object_001379E0::func_001395F0()
                 shown[3] = 1;
             } else {
                 shown[0] = 1;
-                if (counts[1] != -1) {
-                    shown[1] = 1;
-                } else {
+                if (counts[1] == -1) {
                     shown[2] = 1;
+                } else {
+                    shown[1] = 1;
                 }
             }
             break;
         }
-        data_0022FCE0->func_000127C0(0x1c0, shown[0]);
-        data_0022FCE0->func_000127C0(0x1c1, shown[1]);
-        data_0022FCE0->func_000127C0(0x1c2, shown[2]);
-        data_0022FCE0->func_000127C0(0x1c3, shown[3]);
     } else {
         for (i = 0; i < 4; i++) {
             if (counts[i] == 1) {
                 shown[i] = 1;
             }
         }
-        data_0022FCE0->func_000127C0(0x1c0, shown[0]);
-        data_0022FCE0->func_000127C0(0x1c1, shown[1]);
-        data_0022FCE0->func_000127C0(0x1c2, shown[2]);
-        data_0022FCE0->func_000127C0(0x1c3, shown[3]);
     }
+    data_0022FCE0->func_000127C0(0x1c0, shown[0]);
+    data_0022FCE0->func_000127C0(0x1c1, shown[1]);
+    data_0022FCE0->func_000127C0(0x1c2, shown[2]);
+    data_0022FCE0->func_000127C0(0x1c3, shown[3]);
 }
