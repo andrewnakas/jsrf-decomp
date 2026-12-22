@@ -1,4 +1,3 @@
-/* fuzzy: 66.2 */
 struct Header_0006EA40;
 struct Motion_0006EB20;
 
@@ -40,28 +39,27 @@ struct Shape_00031560 {
     unsigned int count;
 };
 
-// A loaded player model (0x550 bytes).
-struct Item_00031530 {
-    int id;
-    int users;
+// A loaded player (0x660 bytes): its file at +0x118 and the parts taken from it, then its links in a list.
+struct Player_00032C70 {
+    char unknown_000[0x118];
     void *file;
     Header_0006EA40 *headers[0x149];
     Skeleton_00031560 *skeleton;
     Shape_00031560 *shape;
     Motion_0006EB20 *motions[4];
-    Item_00031530 **link;
-    Item_00031530 *next;
+    Player_00032C70 **link;
+    Player_00032C70 *next;
 };
 
 // Object 7.
 struct Object_000265A0 {
-    void func_00031560(void *file, Item_00031530 *model);
+    void func_00031750(void *file, Player_00032C70 *player);
 };
 
-// Sets up a player model from its file's four parts: the skeleton (its pointer at +0xb40 made absolute), up to 0x149
-// headers (func_0006EA40), up to 4 motions past their 8-byte headers (func_0006EB20), and the shape (its links made
-// absolute). Does not use `this`.
-void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
+// Sets up a player from its file's four parts, as func_00031560 does for a player model: the skeleton (its pointer
+// at +0xb40 made absolute), up to 0x149 headers (func_0006EA40), up to 4 motions past their 8-byte headers
+// (func_0006EB20), and the shape (its links made absolute). Does not use `this`.
+void Object_000265A0::func_00031750(void *file, Player_00032C70 *player)
 {
     Pack_00031560 *data = (Pack_00031560 *)file;
     Entry_00031560 *entry = &data->first;
@@ -71,8 +69,13 @@ void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
             if (entry->size) {
                 Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
                 if (block->first.size) {
-                    Skeleton_00031560 *skeleton = (Skeleton_00031560 *)((char *)block + block->first.offset);
-                    model->skeleton = skeleton;
+                    // FAKEMATCH: the volatile read, here and in case 3, makes the offset a load of its own as in
+                    // retail (`mov ecx, [eax + 0x10]; add eax, ecx` at 0x317AA and 0x318C4). It steers the registers
+                    // of the whole loop: retail keeps the pack in ecx and the part counter in eax, the plain read
+                    // swaps them.
+                    int offset = *(volatile int *)&block->first.offset;
+                    Skeleton_00031560 *skeleton = (Skeleton_00031560 *)((char *)block + offset);
+                    player->skeleton = skeleton;
                     if (skeleton->pointer)
                         skeleton->pointer += (int)skeleton;
                 }
@@ -88,7 +91,7 @@ void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
                     if (current->size) {
                         Header_0006EA40 *header = (Header_0006EA40 *)((char *)block + current->offset);
                         func_0006EA40(header);
-                        model->headers[i] = header;
+                        player->headers[i] = header;
                     }
                     current = (Entry_00031560 *)((char *)block + current->next);
                 }
@@ -104,7 +107,7 @@ void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
                     if (current->size) {
                         Motion_0006EB20 *motion = (Motion_0006EB20 *)((char *)block + current->offset + 8);
                         func_0006EB20(motion);
-                        model->motions[i] = motion;
+                        player->motions[i] = motion;
                     }
                     current = (Entry_00031560 *)((char *)block + current->next);
                 }
@@ -114,8 +117,10 @@ void Object_000265A0::func_00031560(void *file, Item_00031530 *model)
             if (entry->size) {
                 Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
                 if (block->first.size) {
-                    Shape_00031560 *shape = (Shape_00031560 *)((char *)block + block->first.offset);
-                    model->shape = shape;
+                    // FAKEMATCH: a volatile read of the offset, as in case 0.
+                    int offset = *(volatile int *)&block->first.offset;
+                    Shape_00031560 *shape = (Shape_00031560 *)((char *)block + offset);
+                    player->shape = shape;
                     if (shape->count) {
                         for (unsigned int i = 0; i < shape->count; i++) {
                             if (shape->links[i].pointer)
