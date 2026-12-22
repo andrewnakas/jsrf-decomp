@@ -1,4 +1,3 @@
-/* fuzzy: 93.4 */
 /* sym: ?func_00011C90@Object_000A6980@@UAEXXZ = 0x000A76E0 */
 /* const: 0x10000 */
 /* const: 0x20000 */
@@ -68,7 +67,7 @@ extern int data_00215770[];
 
 // One frame of pad input as the object records and plays it back (8 bytes): a repeat count (bit 15 marks the last
 // record), the stick length (0 to 0xffff), the buttons and the stick angle.
-struct Pad_000A76E0 {
+struct Pad_000A71A0 {
     unsigned short count;
     unsigned short length;
     unsigned short buttons;
@@ -163,11 +162,11 @@ struct Object_000A6980 : Node {
     virtual void func_00011C90();
 
     char unknown_040[4];
-    Pad_000A76E0 last_044;
+    Pad_000A71A0 last_044;
     int value_04c;
     int starting_050;
     int count_054;
-    Pad_000A76E0 *record_058;
+    Pad_000A71A0 *record_058;
     Vector3 position_05c;
     int angle_068;
     unsigned int timer_06c;
@@ -192,7 +191,7 @@ struct Object_000A6980 : Node {
     int angle_8e0;
     int angle_8e4;
 
-    void func_000A71A0(Pad_000A76E0 *pad);
+    void func_000A71A0(Pad_000A71A0 *pad);
 };
 
 #define ANGLE_DIFF(a, b) (func_0004A7F0(a, b) < 0 ? -func_0004A7F0(a, b) : func_0004A7F0(a, b))
@@ -207,7 +206,7 @@ struct Object_000A6980 : Node {
 // and the player's position and angles are written to the entry at 0x8d0.
 void Object_000A6980::func_00011C90()
 {
-    Pad_000A76E0 pad;
+    Pad_000A71A0 pad;
     memset(&pad, 0, sizeof(pad));
 
     value_8dc = 0;
@@ -452,12 +451,15 @@ void Object_000A6980::func_00011C90()
     switch (state_8b4) {
     case 1: {
         if (starting_050) {
-            Pad_000A76E0 *record = record_058;
+            // FAKEMATCH: the three copies into pad below go through a double, which gives retail's order of
+            // both loads, then both stores (0xA8037, 0xA80A1).
+            Pad_000A71A0 *record = record_058;
             count_054 = record->count & ~0x8000;
-            pad = *record;
+            double whole = *(double *)record;
+            *(double *)&pad = whole;
             starting_050 = 0;
         } else if (--count_054 == 0) {
-            Pad_000A76E0 *record = record_058;
+            Pad_000A71A0 *record = record_058;
             if (record->count & 0x8000) {
                 unsigned int mode = data_0022FCE0->func_000127E0(0xb);
                 if (mode >= 2 && mode <= 3) {
@@ -470,10 +472,12 @@ void Object_000A6980::func_00011C90()
                 record++;
                 record_058 = record;
                 count_054 = record->count & ~0x8000;
-                pad = *record;
+                double whole = *(double *)record;
+                *(double *)&pad = whole;
             }
         } else {
-            pad = *record_058;
+            double whole = *(double *)record_058;
+            *(double *)&pad = whole;
         }
         Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
         if (player) {
@@ -482,31 +486,50 @@ void Object_000A6980::func_00011C90()
         break;
     }
     case 2: {
-        Pad_000A76E0 *record = record_058;
-        if (starting_050) {
-            *record = pad;
+        // FAKEMATCH: the flag and the second half of pad are read into locals, and the two copies of pad below are
+        // written half by half: retail loads the flag into eax and the half into edx before the test (0xA7F7A,
+        // 0xA7F7D) and stores that edx in both copies (0xA7F8E, 0xA8014).
+        int starting = starting_050;
+        unsigned int tail = ((unsigned int *)&pad)[1];
+        if (starting) {
+            Pad_000A71A0 *record = record_058;
+            ((unsigned int *)record)[0] = ((unsigned int *)&pad)[0];
+            ((unsigned int *)record)[1] = tail;
             count_054 = 1;
             record_058->count = count_054;
             starting_050 = 0;
-            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
-            if (player) {
-                player->func_0007FCF0(1);
-            }
-        } else if (record->angle == pad.angle && record->length == pad.length && record->buttons == pad.buttons &&
-                   record->count < 0x7fff) {
-            record->count = (record->count & 0x7fff) + 1;
-            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+            // FAKEMATCH: the local keeps ecx busy, so target_id goes to edx (0xA7FA2).
+            Game *game = data_0022FCE0;
+            Object_0007FCF0 *player = (Object_0007FCF0 *)game->func_000128C0(target_id);
             if (player) {
                 player->func_0007FCF0(1);
             }
         } else {
-            record_058 = record + 1;
-            count_054++;
-            entry_8d0->size_28 += 8;
-            *record_058 = pad;
-            Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
-            if (player) {
-                player->func_0007FCF0(1);
+            Pad_000A71A0 *record = record_058;
+            // FAKEMATCH: both arms of the first two selects read the same field, and the third compare reads
+            // volatile: retail loads each field of the record and compares it with pad (0xA7FB1, 0xA7FBC,
+            // 0xA7FC7), and the plain compares load pad's field instead.
+            if ((record ? record->angle : record_058->angle) != pad.angle ||
+                (record ? record->length : record_058->length) != pad.length ||
+                *(volatile unsigned short *)&record->buttons != *(volatile unsigned short *)&pad.buttons ||
+                record_058->count >= 0x7fff) {
+                count_054++;
+                // FAKEMATCH: both arms are the same pointer; it puts count_054 in edi (0xA7FF4, 0xA8003).
+                record_058 = (record ? record : record_058) + 1;
+                entry_8d0->size_28 += 8;
+                Pad_000A71A0 *next = record_058;
+                ((unsigned int *)next)[0] = ((unsigned int *)&pad)[0];
+                ((unsigned int *)next)[1] = tail;
+                Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+                if (player) {
+                    player->func_0007FCF0(1);
+                }
+            } else {
+                record_058->count = (record_058->count & 0x7fff) + 1;
+                Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+                if (player) {
+                    player->func_0007FCF0(1);
+                }
             }
         }
         break;
