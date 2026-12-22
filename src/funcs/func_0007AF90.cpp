@@ -1,4 +1,3 @@
-/* fuzzy: 25.5 */
 /* sym: ?func_00011C90@Object_0007AF80@@UAEXXZ = 0x0007AF90 */
 struct Vector3 {
     float x;
@@ -138,7 +137,6 @@ void __fastcall func_001BB330(int angle);
 // time on by 0.5, one without transforms its shot through the matrix stack. Flags 0x10..0x80 aim at the mean
 // position of the chosen players (12 higher). `ready` is 0 when a player the step needs is missing. Then the frame
 // counter moves on (to the next step once past the step's end) and the shot becomes the node's eye and target.
-// (Retail has a lone `nop` in the empty `flags & 8` branch, from inline assembly; this C leaves it out.)
 void Object_0007AF80::func_00011C90()
 {
     int aimFound;
@@ -169,6 +167,10 @@ void Object_0007AF80::func_00011C90()
                         func_001BAAA0(&body->position.x);
                     if (steps[index].flags & 2)
                         data_0022FCE0->func_000129B0();
+                    if (steps[index].flags & 8) {
+                        // FAKEMATCH: retail's body of this branch is a lone `nop` (0x7B0E6), which the compiler never writes.
+                        __asm nop
+                    }
                     if (steps[index].flags & 4)
                         func_001BB330(body->angle);
                     followFound = 1;
@@ -177,15 +179,29 @@ void Object_0007AF80::func_00011C90()
         }
     }
     if (steps[index].path) {
-        Path_00050860 *path = steps[index].path;
-        if (!(steps[index].flags & 0x100)) {
-            float last = (float)(path->count - 1);
-            if (last <= time)
-                time = last;
-        } else {
-            float length = (float)path->count;
+        // FAKEMATCH: `spot` is &steps[index]. The volatile reads load index and steps again although the test above has
+        // just loaded them (0x7B13A, 0x7B143); the equal arms and the one-pass loop put the scaled index in edx before
+        // steps is loaded into eax (0x7B140 lea, 0x7B149 shl, 0x7B14C add).
+        unsigned int at = *(volatile unsigned int *)&index;
+        unsigned int triple;
+        if (at > 4)
+            triple = at * 3;
+        else
+            triple = at * 3;
+        Step_0007AF80 *all = *(Step_0007AF80 *volatile *)&steps;
+        Step_0007AF80 *spot;
+        for (int once = 0; once < 1; once++) {
+            all = (Step_0007AF80 *)((char *)all + triple * 16);
+            spot = all;
+        }
+        if (spot->flags & 0x100) {
+            float length = (float)spot->path->count;
             if (length <= time)
                 time = time - length;
+        } else {
+            float last = (float)(spot->path->count - 1);
+            if (last <= time)
+                time = last;
         }
         view.eye.x = steps[index].shot.eye.x;
         view.eye.y = steps[index].shot.eye.y;
@@ -196,7 +212,14 @@ void Object_0007AF80::func_00011C90()
         view.unknown_18 = steps[index].shot.unknown_1c;
         view.unknown_1c = steps[index].shot.unknown_18;
         func_0005DC90(&view, steps[index].path, time, &out);
-        shot = out;
+        shot.eye.x = out.eye.x;
+        shot.eye.y = out.eye.y;
+        shot.eye.z = out.eye.z;
+        shot.target.x = out.target.x;
+        shot.target.y = out.target.y;
+        shot.target.z = out.target.z;
+        shot.unknown_18 = out.unknown_1c;
+        shot.unknown_1c = out.unknown_18;
         time = time + 0.5f;
     } else {
         func_001BAB20(&shot.eye, &steps[index].shot.eye);
@@ -205,11 +228,11 @@ void Object_0007AF80::func_00011C90()
     if (steps[index].flags & 0xf0) {
         aim = 1;
         Vector3 sum;
-        unsigned int count = 0;
         unsigned int found = 0;
         sum.x = 0.0f;
         sum.y = 0.0f;
         sum.z = 0.0f;
+        unsigned int count = 0;
         Stage_0007AF90 *stage = (Stage_0007AF90 *)data_0022FCE0->func_000128C0(0xb);
         if (stage) {
             if (steps[index].flags & 0x10) {
@@ -217,7 +240,9 @@ void Object_0007AF80::func_00011C90()
                 if (player) {
                     Body_0007AF90 *body = (Body_0007AF90 *)data_0022FCE0->func_000128C0(player->body);
                     if (body) {
-                        sum = body->position;
+                        sum.x = body->position.x;
+                        sum.y = body->position.y;
+                        sum.z = body->position.z;
                         count = 1;
                         found = 0x10;
                     }
@@ -267,8 +292,9 @@ void Object_0007AF80::func_00011C90()
             if (count > 0) {
                 float scale = 1.0f / count;
                 shot.target.x = sum.x * scale;
-                shot.target.y = sum.y * scale + 12.0f;
+                shot.target.y = sum.y * scale;
                 shot.target.z = sum.z * scale;
+                shot.target.y += 12.0f;
             }
         }
     }
@@ -289,8 +315,12 @@ void Object_0007AF80::func_00011C90()
             break;
         }
     }
-    eye = this->shot.eye;
-    target = this->shot.target;
+    eye.x = this->shot.eye.x;
+    eye.y = this->shot.eye.y;
+    eye.z = this->shot.eye.z;
+    target.x = this->shot.target.x;
+    target.y = this->shot.target.y;
+    target.z = this->shot.target.z;
     unknown_74 = this->shot.unknown_18;
     unknown_7c = this->shot.unknown_1c;
 }
