@@ -1,4 +1,3 @@
-/* fuzzy: 97.8 */
 /* sym: ??0Object_001118F0@@QAE@PAUNode@@HII@Z = 0x00111DF0 */
 /* sym: ??1Object_001118F0@@UAE@XZ = 0x001118F0 */
 /* sym: ??0Object_00012170@@QAE@PAUNode@@HI@Z = 0x00012170 */
@@ -148,9 +147,12 @@ Object_001118F0::Object_001118F0(Node *owner, int id, unsigned int flags, unsign
     eye.x = data_0021BC78[idx].x;
     eye.y = data_0021BC78[idx].y;
     eye.z = data_0021BC78[idx].z;
-    angles[0] = (int)(data_0021BEB8[idx].x * 182.04445f);
-    angles[1] = (int)(data_0021BEB8[idx].y * 182.04445f);
-    angles[2] = (int)(data_0021BEB8[idx].z * 182.04445f);
+    float angleX = data_0021BEB8[idx].x;
+    angles[0] = (int)(angleX * 182.04445f);
+    float angleY = data_0021BEB8[idx].y;
+    angles[1] = (int)(angleY * 182.04445f);
+    float angleZ = data_0021BEB8[idx].z;
+    angles[2] = (int)(angleZ * 182.04445f);
     offset.x = -32.0f;
     offset.y = 24.0f;
     offset.z = 42.0f;
