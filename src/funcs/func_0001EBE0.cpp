@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 // The ranges of an entry: three lists of key ranges (count, low ends, high ends).
 struct Ranges_0001EBE0 {
     char unknown_00[0x14];
@@ -75,20 +74,28 @@ int Object_00022990::func_0001EBE0(unsigned int index, int key, int extra, int *
             main = i;
         }
     }
-    if (hold < 0) {
+    // FAKEMATCH: the one-pass loop emits no code; it makes the returns below leave a loop, so they are laid out after
+    // the end of the function. Retail keeps the last `return main` first, with its own epilogue that the `jge` at
+    // 0x1ECEE goes to (0x1ECF2), and the last of the returns below has a second copy (0x1ED4D). Without the loop the
+    // `jge` goes to 0x1ED53, into one shared epilogue.
+    for (int pass = 0; pass < 1; pass++) {
+        if (hold < 0) {
+            *kind = 0;
+            break;
+        }
+        if (main < 0) {
+            *kind = 1;
+            return hold;
+        }
+        if (holdEnd >= mainEnd) {
+            *kind = 1;
+            return hold;
+        }
         *kind = 0;
-        if (main < 0)
-            main = 0;
         return main;
     }
     if (main < 0) {
-        *kind = 1;
-        return hold;
+        main = 0;
     }
-    if (holdEnd >= mainEnd) {
-        *kind = 1;
-        return hold;
-    }
-    *kind = 0;
     return main;
 }
