@@ -1,10 +1,16 @@
-/* fuzzy: 95.4 */
 /* sym: ??0Object_000C39E0@@QAE@PAUNode@@HIPAUData_000C2700@@@Z = 0x000C3860 */
 /* sym: ??0Object_000C23D0@@QAE@PAUData_000C2700@@@Z = 0x000C23D0 */
 /* sym: ??0Object_000C20A0@@QAE@PAUData_000C2700@@@Z = 0x000C2010 */
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
-
+/* sym: ??1Object_000C39E0@@UAE@XZ = 0x000C3970 */
+/* sym: ?func_00011C90@Object_000C39E0@@UAEXXZ = 0x000C39E0 */
+/* sym: ?func_00011C90_1@Object_000C39E0@@UAEXXZ = 0x000C3A20 */
+/* sym: ?func_00011C80@Object_000C39E0@@UAEXH@Z = 0x000C3A60 */
+/* sym: ?func_00011C90_6@Object_000C39E0@@UAEXXZ = 0x000AECC0 */
+/* sym: ?func_00011C90_7@Object_000C39E0@@UAEXXZ = 0x000AEE80 */
+/* sym: ?func_00011C80_3@Object_000C39E0@@UAEXH@Z = 0x000B3DE0 */
+/* sym: ?func_00011C80_4@Object_000C39E0@@UAEXH@Z = 0x000B3DE0 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
     virtual ~Node();
@@ -72,6 +78,13 @@ struct Object_000C20A0 : Object_000C2420 {
 struct Object_000C39E0 : Node {
     Object_000C39E0(Node *owner, int id, unsigned int flags, Data_000C2700 *data);
     virtual ~Object_000C39E0();
+    virtual void func_00011C90();
+    virtual void func_00011C90_1();
+    virtual void func_00011C80(int argument);
+    virtual void func_00011C90_6();
+    virtual void func_00011C90_7();
+    virtual void func_00011C80_3(int argument);
+    virtual void func_00011C80_4(int argument);
 
     Object_000C2420 *first;
     char unknown_48[4];
@@ -83,29 +96,31 @@ struct Object_000C39E0 : Node {
 Object_000C39E0::Object_000C39E0(Node *owner, int id, unsigned int flags, Data_000C2700 *data)
     : Node(owner, id, flags)
 {
-    Data_000C2700 *record = data;
     Node::flags |= 0x100;
     data_0022FCE0->func_000128C0(0x2c);
     first = 0;
     Object_000C2420 *last;
-    for (; record->type != 0xff; record++)
+    // FAKEMATCH: the loop test reads the type through a volatile view, so the guard's read is not shared with the read
+    // at the top of the body. Retail reads the byte twice before the first record (0xC38C2 `cmp byte [esi], 0xff`,
+    // 0xC38D0 `mov al, [esi]`); with the plain read VC7 loads it once into al and keeps it for both.
+    for (; *(volatile unsigned char *)&data->type != 0xff; data++)
     {
-        if (record->type >= 0x31)
+        if (data->type >= 0x31)
         {
             break;
         }
-        if (record->mode >= 0x28)
+        if (data->mode >= 0x28)
         {
             continue;
         }
         Object_000C2420 *object;
-        if (record->type == 0x21 || record->type == 0x22)
+        if (data->type == 0x21 || data->type == 0x22)
         {
-            object = new Object_000C20A0(record);
+            object = new Object_000C20A0(data);
         }
         else
         {
-            object = new Object_000C23D0(record);
+            object = new Object_000C23D0(data);
         }
         if (first)
         {
