@@ -1,4 +1,3 @@
-/* fuzzy: 80.9 */
 struct Vector3 {
     float x;
     float y;
@@ -37,11 +36,11 @@ unsigned int __cdecl func_0014C690(float value);
 // normalises and biases each into 0x00RRGGBB, and writes them to `image`'s locked vertex diffuse and specular fields.
 long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned long format, const Format *picture)
 {
-    long result = 1;
     if (image && picture->pixels && picture->palette) {
         void *locked = 0;
-        result = image->slot4(&locked, 0);
-        if (result >= 0) {
+        long result = image->slot4(&locked, 0);
+        if (result < 0)
+            return result;
         unsigned long dstStride = image->slot3(2);
 
         unsigned long srcUvOffset;
@@ -81,16 +80,16 @@ long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned lon
         for (unsigned long v = 0; v < picture->pitch; v++) {
             float tangent[4];
             float bitangent[4];
-            unsigned long i = 0;
-            tangent[0] = 0.0f;
-            tangent[1] = 0.0f;
-            tangent[2] = 0.0f;
-            bitangent[0] = 0.0f;
-            bitangent[1] = 0.0f;
-            bitangent[2] = 0.0f;
-
+            // Integer zeros: retail stores them from esi, which holds 0 from the entry (0x0015EB79, 0x0015EC55); 0.0f
+            // stores constants instead.
+            ((int *)tangent)[0] = 0;
+            ((int *)tangent)[1] = 0;
+            ((int *)tangent)[2] = 0;
+            ((int *)bitangent)[0] = 0;
+            ((int *)bitangent)[1] = 0;
+            ((int *)bitangent)[2] = 0;
             if (picture->value_18 == 1) {
-                for (; i < picture->paletteSize - 2; i++) {
+                for (unsigned long i = 0; i < picture->paletteSize - 2; i++) {
                     const unsigned short *idx = (const unsigned short *)picture->palette + i;
                     const float *v0;
                     const float *v1;
@@ -138,7 +137,7 @@ long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned lon
                     }
                 }
             } else {
-                for (; i < picture->paletteSize; i += 3) {
+                for (unsigned long i = 0; i < picture->paletteSize; i += 3) {
                     const unsigned short *idx = (const unsigned short *)picture->palette + i;
                     const float *v0;
                     const float *v1;
@@ -201,8 +200,8 @@ long __stdcall func_0015EB70(Object_001E1640 *object, Image *image, unsigned lon
             locked = (unsigned char *)locked + dstStride;
         }
 
-            image->slot5();
-        }
+        image->slot5();
+        return result;
     }
-    return result;
+    return 1;
 }
