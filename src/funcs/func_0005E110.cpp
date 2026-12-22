@@ -1,13 +1,11 @@
-/* fuzzy: 99.9 */
 // The func_0005D3B0 family (motion keys): one source in every member's unit. The seven helpers are static and
 // called only from this file (func_0005D3B0 from func_0005D6F0, func_0005D900, func_0005DAB0, func_0005E110,
 // func_0005E270, func_0005E880 and func_0005E9B0; func_0005D5C0, func_0005D650 and func_0005D6F0 from
 // func_0005E480; func_0005D800, func_0005D880 and func_0005D900 from func_0005E620), so the compiler picks their
 // argument registers itself, as retail's link-time code generation did. Each unit is credited for its own function.
-// The binary does not show the order of a static's parameters; the orders here (func_0005D5C0, func_0005D650 and
-// func_0005D6F0 take (first, secondKeys, second, firstKeys, ...), func_0005D900 takes `out` first) are the
-// ones that give retail's register choices in the callers: func_0005E480 keeps `sample->keys` in ecx for the first
-// test at 0x5E4BC and func_0005E620 sets up the func_0005D900 call as at 0x5E6AD.
+// The binary does not show the order of a static's register parameters. The orders here give retail's register choices
+// in the callers: func_0005D5C0, func_0005D650 and func_0005D6F0 take each sample after its keys, and
+// func_0005D800, func_0005D880 and func_0005D900 take the bone and `out` before the samples.
 extern "C" void *memset(void *destination, int value, unsigned int size);
 double func_0017C61D(double value);
 double func_0017C54F(double value);
@@ -157,46 +155,34 @@ static void func_0005D3B0(int *out, const short *from, const short *to, float t,
     short dx;
     short dy;
     short dz;
-    short toY = to[1];
-    short toZ = to[2];
     short x = from[0];
-    short toX = to[0];
     short y = from[1];
     short z = from[2];
+    short toX = to[0];
+    short toY = to[1];
+    short toZ = to[2];
     if (!either) {
         dx = (short)(int)((short)(toX - x) * t);
         dy = (short)(int)((short)(toY - y) * t);
         dz = (short)(int)((short)(toZ - z) * t);
     } else {
-        short shiftX;
-        short shiftY;
-        short shiftZ;
-        // FAKEMATCH: the one-pass flag loop keeps the three half-turn shifts as values of their own. Retail forms
-        // them first (0x5D483 `lea ecx, [eax - 0x8000]`, 0x5D48D `mov ebx, 0xffff8000` / `sub ebx, esi`, 0x5D49A
-        // `lea ecx, [edi - 0x8000]`) and subtracts x, y and z afterwards (0x5D4A2-0x5D4AA). Without the loop VC7
-        // reassociates `toX - 0x8000 - x` into `(toX - x) - 0x8000` and hoists `toX - x` above the test (dist 77);
-        // with it, dist 46.
-        int done = 0;
-        while (!done) {
-            shiftX = toX - 0x8000;
-            shiftY = -0x8000 - toY;
-            shiftZ = toZ - 0x8000;
-            done = 1;
-        }
-        short otherY = shiftY - y;
-        short otherX = shiftX - x;
-        short directY = toY - y;
-        short otherZ = shiftZ - z;
-        short directX = toX - x;
-        short directZ = toZ - z;
-        unsigned int direct = func_0014C840(directX, -directX) + func_0014C840(directY, -directY)
-            + func_0014C840(directZ, -directZ);
+        short otherX = toX - 0x8000;
+        short otherY = -0x8000 - toY;
+        short otherZ = toZ - 0x8000;
+        toX -= x;
+        toY -= y;
+        toZ -= z;
+        otherX -= x;
+        otherY -= y;
+        otherZ -= z;
+        unsigned int direct = func_0014C840(toX, -toX) + func_0014C840(toY, -toY)
+            + func_0014C840(toZ, -toZ);
         unsigned int other = func_0014C840(otherX, -otherX) + func_0014C840(otherY, -otherY)
             + func_0014C840(otherZ, -otherZ);
         if (direct <= other) {
-            dx = (short)(int)(directX * t);
-            dy = (short)(int)(directY * t);
-            dz = (short)(int)(directZ * t);
+            dx = (short)(int)(toX * t);
+            dy = (short)(int)(toY * t);
+            dz = (short)(int)(toZ * t);
         } else {
             dx = (short)(int)(otherX * t);
             dy = (short)(int)(otherY * t);
@@ -211,7 +197,8 @@ static void func_0005D3B0(int *out, const short *from, const short *to, float t,
 // Blends the positions of two samples: each sample's position between its two keys (zero without position keys),
 // then `t` of the way from the first to the second into `out`. Retail passes `first` in eax, `firstKeys` in edx,
 // `second` in esi and `secondKeys` in edi; `unused` (the bone) is pushed by the caller but never read.
-static void func_0005D5C0(Sample_0005F060 *first, const Vector3 *secondKeys, Sample_0005F060 *second, const Vector3 *firstKeys, int unused, Vector3 *out, float t)
+static void func_0005D5C0(const Vector3 *firstKeys, Sample_0005F060 *first, const Vector3 *secondKeys,
+                          Sample_0005F060 *second, int unused, Vector3 *out, float t)
 {
     Vector3 b;
     Vector3 a;
@@ -231,7 +218,8 @@ static void func_0005D5C0(Sample_0005F060 *first, const Vector3 *secondKeys, Sam
 // Blends the scales of two samples: each sample's scale between its two keys (1 without scale keys), then `t` of
 // the way from the first to the second into `out`. Retail passes `first` in eax, `firstKeys` in edx, `second` in
 // esi and `secondKeys` in edi; `unused` (the bone) is pushed by the caller but never read.
-static void func_0005D650(Sample_0005F060 *first, const Vector3 *secondKeys, Sample_0005F060 *second, const Vector3 *firstKeys, int unused, Vector3 *out, float t)
+static void func_0005D650(const Vector3 *firstKeys, Sample_0005F060 *first, const Vector3 *secondKeys,
+                          Sample_0005F060 *second, int unused, Vector3 *out, float t)
 {
     Vector3 b;
     Vector3 a;
@@ -252,7 +240,8 @@ static void func_0005D650(Sample_0005F060 *first, const Vector3 *secondKeys, Sam
 // when the keys run backwards; zero without rotation keys), then `t` of the way from the first to the second into
 // `out`. Retail passes `first` in eax, `firstKeys` in edx, `second` in ebx and `secondKeys` in edi; `unused` (the
 // bone) is pushed by the caller but never read.
-static void func_0005D6F0(Sample_0005F060 *first, const Angles_0005D3B0 *secondKeys, Sample_0005F060 *second, const Angles_0005D3B0 *firstKeys, int unused, int *out, float t)
+static void func_0005D6F0(const Angles_0005D3B0 *firstKeys, Sample_0005F060 *first, const Angles_0005D3B0 *secondKeys,
+                          Sample_0005F060 *second, int unused, int *out, float t)
 {
     int a[3];
     int b[3];
@@ -287,7 +276,7 @@ static void func_0005D6F0(Sample_0005F060 *first, const Angles_0005D3B0 *secondK
 
 // The position of `first` between its keys (zero without position keys) plus that of `second`, into `out`. Retail
 // passes `first` in eax, `out` in edi and `second` in esi; `node` (the bone) is pushed by the caller but never read.
-static void func_0005D800(Sample_0005F060 *first, Vector3 *out, Sample_0005F060 *second, void *node)
+static void func_0005D800(void *node, Vector3 *out, Sample_0005F060 *first, Sample_0005F060 *second)
 {
     if (first->keys->flags & 1) {
         func_0014C8B0(out, &first->keys->positions[first->first], &first->keys->positions[first->second], first->blend);
@@ -304,7 +293,7 @@ static void func_0005D800(Sample_0005F060 *first, Vector3 *out, Sample_0005F060 
 
 // The scale of `first` between its keys (1 without scale keys) plus that of `second`, into `out`. Retail passes
 // `first` in eax, `out` in esi and `second` in edi; `node` (the bone) is pushed by the caller but never read.
-static void func_0005D880(Sample_0005F060 *first, Vector3 *out, Sample_0005F060 *second, void *node)
+static void func_0005D880(void *node, Vector3 *out, Sample_0005F060 *first, Sample_0005F060 *second)
 {
     if (first->keys->flags & 4) {
         func_0014C8B0(out, &first->keys->scales[first->first], &first->keys->scales[first->second], first->blend);
@@ -322,7 +311,7 @@ static void func_0005D880(Sample_0005F060 *first, Vector3 *out, Sample_0005F060 
 // The rotation of `first` between its keys (func_0005D3B0, the shorter way when the keys run backwards; zero
 // without rotation keys) plus that of `second`, into `out`. Retail passes `first` in ecx, `second` in eax and `out`
 // in ebx; `node` (the bone) is pushed by the caller but never read.
-static void func_0005D900(int *out, Sample_0005F060 *first, Sample_0005F060 *second, void *node)
+static void func_0005D900(void *node, int *out, Sample_0005F060 *first, Sample_0005F060 *second)
 {
     if (first->keys->flags & 0x10) {
         Angles_0005D3B0 *rotations = first->keys->rotations;
@@ -534,17 +523,15 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
         Vector3 *positions = track->positions;
         Angles_0005D3B0 *rotations = track->rotations;
         Vector3 *scales = track->scales;
-        unsigned int flags;
         if ((sample->keys->flags & 1) || (other->keys->flags & 1)) {
-            func_0005D5C0(sample, b->positions, other, a->positions, (int)node, &positions[frame], weight);
-            flags = track->flags | 1;
+            func_0005D5C0(a->positions, sample, b->positions, other, (int)node, &positions[frame], weight);
+            track->flags |= 1;
         } else {
-            flags = track->flags & ~1;
+            track->flags &= ~1;
         }
-        track->flags = flags;
         if ((sample->keys->flags & 0x10) || (other->keys->flags & 0x10)) {
             int rotation[3];
-            func_0005D6F0(sample, b->rotations, other, a->rotations, (int)node, rotation, weight);
+            func_0005D6F0(a->rotations, sample, b->rotations, other, (int)node, rotation, weight);
             rotations[frame].x = (short)rotation[0];
             rotations[frame].y = (short)rotation[1];
             rotations[frame].z = (short)rotation[2];
@@ -553,7 +540,7 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
             track->flags &= ~0x10;
         }
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
-            func_0005D650(sample, b->scales, other, a->scales, (int)node, &scales[frame], weight);
+            func_0005D650(a->scales, sample, b->scales, other, (int)node, &scales[frame], weight);
             track->flags |= 4;
         } else {
             track->flags &= ~4;
@@ -571,32 +558,22 @@ void func_0005E480(void *target, Key_0005F060 **keys, int frame, Sample_0005F060
 // Adds two samples into frame `frame` of the keys for the bone `target`, its children and its siblings (one key set
 // each, in tree order, inside a pushed matrix per bone): the positions, rotations and scales where either sample has
 // those keys (the flag bit set, else cleared). The three key cursors move on one bone per bone.
-void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample_0005F060 *sample, Sample_0005F060 *other)
+void func_0005E620(void *target, Key_0005F060 **keys, int frame, Sample_0005F060 *sample, Sample_0005F060 *other)
 {
-    // FAKEMATCH: `volatile` keeps `target` in its argument slot for the whole loop, as retail does: retail never
-    // gives it a register (0x5E620 `mov eax, [esp + 4]` for the first test, the three bone pushes read the slot at
-    // 0x5E675, 0x5E6AD and 0x5E71A, the node is read back from it at 0x5E749 and the sibling is stored to it at
-    // 0x5E76F) while the plain parameter is kept in esi (dist 49).
-    if (!target) {
-        return;
-    }
-    Node_0005E480 *node;
-    void *next;
-    do {
+    while (target) {
         Vector3 *positions = (*keys)->positions;
         Angles_0005D3B0 *rotations = (*keys)->rotations;
         Vector3 *scales = (*keys)->scales;
         func_001BA9C0();
         if ((sample->keys->flags & 1) || (other->keys->flags & 1)) {
-            Vector3 *out = &positions[frame];
-            func_0005D800(sample, out, other, target);
+            func_0005D800(target, &positions[frame], sample, other);
             (*keys)->flags |= 1;
         } else {
             (*keys)->flags &= ~1;
         }
         if ((sample->keys->flags & 0x10) || (other->keys->flags & 0x10)) {
             int rotation[3];
-            func_0005D900(rotation, sample, other, target);
+            func_0005D900(target, rotation, sample, other);
             rotations[frame].x = (short)rotation[0];
             rotations[frame].y = (short)rotation[1];
             rotations[frame].z = (short)rotation[2];
@@ -605,12 +582,7 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
             (*keys)->flags &= ~0x10;
         }
         if ((sample->keys->flags & 4) || (other->keys->flags & 4)) {
-            // FAKEMATCH: the copy reads `target` before `scales[frame]` is formed, as retail does at 0x5E71A (slot read
-            // ahead of the two leas), and with it the child call is set up as at 0x5E754 (`push eax` then `mov eax,
-            // [esp + 0x34]`); passing `target` directly gives dist 14, the copy 11.
-            void *bone = target;
-            Vector3 *out = &scales[frame];
-            func_0005D880(sample, out, other, bone);
+            func_0005D880(target, &scales[frame], sample, other);
             (*keys)->flags |= 4;
         } else {
             (*keys)->flags &= ~4;
@@ -618,18 +590,13 @@ void func_0005E620(void *volatile target, Key_0005F060 **keys, int frame, Sample
         (*keys)++;
         sample->keys++;
         other->keys++;
-        // FAKEMATCH: the node is read from the argument slot through a plain `Node_0005E480 *` lvalue, not through the
-        // volatile parameter. Retail reads the slot into esi (0x5E749 `mov esi, [esp + 0x28]`) and loads the sibling
-        // into eax (0x5E76A `mov eax, [esi + 0x68]`); `node = (Node_0005E480 *)target` puts the sibling in esi (dist
-        // 11), this read gives eax (dist 8).
-        node = *(Node_0005E480 **)&target;
+        Node_0005E480 *node = (Node_0005E480 *)target;
         if (node->child) {
             func_0005E620(node->child, keys, frame, sample, other);
         }
         func_001BAA50();
-        next = node->sibling;
-        target = next;
-    } while (next);
+        target = node->sibling;
+    }
 }
 
 // Poses `bone`, its children and its siblings (in tree order, inside a pushed matrix per bone): each bone's rest
