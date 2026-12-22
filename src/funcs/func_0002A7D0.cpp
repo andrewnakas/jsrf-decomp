@@ -1,4 +1,4 @@
-/* fuzzy: 85.1 */
+/* sym: ??0Object_00047470@@QAE@XZ = 0x00048100 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 extern "C" char *strcpy(char *destination, const char *source);
@@ -1030,30 +1030,26 @@ static void func_0002AAA0(Event_0002AD60 *event)
     }
 }
 
-struct ChunkView_0002AD60 {
-    int tag;
-    int next;
-    int reserved[2];
-    struct List {
-        int tag;
-        unsigned int count;
-        int reserved[2];
-        char first[0x10];
-        char *nextEntry(char *entry) { return (char *)this + *(int *)(entry + 4); }
-    } list;
-    int nextOffset() const { return next; }
-};
-
-static __forceinline int setData(Event_0002AD60 *event, char *file, int offset, int kind)
+// Moves to the chunk after `data` in the event's .bin file and gives the parts of list `kind` the entries of it, one
+// each: an entry's data starts 0x10 bytes in, and its +4 word is the offset of the next entry from the chunk's body.
+// Returns the chunk.
+static __forceinline char *setData(Event_0002AD60 *event, char *file, char *data, int kind)
 {
-    ChunkView_0002AD60::List *list = &((ChunkView_0002AD60 *)(file + offset))->list;
-    ChunkView_0002AD60 *head = (ChunkView_0002AD60 *)(file + offset);
-    char *entry = list->first;
+    char *chunk = file + *(int *)(data + 4);
+    char *list = chunk + 0x10;
+    char *entry = list + 0x10;
     for (unsigned int i = 0; i < event->partCounts[kind]; ++i) {
-        event->partLists[kind][i]->data = entry + 0x10;
-        entry = (char *)list + *(int *)(entry + 4);
+        char *header = entry;
+        entry += 0x10;
+        event->partLists[kind][i]->data = entry;
+        // FAKEMATCH: the one-pass loop keeps the step to the next entry in a block of its own, so the compiler does
+        // not fold `chunk + 0x10` into it. Retail keeps chunk and list in two registers through each of the three
+        // loops (edx/edi at 0x2B14F, edi/edx at 0x2B19F, edx/edi at 0x2B1EF; the steps add list at 0x2B180,
+        // 0x2B1D0 and 0x2B220) and saves the entry around `entry += 0x10` (0x2B169 to 0x2B173).
+        for (int pass = 0; pass < 1; pass++)
+            entry = list + *(int *)(header + 4);
     }
-    return head->next;
+    return chunk;
 }
 
 // Loads the current event (+0xc04) a step at a time (+0x748): <name>.dat (D:\Media\Event\Event\, name from the
@@ -1143,11 +1139,10 @@ int Object_000265A0::func_0002AD60()
         event->header = data + 0x30;
         data = files[index] + *(int *)(data + 4);
         func_0002A9B0(event, data);
-        int offset = *(int *)(data + 4);
-        offset = setData(event, files[index], offset, 0);
-        offset = setData(event, files[index], offset, 1);
-        offset = setData(event, files[index], offset, 2);
-        data = files[index] + offset;
+        data = setData(event, files[index], data, 0);
+        data = setData(event, files[index], data, 1);
+        data = setData(event, files[index], data, 2);
+        data = files[index] + *(int *)(data + 4);
         func_0002AA10(event, data);
         data = files[index] + *(int *)(data + 4);
         func_0002AA40(event, data);
