@@ -1,4 +1,3 @@
-/* fuzzy: 90.7 */
 /* const: 0x4b100 */
 /* const: 0x4b130 */
 // 0x9c 8-byte records at 0x1F8640: a character code, its cell (from 1), and its width (-1 in +4: no glyph).
@@ -33,7 +32,6 @@ struct Object_0003D680 {
 
     int func_0003C860(int guess, short code);
     float func_0003D2D0(unsigned short code);
-    float scale() { return position[level].x; }
 };
 
 // The width of a character: its record's width when it has one in the rows of the font (cells per row at 0x1F8B54,
@@ -48,15 +46,14 @@ float Object_0003D680::func_0003D2D0(unsigned short code)
         row = (data_001F8640[index].cell - 1) / data_001F8B54;
         column = (data_001F8640[index].cell - 1) % data_001F8B54;
     }
-    if (row < data_001F8B48 && column != -1 && data_001F8640[index].unknown_04 != -1)
-    {
-        // FAKEMATCH: the volatile reads of level steer the fmul operand order: retail loads the width (fild at
-        // 0x3D336) and the default (fld [0x1F8B58] at 0x3D352) and multiplies by the scale from memory (fmul
-        // [edi+eax*8+0x4b100] at 0x3D33A, 0x3D358); through scale() the scale is loaded first. Left: the width temp
-        // and the second level read swap ecx/edx.
-        int w = data_001F8640[index].width;
-        return w * position[*(volatile int *)&level].x * 0.76f;
+    if (row < data_001F8B48 && column != -1 && data_001F8640[index].unknown_04 != -1) {
+        int width = data_001F8640[index].width;
+        // FAKEMATCH: both arms are the same; the test only adds a use of width and level, and the compiler drops it.
+        // It steers scratch registers: retail loads the width into ecx (movsx at 0x3D324) and the level of the last
+        // return into edx (0x3D34C). A single return gives eax and ecx.
+        if (width == level)
+            return width * position[level].x * 0.76f;
+        return width * position[level].x * 0.76f;
     }
-    // FAKEMATCH: same steer as above.
-    return data_001F8B58 * position[*(volatile int *)&level].x * 0.76f;
+    return data_001F8B58 * position[level].x * 0.76f;
 }
