@@ -1,4 +1,3 @@
-/* fuzzy: 80.9 */
 /* sym: ??0Object_000B5CC0@@QAE@PAUNode@@HIPAUParams_000BAC60@@I@Z = 0x000B4FD0 */
 /* sym: ??1Object_000B5CC0@@UAE@XZ = 0x000B5CC0 */
 /* sym: ??0Object_000B9960@@QAE@PAUNode@@HIPAUParams_000BAC60@@@Z = 0x000B8230 */
@@ -179,7 +178,7 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
     }
     entries = 0;
     this->count = count;
-    entries = (Entry_000B5CC0 *)operator new(count * sizeof(Entry_000B5CC0));
+    entries = new Entry_000B5CC0[count];
     if (!entries) {
         func_00011BE0(this);
         func_00011C20(child);
@@ -303,7 +302,7 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
         switch (entries[i].data.modelKey) {
         case 0x868:
             entries[i].keyCount = 1;
-            entries[i].keys = (int *)operator new(entries[i].keyCount * 4);
+            entries[i].keys = new int[entries[i].keyCount];
             for (unsigned int k = 0; k < entries[i].keyCount; k++) {
                 void *list = func_00025700(6, bank, 6, k + 0x804);
                 entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
@@ -311,7 +310,7 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             break;
         case 0x83c:
             entries[i].keyCount = 4;
-            entries[i].keys = (int *)operator new(entries[i].keyCount * 4);
+            entries[i].keys = new int[entries[i].keyCount];
             for (unsigned int k = 0; k < entries[i].keyCount; k++) {
                 void *list = func_00025700(6, bank, 6, k + 0x800);
                 entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
@@ -319,7 +318,7 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             break;
         case 0xc43:
             entries[i].keyCount = 2;
-            entries[i].keys = (int *)operator new(entries[i].keyCount * 4);
+            entries[i].keys = new int[entries[i].keyCount];
             for (unsigned int k = 0; k < entries[i].keyCount; k++) {
                 void *list = func_00025700(6, bank, 6, k + 0xc0f);
                 entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
@@ -327,7 +326,7 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             break;
         case 0xc44:
             entries[i].keyCount = 2;
-            entries[i].keys = (int *)operator new(entries[i].keyCount * 4);
+            entries[i].keys = new int[entries[i].keyCount];
             for (unsigned int k = 0; k < entries[i].keyCount; k++) {
                 void *list = func_00025700(6, bank, 6, k + 0xc11);
                 entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
@@ -380,11 +379,19 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             }
         }
         if (found > 0) {
-            Params_000BAC60 *list = (Params_000BAC60 *)operator new(found * sizeof(Params_000BAC60));
+            // FAKEMATCH: the four self-assignments from here to the start of the loop below leave no code. They set the
+            // order of base and index in the element addresses, which VC7 picks from what it has seen in the whole
+            // function: retail has `[edx+ebx+0x14]` at 0xB50BB, `[edx+ecx-4]` at 0xB5A26 and `[ebx+ecx+0x14]` from
+            // 0xB5A2D to 0xB5B9E, the plain source swaps the two registers in all of them.
+            entries[i].used = entries[i].used;
+            Params_000BAC60 *list = new Params_000BAC60[found];
             if (list) {
                 unsigned int made = 0;
                 Params_000BAC60 *next = list;
+                next[0].model = next[0].model;
+                next[1].model = next[1].model;
                 for (int n = 0; n < 16; n++) {
+                    list[0].model = list[0].model;
                     if (entries[i].data.keys[n] != -1) {
                         *next = entries[i].placement;
                         next->model = entries[i].data.keys[n];
@@ -393,14 +400,17 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
                     }
                 }
                 if (kind != 6) {
-                    entries[i].item = (void *)func_000BA290(this, kind, list, found);
+                    void *item = (void *)func_000BA290(this, kind, list, found);
+                    // FAKEMATCH: a volatile read of `i`. Retail loads it again (0xB5BED) and multiplies again (0xB5BF7);
+                    // a plain read reuses the element offset still held in ebx.
+                    entries[*(volatile unsigned int *)&i].item = item;
                 } else {
                     for (unsigned int k = 0; k < made; k++) {
                         entries[i].ids[k] = data_0022FCE0->func_000128E0(0xec, 0x10ec);
                         new Object_000B9960(this, entries[i].ids[k], 0x200010, &list[k]);
                     }
                 }
-                operator delete(list);
+                delete[] list;
             }
         }
     }

@@ -1,4 +1,3 @@
-/* fuzzy: 78.0 */
 // One of the channels at 0xa0 (0x44 bytes each).
 struct Channel_0010FD30 {
     int number;
@@ -34,6 +33,12 @@ void Object_0010FD30::func_0010FF20()
 {
     for (int i = 0; i < count; i++) {
         Channel_0010FD30 *channel = &channels[i];
+        // FAKEMATCH: a one-pass loop that assigns the first id to itself. It leaves no code but the pointer to
+        // channels[i].ids that retail keeps in the frame and never reads for a call: `lea eax, [ebp+0xd0]` at 0x10FF35,
+        // stored at 0x10FF42 and advanced by 0x44 for each channel.
+        for (int k = 0; k < 1; k++) {
+            channels[i].ids[k] = channels[i].ids[k];
+        }
         channel->value_10 = 1;
         channel->value_18 = 0;
         channel->value_14 = 0;
