@@ -1,4 +1,3 @@
-/* fuzzy: 62.1 */
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 
 struct Vector3 {
@@ -9,7 +8,8 @@ struct Vector3 {
     void setUnitX()
     {
         x = 1.0f;
-        y = z = 0.0f;
+        y = 0.0f;
+        z = 0.0f;
     }
 };
 
@@ -20,7 +20,9 @@ struct Vertex_000CFCE0 {
     float v;
 };
 
-extern unsigned char data_00231D40[];
+// Scratch for the vertices. Aligned: with a global aligned to 8 or more in use the compiler keeps ebp free for a frame,
+// as retail does (it never uses ebp and reloads `vertex` from [esp+0xc] each time, 0xCFDF2..0xCFF16).
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 struct Device_00251D6C {
     virtual void __stdcall slot0();
@@ -151,17 +153,17 @@ void Object_000CFB70::func_000CFCE0()
         if (i < owner->timer - 1) {
             prev = curr;
         } else {
-            vertex->position.x = curr.x;
-            vertex->position.y = curr.y;
-            vertex->position.z = curr.z;
+            *(int *)&vertex->position.x = *(int *)&curr.x;
+            *(int *)&vertex->position.y = *(int *)&curr.y;
+            *(int *)&vertex->position.z = *(int *)&curr.z;
             vertex->u = u;
             vertex->v = 0.0f;
             vertex->colour = colour;
             vertex++;
 
-            vertex->position.x = curr.x;
-            vertex->position.y = curr.y;
-            vertex->position.z = curr.z;
+            *(int *)&vertex->position.x = *(int *)&curr.x;
+            *(int *)&vertex->position.y = *(int *)&curr.y;
+            *(int *)&vertex->position.z = *(int *)&curr.z;
             vertex->u = u;
             vertex->v = 1.0f;
             vertex->colour = colour;
