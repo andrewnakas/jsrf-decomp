@@ -1,4 +1,3 @@
-/* fuzzy: 74.5 */
 struct Object_00120420 {
     char unknown_0000[0x90d];
     unsigned char owned[0x118];
@@ -38,21 +37,20 @@ void Object_00120420::func_00133450()
     if (line >= 0 && line <= 6) {
         int number = (kind * 4 + column) * 7 + line + 1;
         int hundreds;
-        int ones;
         int tens;
+        int ones = number;
         if (number >= 100) {
             hundreds = number / 100;
-            tens = (number - number / 100 * 100) / 10;
-            ones = number - (hundreds * 10 + tens) * 10;
+            tens = (number - hundreds * 100) / 10;
+            ones -= (hundreds * 10 + tens) * 10;
+        } else if (number >= 10) {
+            hundreds = 0;
+            tens = number / 10;
+            ones -= tens * 10;
         } else {
             hundreds = 0;
-            if (number >= 10) {
-                tens = number / 10;
-                ones = number - tens * 10;
-            } else {
-                tens = 0;
-                ones = number & 0xf;
-            }
+            tens = 0;
+            ones &= 0xf;
         }
         func_0003D610(304.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, (int)data_001DE168);
         func_0003D610(336.0f, 412.0f, 1.0f, color, 0.8f, 0.6f, data_0022C608[hundreds]);
