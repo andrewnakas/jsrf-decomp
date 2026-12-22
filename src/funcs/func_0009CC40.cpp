@@ -1,4 +1,3 @@
-/* fuzzy: 94.0 */
 /* sym: ??0Object_00015D50@@QAE@PAX@Z = 0x00015420 */
 // What func_00025700 hands back for a part: the part's data, with a value at 0x3c.
 struct Data_0009CC40 {
@@ -98,7 +97,15 @@ void Object_000A1C50::func_0009CC40(int bank)
     for (i = 0; i < 10; i++) {
         Data_0009CC40 *data = (Data_0009CC40 *)func_00025700(1, bank, 3, i);
         if (data) {
-            models[i] = new Object_00015D50(data);
+            // FAKEMATCH: a loop that runs once around the creation. It leaves no code, but its block changes the order of
+            // base and index in the part reads below: retail has [parts + offset] at all twelve sites (0x9CD21
+            // `mov ecx, [edx+ebx+0x38]` to 0x9CDBE `mov eax, [edx+ebx+0x30]`), the plain statement gives
+            // [offset + parts].
+            bool pending = true;
+            while (pending) {
+                models[i] = new Object_00015D50(data);
+                pending = false;
+            }
             if (models[i]) {
                 models[i]->func_00015D90();
                 if (parts[i].used) {
