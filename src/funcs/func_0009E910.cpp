@@ -1,4 +1,3 @@
-/* fuzzy: 94.3 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -129,7 +128,6 @@ struct Entry_002104A0 {
     unsigned int mode_24;
     int unknown_28;
     unsigned int flags_2c;
-    float step() const { return blendStep_18; }
 };
 
 // Frame flags of motions 3/4 and 13 (0x20E740, 0x20E75C), 9 (0x20E778, 0x20E794) and 10 (0x20E7B0).
@@ -380,30 +378,33 @@ void Object_000A1C50::func_0009E910()
             if (alternate_e70) {
                 Joint_0009E910 *joint = pose_9a4->node->joint;
                 if (joint) {
-                    angle_cc0 += joint->angle + 0x8000;
-                    angle_ccc = angle_cc0;
+                    int angle = joint->angle + angle_cc0 + 0x8000;
+                    angle_cc0 = angle;
+                    angle_ccc = angle;
                     joint->angle = (short)0x8000;
                 }
             } else {
                 Joint_0009E910 *joint = pose_9a4->node->joint;
                 if (joint) {
-                    angle_cc0 += joint->angle;
+                    int angle = joint->angle + angle_cc0;
+                    angle_cc0 = angle;
+                    angle_ccc = angle;
                     joint->angle = 0;
-                    angle_ccc = angle_cc0;
                 }
             }
         }
         if (func_000A0120(motion_11c)->flags_2c & 0x40) {
             Joint_0009E910 *joint = pose_9a4->node->joint;
             if (joint) {
-                angle_cc0 += joint->angle;
-                angle_ccc = angle_cc0;
+                int angle = joint->angle + angle_cc0;
+                angle_cc0 = angle;
+                angle_ccc = angle;
                 joint->angle = 0;
             }
             speed_cd4 *= -1.0f;
             value_12c *= -1.0f;
         }
-        blend_9c0 = func_000A0120(motion_11c)->step();
+        blend_9c0 = func_000A0120(motion_11c)->blendStep_18;
         if ((motion_e6c == 6 && motion_11c == 7) || (motion_e6c == 7 && motion_11c == 6)) {
             blend_9c0 = 1.0f;
         } else {
@@ -511,8 +512,8 @@ void Object_000A1C50::func_0009E910()
         func_0009D870();
         break;
     case 9: {
-        unsigned char kick = data_0020E794[(int)time_e80];
         unsigned char step = data_0020E778[(int)time_e80];
+        unsigned char kick = data_0020E794[(int)time_e80];
         func_0009D990();
         unsigned char stepNow = data_0020E778[(int)time_e80];
         unsigned char kickNow = data_0020E794[(int)time_e80];
