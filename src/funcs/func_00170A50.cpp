@@ -1,4 +1,3 @@
-/* fuzzy: 94.6 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 
 struct SoundBuffer;
@@ -104,6 +103,7 @@ struct Object_001E3C08 {
     unsigned long bytesRead;
 };
 
+static __forceinline long unlock(SoundBuffer * a0, void * a1, unsigned long  a2) { return func_0019E4F2(a0, a1, a2, 0, 0); }
 // Finishes the read into the locked part of the buffer (flag 4): asks the source (slot 15) whether it is done; while
 // bytes are still due, reads them (slot 4, the flags 0x22, or 0x12 / 0x16 when slot 23 says 1: 0x16 for flag 2,
 // otherwise with flag 0x10 set when flag 1 is set and the buffer is not playing), first padding to a whole block
@@ -152,7 +152,10 @@ long __stdcall Object_001E3C08::func_00170A50()
                         return 0;
                 }
             }
-            result = func_0019E4F2(buffer, lockPtr, lockSize, 0, 0);
+            // FAKEMATCH: the one-pass loop gives the unlock a block of its own until late. Retail loads its arguments into
+            // eax, ecx and edx (0x00170BD5-0x00170BE1); without the loop the registers rotate here and at 0x00170B9E.
+            for (int pass = 0; pass < 1; pass++)
+                result = unlock(buffer, lockPtr, lockSize);
             if (result >= 0) {
                 lockPtr = 0;
                 lockSize = 0;
