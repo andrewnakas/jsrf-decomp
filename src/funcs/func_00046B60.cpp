@@ -1,4 +1,3 @@
-/* fuzzy: 96.2 */
 // "JSRF Game Save Data"
 extern unsigned short data_001F9678[];
 
@@ -31,9 +30,15 @@ struct Words_00046B60 {
     unsigned long high;
 };
 
-static __forceinline bool less(const Words_00046B60 &a, unsigned long b)
+// True when the 64-bit count a is below b.
+static __forceinline bool less(Words_00046B60 &a, unsigned long b)
 {
-    if (a.high > 0 || a.low >= b)
+    unsigned long low = a.low;
+    unsigned long high = a.high;
+    // FAKEMATCH: retail stores the high word back where it loaded it from, between the test and its branch
+    // (0x00046BBE, 0x00046BC4); the volatile store keeps that copy.
+    *(volatile unsigned long *)&a.high = high;
+    if (high > 0 || low >= b)
         return false;
     return true;
 }
