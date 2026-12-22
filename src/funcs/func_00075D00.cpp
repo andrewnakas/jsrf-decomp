@@ -1,4 +1,3 @@
-/* fuzzy: 98.4 */
 /* sym: ?func_00011C90_4@Object_00074D60@@UAEXXZ = 0x00075D00 */
 int func_00024650();
 void func_00024620(unsigned int color, float step);
@@ -100,7 +99,11 @@ void Object_00074D60::func_00011C90_4()
         break;
     case 7:
         if (func_00024650()) {
-            func_00024620(0, 0.083333336f);
+            // FAKEMATCH: the one-pass loop leaves no code. With it the page row at 0x00075DBF is addressed as
+            // [edx + eax + 0xc] and the 11-byte pad after the last ret (0x00075DD5) is emitted, both as in
+            // retail; without it base and index are swapped and the pad is missing.
+            for (int pass = 0; pass < 1; pass++)
+                func_00024620(0, 0.083333336f);
             func_00011BE0(this);
             func_00011C20(child);
         }
