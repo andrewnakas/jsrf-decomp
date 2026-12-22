@@ -1,4 +1,3 @@
-/* fuzzy: 91.6 */
 extern "C" {
 unsigned int strlen(const char *string);
 char *strcpy(char *destination, const char *source);
@@ -58,16 +57,15 @@ struct Object_000FAB60 {
 // copying to formatted at 0xb8 if not yet allocated, and returning the computed pixel width (21/26 per char).
 float Object_000FAB60::func_000FA8A0(int player)
 {
-    const char *text = data_00258898[index].text;
-    if (!text)
+    if (!data_00258898[index].text)
     {
         return 0.0f;
     }
     char ch;
     char buffer[256];
-    const char *p = text;
     float width = 0.0f;
     memset(buffer, 0, sizeof(buffer));
+    const char *p = data_00258898[index].text;
     char *out = buffer;
     while ((ch = *p) != 0)
     {
@@ -87,7 +85,16 @@ float Object_000FAB60::func_000FA8A0(int player)
             case 'p': {
                 int len = strlen(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]]);
                 float subWidth = measureString(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]]);
-                memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
+                // FAKEMATCH: both copies are the same (`p` is never 3). With the two extra uses of `p` the compiler
+                // loads the text into edx (0x000FA8B5) and copies it to ebp only at the loop (0x000FA8E0), as retail.
+                if (p == (const char *)3)
+                {
+                    memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
+                }
+                else
+                {
+                    memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
+                }
                 width += subWidth;
                 out += len;
                 p += 2;
