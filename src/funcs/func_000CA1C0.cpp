@@ -1,4 +1,3 @@
-/* fuzzy: 77.8 */
 struct Vector3 {
     float x;
     float y;
@@ -87,32 +86,30 @@ void Object_000C7910::func_000CA1C0(Item_00016260 *item, Sphere_000EC910 *sphere
     Vector3 ray[2];
     Hits_000C4C60 hits;
     ray[0] = oldPosition;
-    ray[0].y += sphere->radius;
     ray[1] = position;
+    ray[0].y += sphere->radius;
     ray[1].y += sphere->radius;
     if (data_0022FCE8.func_0001BE50((Model_00018260 *)&item->shape, &ray[0], &ray[1], sphere->radius,
                                    (Hit_00018260 *)&hits, 0xffff, 0, -1)) {
         Contact_000C4A90 *nearest;
         Vector3 out;
-        Vector3 *point;
         Vector3 *normal;
         if (!data_0022FCE8.func_000194B0(&hits, &nearest)) {
-            point = &nearest->point;
+            out = nearest->point;
             normal = &nearest->normal;
-            out = *point;
             func_0014C730(&out, normal, sphere->radius + 1.0f);
+            position.x = out.x;
+            position.z = out.z;
+            push = *normal;
         } else {
             Other_000CA1C0 *other = (Other_000CA1C0 *)nearest;
-            point = &other->point;
+            out = other->point;
             normal = &other->normal;
-            out = *point;
             func_0014C730(&out, normal, sphere->radius + 1.0f);
+            position.x = out.x;
+            position.z = out.z;
+            push = *normal;
         }
-        position.z = out.z;
-        position.x = out.x;
-        push.x = normal->x;
-        push.y = normal->y;
-        push.z = normal->z;
         flags |= 0x200;
     }
 }
