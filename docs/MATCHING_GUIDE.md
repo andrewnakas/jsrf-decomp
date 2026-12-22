@@ -458,6 +458,11 @@ is. A fakematch is the last resort after the honest forms, the permuter and the 
   function whose whole body is one `__asm` block, with a `// FAKEMATCH:` note right before it, `0x15C280` naked
   (`naked_riders`). Their bytes are compared with retail like any rider's (the filler after the `ret` of the
   last three as above) and credited to nobody. The two functions themselves stay C++.
+- Owner ruling, 2026-12-22 (third): `0x1BB430` may call `_ReadWriteBarrier()`, declared
+  `extern "C" void __cdecl _ReadWriteBarrier(void);`. It is an intrinsic of the pinned compiler: it writes no
+  instruction and no reference, and memory accesses are not moved over it. Retail loads two pointers before a test
+  that the compiler's scheduler always puts first. Each call has a `// FAKEMATCH:` note. No other function may use it
+  without a ruling of its own; no gate checks this, so a reviewer has to.
 - Prefer the form that is most likely to be the original: a real loop whose exit the optimiser later removed
   over a `do { } while (0)`, a callee kept out of line over a reordered body.
 - The unit counts as matched. `xbx report` prints how many matched units carry a note, so the count stays

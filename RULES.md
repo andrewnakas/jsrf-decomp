@@ -17,7 +17,8 @@
    non-ASCII bytes, includes outside `include/`, or numbers written where an address is meant (the full list
    is in AGENTS.md). Two exceptions, by owner ruling: four functions listed in `xbx.toml` under `[rules.assembly]` may
    write the instructions listed there, and the units of two functions listed under `[rules.assembly_riders]` may
-   carry the hand-written callees listed there (AGENTS.md).
+   carry the hand-written callees listed there (AGENTS.md). A third (2026-12-22): `func_001BB430` may call the
+   compiler's own barrier `_ReadWriteBarrier()` as a marked FAKEMATCH.
    No global data of the unit's own: no global data, no dynamic initialisers, no out-of-line copies of inline
    functions. String and float literals, classes with virtual functions, the calling-convention keywords and
    inline helpers that the compiler really inlines are fine. Owner rulings allow file-static data that retail
@@ -29,7 +30,8 @@
    refers to is named `func_XXXXXXXX` or `data_XXXXXXXX` after its own retail address. `/* sym: */` lines are
    only for C++ special members (decorated names that start with `??`) and for virtual overrides, which keep the
    name of the function they override. Library and runtime names come only from
-   `config/symbols.csv`. Across all units, one address is referenced under one decorated name.
+   `config/symbols.csv` (`_ReadWriteBarrier` in rule 4 is an instruction to the compiler and has no address).
+   Across all units, one address is referenced under one decorated name.
 6. No steering or fake-match code. A statement is allowed only if it is real code: every instruction it
    produces exists in the retail function (the instruction test). Bare expression statements, self-assignments,
    empty branches, `do { } while (0)` wrappers, alias temporaries and untruthful callee declarations are banned

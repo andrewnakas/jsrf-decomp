@@ -157,7 +157,8 @@ Directives a unit may carry, each on a line of its own:
   untruthful callee declarations stay banned everywhere, and inline assembly everywhere but in the four functions
   `xbx.toml` lists under `[rules.assembly]` (owner ruling 2026-12-22): there only the listed instructions, each
   `__asm` with its own note, and in the hand-written callees that two units may carry (`[rules.assembly_riders]`,
-  one of them naked). The scan gate refuses steering forms in units without the note. See
+  one of them naked). `_ReadWriteBarrier()`, the compiler's own barrier, is allowed in `0x1BB430` only (owner
+  ruling 2026-12-22), with the note at each call. The scan gate refuses steering forms in units without the note. See
   [docs/MATCHING_GUIDE.md](docs/MATCHING_GUIDE.md#fakematches).
 - **Never edit protected paths:** `tools/`, `config/`, `toolchain/`, `include/`, `tests/`, `xbx.toml`,
   `requirements.txt`, `steward.toml`, `.github/`, or the docs. If the function table, a symbol or a tool is
