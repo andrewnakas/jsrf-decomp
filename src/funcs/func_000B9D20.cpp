@@ -1,4 +1,3 @@
-/* fuzzy: 87.2 */
 struct Vector3 {
     float x;
     float y;
@@ -52,7 +51,7 @@ int func_000B9D20(Hits_000B9D20 *hits, Contact_000B9D20 **nearest)
         while (i < hits->count) {
             if (hits->contacts[i].distance < best) {
                 if (hasPriority == 1) {
-                    if (!(hits->contacts[i].flags & 3)) {
+                    if (!((hits->contacts[i].flags & 1) || (hits->contacts[i].flags & 2))) {
                         i++;
                         continue;
                     }
@@ -60,18 +59,12 @@ int func_000B9D20(Hits_000B9D20 *hits, Contact_000B9D20 **nearest)
                 }
                 best = hits->contacts[i].distance;
                 *nearest = &hits->contacts[i];
-                if (hits->contacts[i].flags & 3) {
+                if ((hits->contacts[i].flags & 1) || (hits->contacts[i].flags & 2)) {
                     priorityDist = hits->contacts[i].distance;
                     hasPriority = 1;
                 }
-                i++;
-                continue;
-            } else if (hits->contacts[i].flags & 3) {
-                if (hits->contacts[i].distance < priorityDist) {
-                    priorityDist = hits->contacts[i].distance;
-                    *nearest = &hits->contacts[i];
-                    hasPriority = 1;
-                } else if (priorityDist == -1.0f) {
+            } else if ((hits->contacts[i].flags & 1) || (hits->contacts[i].flags & 2)) {
+                if (hits->contacts[i].distance < priorityDist || priorityDist == -1.0f) {
                     priorityDist = hits->contacts[i].distance;
                     *nearest = &hits->contacts[i];
                     hasPriority = 1;
@@ -88,10 +81,11 @@ int func_000B9D20(Hits_000B9D20 *hits, Contact_000B9D20 **nearest)
             *nearest = (Contact_000B9D20 *)&hits->others[0];
         }
         for (unsigned int i = 0; i < hits->otherCount; i++) {
-            if (hits->others[i].distance < best) {
+            Other_000B9D20 *others = hits->others;
+            if (others[i].distance < best) {
                 result = 1;
-                best = hits->others[i].distance;
-                *nearest = (Contact_000B9D20 *)&hits->others[i];
+                best = others[i].distance;
+                *nearest = (Contact_000B9D20 *)&others[i];
             }
         }
     }
