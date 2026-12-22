@@ -1,4 +1,3 @@
-/* fuzzy: 98.9 */
 struct Vector3 { float x, y, z; };
 struct Angles_000C1300 { int x, y, z; };
 struct Object_000C1440 {
@@ -52,6 +51,14 @@ inline void groundOffset(Vector3 *out, const Vector3 *to, const Vector3 *from)
     out->z = to->z - from->z;
 }
 
+// Takes `by` off a value and stops at zero.
+inline void drop(float &value, const float &by)
+{
+    value -= by;
+    if (value < 0.0f)
+        value = 0.0f;
+}
+
 // Moves a point along `way` by `speed` and up by `rise`.
 inline void advance(Vector3 &at, const Vector3 &way, const float &speed, const float &rise)
 {
@@ -73,7 +80,8 @@ float Object_000C7910::func_000CA2F0()
     if (distance < params->info->distance) {
         float ownerSpeed = params->owner->speed;
         if (distance < wait) {
-            wait = params->info->closeWait;
+            float &timer = wait;
+            timer = params->info->closeWait;
             speed = ownerSpeed;
             distance -= 1.0f;
             if (distance < 0.0f) distance = 0.0f;
@@ -81,10 +89,10 @@ float Object_000C7910::func_000CA2F0()
             groundOffset(&way, &data_00257CE4->point, &moved);
         } else {
             wait = params->info->wait;
-            if (ownerSpeed < speed) {
-                speed -= params->info->fall;
-                if (speed < 0.0f) speed = 0.0f;
-            } else if (speed == 0.0f) {
+            float &current = speed;
+            if (ownerSpeed < current) {
+                drop(current, params->info->fall);
+            } else if (current == 0.0f) {
                 groundOffset(&way, &data_00257CE4->point, &moved);
             }
         }
