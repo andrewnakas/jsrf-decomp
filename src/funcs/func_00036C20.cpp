@@ -1,4 +1,3 @@
-/* fuzzy: 61.6 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
 
@@ -76,12 +75,22 @@ void func_00036900(Owner_00036B50 *owners, Table_00036B50 *table);
 void func_00036970(Owner_00036B50 *owners, Table_00036B50 *table);
 int func_0004EAA0(int index);
 
-// Allocates, registers and clears an owner before filling it from the block payload.
-static __forceinline Owner_00036B50 *loadOwners(Entry_00230F60 &slot, char *payload)
+// Passes a fresh block on.
+// FAKEMATCH: the one-pass loop keeps the copy as a statement of its own. Retail copies the result of operator new to
+// edx first and uses that copy for the slot at 0x230F60, the memset and the argument (`mov edx, eax; mov [edi], edx;
+// push edx` at 0x36CEC), and keeps the slot's address in edi across the call (0x36CCB). Without the loop the compiler
+// stores eax and copies it afterwards, which also turns the registers of the rest of the loop.
+static inline Owner_00036B50 *freshOwners(Owner_00036B50 *owners)
 {
-    Owner_00036B50 *owners = (Owner_00036B50 *)operator new(0x66c);
-    slot.pointer = owners;
-    func_00036880(payload, (Block_00036880 *)memset(owners, 0, sizeof(*owners)));
+    Owner_00036B50 *made;
+    for (int pass = 0; pass < 1; pass++)
+        made = owners;
+    return made;
+}
+
+static inline Owner_00036B50 *clearOwners(Owner_00036B50 *owners)
+{
+    memset(owners, 0, sizeof(*owners));
     return owners;
 }
 
@@ -116,7 +125,9 @@ void func_00036C20(unsigned int index, char **file)
         int created = 0;
         if (data_00230F60[id].pointer == 0) {
             created = 1;
-            owners = loadOwners(data_00230F60[id], p + 0x20);
+            data_00230F60[id].pointer = freshOwners((Owner_00036B50 *)operator new(0x66c));
+            owners = (Owner_00036B50 *)data_00230F60[id].pointer;
+            func_00036880(p + 0x20, (Block_00036880 *)clearOwners(owners));
         }
         Block_00036B50 *block = (Block_00036B50 *)(*file + current->next);
         if (created)
