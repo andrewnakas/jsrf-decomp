@@ -155,9 +155,98 @@ int func_0004A7A0(float x, float z);
 int func_0004A7F0(int from, int to);
 float __fastcall func_0014C530(const Vector3 *a, const Vector3 *b);
 
-// A direct child of Node (table 0x1CD570, constructor func_000A6980) that drives a player from a controller, from a
+struct Table_00065F10;
+
+struct Object_00039A10 {
+    int func_00065F10(Table_00065F10 *table, int *indices, unsigned int count);
+};
+extern Object_00039A10 data_001FB820;
+
+struct Condition_000A6400 {
+    int kind;
+    int value;
+};
+
+inline int shapesClear(Table_00065F10 *table, int *indices, unsigned int count)
+{
+    if (table) {
+        return !data_001FB820.func_00065F10(table, indices, count);
+    }
+    return 1;
+}
+
+struct Cell_000A6DC0;
+int func_0004A6F0(Vector3 *point, Cell_000A6DC0 *cell);
+
+struct Cell_000A6DC0 {
+    char unknown_00[0x90];
+    Vector3 center;
+    int kind;
+    char unknown_a0[0xc];
+    float speed;
+    int value_b0;
+    int *shapeIndices;
+    unsigned int shapeCount;
+    char unknown_bc[0x14];
+    inline int checkShapes(Table_00065F10 *table) {
+        return shapesClear(table, shapeIndices, shapeCount);
+    }
+    inline int contains(Vector3 *pos) {
+        int inside;
+        // FAKEMATCH: the one-pass loop emits no code; it only makes the compiler keep `this` in edi and the cell in esi
+        // for the whole function, as retail does (0xA71A8 push edi / 0xA71AB mov edi, ecx, cell in esi at 0xA7310).
+        // Without it the code is the same with esi and edi swapped.
+        for (int pass = 0; pass < 1; pass++) {
+            inside = func_0004A6F0(pos, this);
+        }
+        return inside;
+    }
+};
+
+struct Section_000A6DC0 {
+    Condition_000A6400 condition;
+    char unknown_08[8];
+    Cell_000A6DC0 *cells;
+    unsigned int cell_count;
+    int *indices;
+    unsigned int index_count;
+};
+
+struct Map_000A6DC0 {
+    int kind;
+    Section_000A6DC0 *sections;
+    unsigned int section_count;
+};
+
+struct Route_000A71A0 {
+    int kind;
+    void *data;
+};
+
+struct RouteList_000A71A0 {
+    Route_000A71A0 *items;
+    unsigned int count;
+};
+
+struct Target_000A68D0 {
+    char unknown_000[0xc94];
+    unsigned int flags_c94;
+    char unknown_c98[0xc];
+    Vector3 position;
+    char unknown_cb0[0x1a0];
+    int state_e50;
+};
+
+struct Object_000A63C0 : Node {
+    int func_000A68D0(Section_000A6DC0 *section);
+    int func_000A6950(int *indices, unsigned int count);
+    int func_000A6B70(Map_000A6DC0 *map);
+    int func_000A6F20(Map_000A6DC0 *map);
+};
+
+// A child of Node (table 0x1CD570, constructor func_000A6980) that drives a player from a controller, from a
 // recording or by script.
-struct Object_000A6980 : Node {
+struct Object_000A6980 : Object_000A63C0 {
     virtual ~Object_000A6980();
     virtual void func_00011C90();
 
@@ -170,9 +259,17 @@ struct Object_000A6980 : Node {
     Vector3 position_05c;
     int angle_068;
     unsigned int timer_06c;
-    char unknown_070[0xc];
+    RouteList_000A71A0 *routes;
+    Route_000A71A0 *activeRoute;
+    Table_00065F10 *table;
     int value_07c;
-    char unknown_080[0x824];
+    int section_index;
+    int cell_index;
+    int player;
+    Vector3 position_08c;
+    int bestPath[512];
+    unsigned int bestCount;
+    char unknown_89c[8];
     int value_8a4;
     char unknown_8a8[4];
     int pad_8ac;
@@ -191,10 +288,172 @@ struct Object_000A6980 : Node {
     int angle_8e0;
     int angle_8e4;
 
+    int func_000A6400(Condition_000A6400 *condition);
     void func_000A71A0(Pad_000A71A0 *pad);
 };
 
 #define ANGLE_DIFF(a, b) (func_0004A7F0(a, b) < 0 ? -func_0004A7F0(a, b) : func_0004A7F0(a, b))
+
+// func_000A71A0 rides along: it lies right before this function, and retail's code shows it was in view. `pad` is
+// passed to it by address, yet the copies from the record load both halves before they store the first (0xA8037,
+// 0xA80A1), so the compiler knew that no pointer to pad was kept. It is matched in src/funcs/func_000A71A0.cpp.
+//
+// Evaluates AI navigation routes (+0x70/+0x74) for the target at target_id (+0x8d4), validating or selecting an active
+// section/map route, computing steering angle, stick magnitude, and action buttons into `pad`, and setting value_8dc.
+void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
+{
+    pad->angle = 0;
+    pad->length = 0;
+    pad->buttons = 0;
+    pad->count = 1;
+
+    Target_000A68D0 *target = (Target_000A68D0 *)data_0022FCE0->func_000128C0(target_id);
+    if (!target) {
+        return;
+    }
+
+    if (activeRoute) {
+        switch (activeRoute->kind) {
+        case 0:
+            if (!func_000A6400((Condition_000A6400 *)activeRoute->data)) {
+                activeRoute = 0;
+            }
+            break;
+        case 1:
+            if (!func_000A6B70((Map_000A6DC0 *)activeRoute->data)) {
+                activeRoute = 0;
+            }
+            break;
+        }
+    }
+
+    if (!activeRoute && routes) {
+        for (unsigned int i = 0; i < routes->count && !activeRoute; i++) {
+            switch (routes->items[i].kind) {
+            case 0:
+                if (func_000A6400((Condition_000A6400 *)routes->items[i].data)) {
+                    Section_000A6DC0 *section = (Section_000A6DC0 *)routes->items[i].data;
+                    if (func_000A68D0(section) && func_000A6950(section->indices, section->index_count)) {
+                        activeRoute = &routes->items[i];
+                    }
+                }
+                break;
+            case 1:
+                if (func_000A6F20((Map_000A6DC0 *)routes->items[i].data)) {
+                    activeRoute = &routes->items[i];
+                }
+                break;
+            }
+        }
+    }
+
+    if (activeRoute) {
+        switch (activeRoute->kind) {
+        case 1: {
+            Map_000A6DC0 *map = (Map_000A6DC0 *)activeRoute->data;
+            Section_000A6DC0 *section = &map->sections[section_index];
+            for (unsigned int i = 0; i < bestCount; i++) {
+                Cell_000A6DC0 *cell = &section->cells[bestPath[i]];
+                if (cell->contains(&target->position)) {
+                    if (cell_index == bestPath[i] && cell->kind == 0) {
+                        pad->angle = func_0004A7A0(position_08c.x - target->position.x,
+                                                        position_08c.z - target->position.z);
+                        pad->length = (short)(cell->speed * 65535.0f);
+                        value_8dc = cell->value_b0;
+                    } else {
+                        switch (cell->kind) {
+                        case 0:
+                            pad->angle = func_0004A7A0(cell->center.x - target->position.x,
+                                                            cell->center.z - target->position.z);
+                            pad->length = (short)(cell->speed * 65535.0f);
+                            value_8dc = cell->value_b0;
+                            break;
+                        case 1:
+                            pad->angle = func_0004A7A0(cell->center.x - target->position.x,
+                                                            cell->center.z - target->position.z);
+                            pad->length = (short)(cell->speed * 65535.0f);
+                            switch (target->state_e50) {
+                            case 1:
+                                if (target->flags_c94 & 1) {
+                                    pad->buttons |= 1;
+                                }
+                                break;
+                            default:
+                                pad->buttons |= 1;
+                                break;
+                            }
+                            value_8dc = cell->value_b0;
+                            break;
+                        case 2:
+                            activeRoute = 0;
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+            for (unsigned int i = 0; i < section->cell_count; i++) {
+                if (func_0004A6F0(&target->position, &section->cells[i])) {
+                    Cell_000A6DC0 *cell = &section->cells[i];
+                    if (cell->checkShapes(table) && cell->kind == 3) {
+                        pad->buttons |= 2;
+                        return;
+                    }
+                }
+            }
+            break;
+        }
+        case 0: {
+            Section_000A6DC0 *section = (Section_000A6DC0 *)activeRoute->data;
+            for (unsigned int i = 0; i < section->cell_count; i++) {
+                Cell_000A6DC0 *cell = &section->cells[i];
+                if (cell->contains(&target->position)) {
+                    switch (cell->kind) {
+                    case 0:
+                        pad->angle = func_0004A7A0(cell->center.x - target->position.x,
+                                                        cell->center.z - target->position.z);
+                        pad->length = (short)(cell->speed * 65535.0f);
+                        value_8dc = cell->value_b0;
+                        goto check_action;
+                    case 1:
+                        pad->angle = func_0004A7A0(cell->center.x - target->position.x,
+                                                        cell->center.z - target->position.z);
+                        pad->length = (short)(cell->speed * 65535.0f);
+                        switch (target->state_e50) {
+                        case 1:
+                            if (target->flags_c94 & 1) {
+                                pad->buttons |= 1;
+                            }
+                            break;
+                        default:
+                            pad->buttons |= 1;
+                            break;
+                        }
+                        value_8dc = cell->value_b0;
+                        goto check_action;
+                    case 2:
+                        activeRoute = 0;
+                        return;
+                    }
+                }
+            }
+            activeRoute = 0;
+            return;
+        check_action:
+            for (unsigned int i = 0; i < section->cell_count; i++) {
+                Cell_000A6DC0 *cell = &section->cells[i];
+                if (cell->kind == 3 && cell->contains(&target->position)) {
+                    if (shapesClear(table, cell->shapeIndices, cell->shapeCount)) {
+                        pad->buttons |= 2;
+                        return;
+                    }
+                }
+            }
+            break;
+        }
+        }
+    }
+}
 
 // Slot 1 (func_000A76E0). Clears the outputs, then: while the intro (sound 0xed + 0x8a4) runs, waits for it and starts the player; when
 // the player reaches the start of its path (+0xf00) it is sent along it (state 5). State 0 / 2 read controller
@@ -451,12 +710,9 @@ void Object_000A6980::func_00011C90()
     switch (state_8b4) {
     case 1: {
         if (starting_050) {
-            // FAKEMATCH: the three copies into pad below go through a double, which gives retail's order of
-            // both loads, then both stores (0xA8037, 0xA80A1).
             Pad_000A71A0 *record = record_058;
             count_054 = record->count & ~0x8000;
-            double whole = *(double *)record;
-            *(double *)&pad = whole;
+            pad = *record;
             starting_050 = 0;
         } else if (--count_054 == 0) {
             Pad_000A71A0 *record = record_058;
@@ -472,12 +728,10 @@ void Object_000A6980::func_00011C90()
                 record++;
                 record_058 = record;
                 count_054 = record->count & ~0x8000;
-                double whole = *(double *)record;
-                *(double *)&pad = whole;
-            }
+                pad = *record;
+                }
         } else {
-            double whole = *(double *)record_058;
-            *(double *)&pad = whole;
+            pad = *record_058;
         }
         Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
         if (player) {
@@ -486,51 +740,23 @@ void Object_000A6980::func_00011C90()
         break;
     }
     case 2: {
-        // FAKEMATCH: the flag and the second half of pad are read into locals, and the two copies of pad below are
-        // written half by half: retail loads the flag into eax and the half into edx before the test (0xA7F7A,
-        // 0xA7F7D) and stores that edx in both copies (0xA7F8E, 0xA8014).
-        int starting = starting_050;
-        unsigned int tail = ((unsigned int *)&pad)[1];
-        if (starting) {
-            Pad_000A71A0 *record = record_058;
-            ((unsigned int *)record)[0] = ((unsigned int *)&pad)[0];
-            ((unsigned int *)record)[1] = tail;
+        if (starting_050) {
+            *record_058 = pad;
             count_054 = 1;
             record_058->count = count_054;
             starting_050 = 0;
-            // FAKEMATCH: the local keeps ecx busy, so target_id goes to edx (0xA7FA2).
-            Game *game = data_0022FCE0;
-            Object_0007FCF0 *player = (Object_0007FCF0 *)game->func_000128C0(target_id);
-            if (player) {
-                player->func_0007FCF0(1);
-            }
+        } else if (record_058->angle != pad.angle || record_058->length != pad.length ||
+                   record_058->buttons != pad.buttons || record_058->count >= 0x7fff) {
+            count_054++;
+            record_058++;
+            entry_8d0->size_28 += 8;
+            *record_058 = pad;
         } else {
-            Pad_000A71A0 *record = record_058;
-            // FAKEMATCH: both arms of the first two selects read the same field, and the third compare reads
-            // volatile: retail loads each field of the record and compares it with pad (0xA7FB1, 0xA7FBC,
-            // 0xA7FC7), and the plain compares load pad's field instead.
-            if ((record ? record->angle : record_058->angle) != pad.angle ||
-                (record ? record->length : record_058->length) != pad.length ||
-                *(volatile unsigned short *)&record->buttons != *(volatile unsigned short *)&pad.buttons ||
-                record_058->count >= 0x7fff) {
-                count_054++;
-                // FAKEMATCH: both arms are the same pointer; it puts count_054 in edi (0xA7FF4, 0xA8003).
-                record_058 = (record ? record : record_058) + 1;
-                entry_8d0->size_28 += 8;
-                Pad_000A71A0 *next = record_058;
-                ((unsigned int *)next)[0] = ((unsigned int *)&pad)[0];
-                ((unsigned int *)next)[1] = tail;
-                Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
-                if (player) {
-                    player->func_0007FCF0(1);
-                }
-            } else {
-                record_058->count = (record_058->count & 0x7fff) + 1;
-                Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
-                if (player) {
-                    player->func_0007FCF0(1);
-                }
-            }
+            record_058->count = (record_058->count & 0x7fff) + 1;
+        }
+        Object_0007FCF0 *player = (Object_0007FCF0 *)data_0022FCE0->func_000128C0(target_id);
+        if (player) {
+            player->func_0007FCF0(1);
         }
         break;
     }
