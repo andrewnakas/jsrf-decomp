@@ -1,4 +1,3 @@
-/* fuzzy: 91.0 */
 extern "C" void *__cdecl memcpy(void *destination, const void *source, unsigned int size);
 extern "C" char *strcpy(char *destination, const char *source);
 extern "C" char *strcat(char *destination, const char *source);
@@ -36,8 +35,7 @@ struct Talk_00038B90 {
 
 // func_00038530's only caller is func_00038890 below (xbx callsites 0x38530: one call, at 0x38984); no data holds
 // its address. Written static with its caller in view, VC7 passes `data` in eax as retail does, and its body
-// compiles byte for byte (xbx diff 0x38530 on this source: MATCH). It stays out of src/funcs until
-// func_00038890 matches too (one family, one PR).
+// matches in its own unit, which holds this same source.
 static void func_00038530(void *data, Talk_00038B90 *talk, unsigned int kind);
 
 // The table at 0x1EEB68: an id, a file name under D:\Media\Event\TalkEvent\ and a value (12 bytes each).
@@ -166,12 +164,14 @@ static void func_00038530(void *data, Talk_00038B90 *talk, unsigned int kind)
 // into the talk record by func_00038530 and freed), then TalkCam.bin into the record's buffer (+0xd8), whose four
 // headers give the record its motions (+0xa8, each handed to func_0006EB20) and scenes (+0xb8). Step 9 stores the
 // table value in +0xc8, clears +0xcc and returns 1; every other step returns 0.
-// Left: one byte in the camera loop, retail loads the motion back as `mov ecx, [eax + edi]` (0x38A45), ours
-// `[edi + eax]`. With a byte-offset loop variable (`*(int **)((char *)*link + off)`) the load takes retail's
-// order but both stores turn to `[ecx + edi]`.
 int Object_000265A0::func_00038890()
 {
-    Talk_00038B90 **link = &talks;
+    Talk_00038B90 **link;
+    // FAKEMATCH: the one-pass loop keeps this assignment in a block of its own. It steers one byte in the camera
+    // loop below: retail reads the motion back as `mov ecx, [eax + edi]` (0x38A45, the record as the base); without
+    // the loop the compiler swaps base and index.
+    for (int pass = 0; pass < 1; pass++)
+        link = &talks;
     while (*link && (*link)->key != current)
         link = &(*link)->next;
     switch (step) {
