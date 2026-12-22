@@ -1,4 +1,3 @@
-/* fuzzy: 93.1 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -217,7 +216,10 @@ int Object_000C7910::func_000C8500()
                 point.x = position.x;
                 point.y = position.y;
                 point.z = position.z;
-                point.y = (point.y + height);
+                // FAKEMATCH: the two volatile reads keep retail's order and reload: retail loads height first and
+                // adds point.y back from the copy just stored (fld [esi+0x1f4] at 0xC85B5, fadd [esi+0x1ec] at
+                // 0xC85D2); the plain sum adds the forwarded position.y instead, and either read alone moves the load.
+                point.y = *(volatile float *)&point.y + *(volatile float *)&height;
                 return 1;
             }
         }

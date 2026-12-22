@@ -1,4 +1,4 @@
-/* fuzzy: 81.4 */
+/* fuzzy: 90.7 */
 /* const: 0x4b100 */
 /* const: 0x4b130 */
 // 0x9c 8-byte records at 0x1F8640: a character code, its cell (from 1), and its width (-1 in +4: no glyph).
@@ -49,6 +49,14 @@ float Object_0003D680::func_0003D2D0(unsigned short code)
         column = (data_001F8640[index].cell - 1) % data_001F8B54;
     }
     if (row < data_001F8B48 && column != -1 && data_001F8640[index].unknown_04 != -1)
-        return data_001F8640[index].width * scale() * 0.76f;
-    return data_001F8B58 * scale() * 0.76f;
+    {
+        // FAKEMATCH: the volatile reads of level steer the fmul operand order: retail loads the width (fild at
+        // 0x3D336) and the default (fld [0x1F8B58] at 0x3D352) and multiplies by the scale from memory (fmul
+        // [edi+eax*8+0x4b100] at 0x3D33A, 0x3D358); through scale() the scale is loaded first. Left: the width temp
+        // and the second level read swap ecx/edx.
+        int w = data_001F8640[index].width;
+        return w * position[*(volatile int *)&level].x * 0.76f;
+    }
+    // FAKEMATCH: same steer as above.
+    return data_001F8B58 * position[*(volatile int *)&level].x * 0.76f;
 }
