@@ -279,6 +279,14 @@ start = "0x15be30"
 end = "0x15c039"
 owner = "asm"
 
+# 0x15ab50 (160 bytes): pushes ebx, esi, edi, ebp in that order, which no matched function does and four rows here do
+# (0x15abf0, 0x15c280, 0x15cbf0, 0x15cd40). Evidence, not proof: every instruction is one C++ can give (owner ruling
+# 2026-12-22)
+[[owners.ranges]]
+start = "0x15ab50"
+end = "0x15abf0"
+owner = "asm"
+
 [[owners.ranges]]
 start = "0x15c280"
 end = "0x15c5cc"
@@ -500,6 +508,13 @@ owner = "asm"
 [[owners.ranges]]
 start = "0x15ce12"
 end = "0x15ce1d"
+owner = "asm"
+
+# 0x15f3d0 (29 bytes): saves only `ebx`, which no matched function does and six rows here do; the SSE row 0x15f3f0
+# follows it. Evidence, not proof: every instruction is one C++ can give (owner ruling 2026-12-22)
+[[owners.ranges]]
+start = "0x15f3d0"
+end = "0x15f3ed"
 owner = "asm"
 
 # 0x15f630 (114 bytes): `nop` before two branch targets (0x15f67f, 0x15f69f), and no frame, which the compiler adds
