@@ -15,7 +15,8 @@
 4. Plain C++ only (`scan` gate). No `__asm` / `_asm`, `__emit`, `__declspec(naked)`, `#pragma` other than
    `pack`, `__declspec` other than `noreturn` / `novtable` / `align`, `__FILE__` / `__DATE__` / `__TIME__`,
    non-ASCII bytes, includes outside `include/`, or numbers written where an address is meant (the full list
-   is in AGENTS.md).
+   is in AGENTS.md). One exception: five functions listed in `xbx.toml` under `[rules.assembly]` may write
+   the instructions listed there (AGENTS.md).
    No global data of the unit's own: no global data, no dynamic initialisers, no out-of-line copies of inline
    functions. String and float literals, classes with virtual functions, the calling-convention keywords and
    inline helpers that the compiler really inlines are fine. Owner rulings allow file-static data that retail
