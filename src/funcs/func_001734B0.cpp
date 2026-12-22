@@ -1,4 +1,3 @@
-/* fuzzy: 52.6 */
 /* sym: ??0Object_001E3D30@@QAE@PAUUnknown@@@Z = 0x00173440 */
 extern "C" void *__cdecl memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
@@ -24,6 +23,7 @@ struct ChunkInfo_001734B0 {
     unsigned long size;
     unsigned long formType;
     unsigned long dataOffset;
+    unsigned long unknown_10;
 };
 
 struct SmplChunk_001734B0 {
@@ -54,6 +54,13 @@ struct Region_001734B0 {
     unsigned char fillByte;
     unsigned char pad_11[3];
 };
+
+// The loop settings and the regions share one place in the frame (0x38 at 0x173759 and at 0x1737BD).
+union Request_001734B0 {
+    Settings_001734B0 settings;
+    Region_001734B0 region;
+};
+
 
 struct Chunk_001734B0 {
     virtual void slot0();
@@ -136,7 +143,9 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                         if (result >= 0) {
                             unsigned long allocSize = info.size > 0x12 ? info.size : 0x12;
                             Format_001734B0 *fmt = (Format_001734B0 *)func_001497DC(func_0014A838(), 0, allocSize);
-                            if (fmt) {
+                            if (!fmt) {
+                                result = 0x8007000e;
+                            } else {
                                 memset(fmt, 0, info.size > 0x12 ? info.size : 0x12);
                                 result = fmtChunk->slot10(fmt, info.size, 0, 0);
                                 if (result >= 0) {
@@ -145,14 +154,12 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                     if (result >= 0) {
                                         result = dataChunk->slot6(&info);
                                         if (result >= 0) {
+                                            dataOffset = info.dataOffset;
                                             format = fmt;
                                             dataSize = info.size;
-                                            dataOffset = info.dataOffset;
-                                            if (fmt->tag != 1)
-                                                fillByte = 8;
-                                            else
-                                                fillByte = (fmt->bits == 8) ? 0x80 : 0;
+                                            fillByte = fmt->tag != 1 ? 8 : (fmt->bits == 8 ? 0x80 : 0);
 
+                                            Request_001734B0 request;
                                             Chunk_001734B0 *smplChunk;
                                             if (riff->slot5(0x6c706d73, 1, &smplChunk) >= 0) {
                                                 if (smplChunk->slot6(&info) >= 0 && info.size == 0x3c) {
@@ -164,13 +171,17 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                                             (((smpl.loopStart * bitsPerFrame) >> 3) / blockAlign) * blockAlign;
                                                         unsigned long loopEndBytes =
                                                             (((smpl.loopEnd * bitsPerFrame) >> 3) / blockAlign) * blockAlign;
-                                                        Settings_001734B0 settings;
-                                                        memset(&settings, 0, sizeof(settings));
-                                                        settings.size = sizeof(settings);
-                                                        settings.flags = 0x18;
-                                                        settings.loopStart = dataOffset + loopStartBytes;
-                                                        settings.loopEnd = dataOffset + loopEndBytes;
-                                                        inner->slot10(&settings);
+                                                        // FAKEMATCH: an empty loop that runs once. It leaves no code, but it ends the block, so both positions
+                                                        // are computed before the settings are cleared, as in retail (the divisions at 0x173735 and 0x17374B, then
+                                                        // the `rep stosd` at 0x17375D); without it VC7 clears first and keeps the format in a register.
+                                                        for (int pass = 0; pass < 1; pass++)
+                                                            ;
+                                                        memset(&request.settings, 0, sizeof(request.settings));
+                                                        request.settings.size = sizeof(request.settings);
+                                                        request.settings.flags = 0x18;
+                                                        request.settings.loopStart = dataOffset + loopStartBytes;
+                                                        request.settings.loopEnd = dataOffset + loopEndBytes;
+                                                        inner->slot10(&request.settings);
                                                     }
                                                 }
                                                 if (smplChunk) {
@@ -182,19 +193,18 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                             inner->slot5(0, 0);
                                             // Two regions of fillByte for the inner reader (slot 12): the
                                             // header up to the data, and from the end of the data on (end 0).
-                                            Region_001734B0 region;
-                                            region.startLow = 0;
-                                            region.startHigh = 0;
-                                            region.endLow = dataOffset;
-                                            region.endHigh = 0;
-                                            region.fillByte = fillByte;
-                                            inner->slot12(&region);
-                                            region.startLow = dataOffset + dataSize;
-                                            region.startHigh = 0;
-                                            region.endLow = 0;
-                                            region.endHigh = 0;
-                                            region.fillByte = fillByte;
-                                            inner->slot12(&region);
+                                            request.region.startLow = 0;
+                                            request.region.startHigh = 0;
+                                            request.region.endLow = dataOffset;
+                                            request.region.endHigh = 0;
+                                            request.region.fillByte = fillByte;
+                                            inner->slot12(&request.region);
+                                            request.region.startLow = dataOffset + dataSize;
+                                            request.region.startHigh = 0;
+                                            request.region.endLow = 0;
+                                            request.region.endHigh = 0;
+                                            request.region.fillByte = fillByte;
+                                            inner->slot12(&request.region);
 
                                             Settings_001734B0 settings2;
                                             memset(&settings2, 0, sizeof(settings2));
@@ -214,8 +224,6 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                     func_0014A821(func_0014A838(), 0, fmt);
                                     format = 0;
                                 }
-                            } else {
-                                result = 0x8007000e;
                             }
                         }
                         if (fmtChunk) {
