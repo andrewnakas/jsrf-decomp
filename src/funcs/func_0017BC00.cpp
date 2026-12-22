@@ -1,4 +1,3 @@
-/* fuzzy: 97.9 */
 struct Signal {
     virtual void slot0();
     virtual void slot1();
@@ -18,23 +17,28 @@ struct AlertableWorker {
     long __stdcall func_0017BAB0(unsigned long *index);
 };
 
-
 // Alertable thread entry: retries non-failing wakeups and dispatches client indices.
-unsigned long __stdcall func_0017BC00(AlertableWorker *worker)
+unsigned long __stdcall func_0017BC00(void *argument)
 {
-    long value = 1;
+    AlertableWorker *worker = (AlertableWorker *)argument;
+    unsigned long value = 1;
     while (value) {
         unsigned long index;
         long result = worker->func_0017BAB0(&index);
         if (result == 0) {
-            if (index == 0) {
-                value = 0;
-            } else if (index == 1) {
+            // FAKEMATCH: the volatile read makes this a load of its own, so the value and the escaped index are not
+            // merged copies. Retail 0x17BC1F loads it straight into edi and 0x17BC31 is `sub edi, 2`; the plain read
+            // gives `add edi, -2` (a coalesced `lea`).
+            value = *(volatile unsigned long *)&index;
+            if (value == 0)
+                break;
+            if (value == 1) {
                 value = 1;
             } else {
-                value = index;
-                if ((unsigned long)value < (unsigned long)-1)
-                    index = value -= 2;
+                if (value < (unsigned long)-1) {
+                    value -= 2;
+                    index = value;
+                }
                 worker->signal->slot7(0);
                 value = worker->callback(worker, value, worker->context);
                 if (value)
