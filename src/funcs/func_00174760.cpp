@@ -1,4 +1,4 @@
-/* fuzzy: 80.2 */
+extern "C" void *memset(void *destination, int value, unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -143,12 +143,15 @@ struct Object_001E3DE4 {
 // the tag is 'RIFF' or 'LIST'.
 long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
 {
-    long hr;
-    if (tag != 0x46464952 && tag != 0x5453494C)
+    typedef Object_00174220::iterator Iterator;
+
+    if (tag != 0x46464952 && tag != 0x5453494C) {
         return 0x80004005;
+    }
+    long hr;
     if (chunk) {
         if (after == this) {
-            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+            for (Iterator it = list.begin(); it != list.end(); ++it) {
                 if (*it == chunk) {
                     list.remove(it);
                     break;
@@ -158,7 +161,7 @@ long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
             hr = 0;
             dirty = hr;
         } else if (!after) {
-            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+            for (Iterator it = list.begin(); it != list.end(); ++it) {
                 if (*it == chunk) {
                     list.remove(it);
                     break;
@@ -168,19 +171,42 @@ long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
             hr = 0;
             dirty = hr;
         } else if (after != chunk) {
-            Object_00174220::iterator position;
-            Object_00174220::iterator found;
-            for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
-                if (*it == after)
+            Iterator position;
+            Iterator found;
+            // FAKEMATCH: the second clear of `position` (its constructor has cleared it) makes its address escape,
+            // which keeps it on the stack: retail writes it from ebx at 0x1748B7 and tests it from memory at
+            // 0x1748E5.
+            memset(&position, 0, sizeof(position));
+            Iterator it;
+            // FAKEMATCH: copying from a local of its own block makes the loop start from the returned iterator's
+            // stack slot, as retail does at 0x1748C0, instead of through the returned pointer.
+            {
+                Iterator first = list.func_00164150();
+                it = first;
+            }
+            for (; it != list.end(); ++it) {
+                // FAKEMATCH: the volatile read keeps `chunk` in its argument slot: retail compares with memory at
+                // 0x1748DD and loads it again at 0x174904, where a plain read is hoisted into edx before the loop.
+                if (*it == after) {
                     position = it;
-                else if (*it == chunk)
+                } else if (*it == *(void *volatile *)&chunk) {
                     found = it;
+                }
                 if (position.node && found.node) {
+                    unsigned long clean;
+                    // FAKEMATCH: both arms are the same clear and leave no test. The clear through memset keeps the
+                    // zero apart from the other zeros (retail's `xor edi, edi` at 0x17490B), and the compare gives
+                    // `found` the weight that puts its zero in ebx from the entry, as retail has it (0x174784).
+                    if (found == it) {
+                        memset(&clean, 0, sizeof(clean));
+                    } else {
+                        memset(&clean, 0, sizeof(clean));
+                    }
                     ((Unknown *)chunk)->slot1();
                     list.func_001741E0(found);
                     list.func_00174510(++position, chunk);
-                    hr = 0;
-                    dirty = hr;
+                    dirty = clean;
+                    hr = clean;
                     goto done;
                 }
             }
