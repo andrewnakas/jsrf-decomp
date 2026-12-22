@@ -1,4 +1,3 @@
-/* fuzzy: 63.8 */
 // One part of an effect entry (0xb8 bytes).
 struct Part_0003EE90 {
     char unknown_00[0x90];
@@ -27,10 +26,21 @@ struct Object_0003E750 {
 
     Entry_0003E720 *find(int key)
     {
-        Entry_0003E720 *entry = buckets[key & 0xff];
-        while (entry && entry->key != key)
-            entry = entry->next;
-        return entry;
+        int hash = key;
+        hash &= 0xff;
+        for (Entry_0003E720 *entry = buckets[hash]; entry; entry = entry->next)
+            if (entry->key == key)
+                return entry;
+        return 0;
+    }
+
+    // The flag (+0xa0) of the entry with this key; 0 when there is none.
+    int flagged(int key)
+    {
+        Entry_0003E720 *entry = find(key);
+        if (!entry)
+            return 0;
+        return entry->unknown_a0;
     }
 };
 
@@ -67,8 +77,7 @@ void Object_0003F760::func_0003F7F0()
     unsigned int i;
     for (i = 0; i < count; i++) {
         Item_0003F7F0 *item = &items[i];
-        Entry_0003E720 *entry = data_002314B0.find(key);
-        if (entry && entry->unknown_a0) {
+        if (data_002314B0.flagged(key)) {
             item->shown = 1;
             if (item->distance < 200.0f) {
                 item->fade += 1.0f / 30.0f;
@@ -79,7 +88,7 @@ void Object_0003F760::func_0003F7F0()
                 if (item->fade < 0.0f)
                     item->fade = 0.0f;
             }
-            entry = data_002314B0.find(key);
+            Entry_0003E720 *entry = data_002314B0.find(key);
             for (unsigned int j = 0; j < entry->count; j++) {
                 if ((entry->slots >> (j * 3) & 7) != item->kind) {
                     item->fades[j] = 1.0f;
@@ -92,15 +101,12 @@ void Object_0003F760::func_0003F7F0()
             }
         }
     }
-    Item_0003F7F0 *item = items;
     for (i = 0; i < count; i++) {
-        if (item->shown) {
+        if (items[kept].shown) {
             kept++;
-            item++;
         } else {
-            Item_0003F7F0 *next = item;
-            for (unsigned int j = kept; j < count - 1; j++, next++)
-                next[0] = next[1];
+            for (unsigned int j = kept; j < count - 1; j++)
+                items[j] = items[j + 1];
         }
     }
     count = kept;
