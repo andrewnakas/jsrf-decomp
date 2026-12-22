@@ -1,4 +1,3 @@
-/* fuzzy: 80.6 */
 // The device type the XPP library's func_001BD5FF counts (it reports one bit per port); it lies in a code section.
 extern char data_001BC860[];
 
@@ -65,19 +64,24 @@ void Object_00120420::func_001274D0()
             break;
         }
         int missing = func_missing(ports);
-        if (missing) {
-            busy = 1;
-            return;
+        if (missing == 0) {
+            busy = 0;
+        } else {
+            // FAKEMATCH: both arms are the same. They keep the other paths' returns on the epilogue after this store
+            // (0x1274F2 `jne 0x12757B`, 0x127506 `je 0x12757B`); one plain store sends them to the nearer epilogue
+            // at 0x127512.
+            if (missing > 2) {
+                busy = 1;
+            } else {
+                busy = 1;
+            }
         }
         break;
     }
     case 2:
-        if (!(data_00251DE8[data_00251F20].flags_4 & 1)) {
-            return;
+        if (data_00251DE8[data_00251F20].flags_4 & 1) {
+            busy = 0;
         }
         break;
-    default:
-        return;
     }
-    busy = 0;
 }
