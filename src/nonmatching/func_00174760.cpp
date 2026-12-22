@@ -1,4 +1,4 @@
-/* fuzzy: 76.0 */
+/* fuzzy: 80.2 */
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -22,6 +22,9 @@ struct Object_00174220 {
     struct iterator {
         Node *node;
 
+        iterator() : node(0)
+        {
+        }
         iterator(Node *node) : node(node)
         {
         }
@@ -52,7 +55,9 @@ struct Object_00174220 {
 
     iterator begin()
     {
-        return iterator(head == 0 ? 0 : head->next);
+        if (head == 0)
+            return iterator(0);
+        return iterator(head->next);
     }
     iterator end()
     {
@@ -138,48 +143,54 @@ struct Object_001E3DE4 {
 // the tag is 'RIFF' or 'LIST'.
 long __stdcall Object_001E3DE4::func_00174760(void *after, void *chunk)
 {
+    long hr;
     if (tag != 0x46464952 && tag != 0x5453494C)
         return 0x80004005;
-    if (!chunk)
-        return 0x80070057;
-    if (after == this) {
-        for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
-            if (*it == chunk) {
-                list.remove(it);
-                break;
+    if (chunk) {
+        if (after == this) {
+            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+                if (*it == chunk) {
+                    list.remove(it);
+                    break;
+                }
             }
-        }
-        list.push_front(chunk);
-        dirty = 0;
-        return 0;
-    }
-    if (!after) {
-        for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
-            if (*it == chunk) {
-                list.remove(it);
-                break;
+            list.push_front(chunk);
+            hr = 0;
+            dirty = hr;
+        } else if (!after) {
+            for (Object_00174220::iterator it = list.begin(); it != list.end(); ++it) {
+                if (*it == chunk) {
+                    list.remove(it);
+                    break;
+                }
             }
+            list.push_back(chunk);
+            hr = 0;
+            dirty = hr;
+        } else if (after != chunk) {
+            Object_00174220::iterator position;
+            Object_00174220::iterator found;
+            for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
+                if (*it == after)
+                    position = it;
+                else if (*it == chunk)
+                    found = it;
+                if (position.node && found.node) {
+                    ((Unknown *)chunk)->slot1();
+                    list.func_001741E0(found);
+                    list.func_00174510(++position, chunk);
+                    hr = 0;
+                    dirty = hr;
+                    goto done;
+                }
+            }
+            hr = 0x800710D8;
+        } else {
+            hr = 0;
         }
-        list.push_back(chunk);
-        dirty = 0;
-        return 0;
+    } else {
+        hr = 0x80070057;
     }
-    if (after == chunk)
-        return 0;
-    Object_00174220::iterator position = 0;
-    Object_00174220::iterator found = 0;
-    for (Object_00174220::iterator it = list.func_00164150(); it != list.end(); ++it) {
-        if (*it == after)
-            position = it;
-        else if (*it == chunk)
-            found = it;
-        if (position.node && found.node) {
-            ((Unknown *)chunk)->slot1();
-            list.func_001741E0(found);
-            list.func_00174510(++position, chunk);
-            dirty = 0;
-            return 0;
-    }
-    }
-    return 0x800710D8;
+done:
+    return hr;
 }
