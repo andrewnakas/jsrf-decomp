@@ -1,4 +1,3 @@
-/* fuzzy: 89.5 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -57,7 +56,10 @@ int func_00118780(int value)
     for (unsigned int i = 0; i < sound->count; i++) {
         unsigned int j = 0;
         while (j < sound->banks[i]->count) {
-            data_002589F4->slot23(sound->banks[i]->id, j, value);
+            // FAKEMATCH: a volatile read of the bank pointer. Retail loads it again for the id (0x1187C2 `mov ecx, [edi]`)
+            // right after the loop test has read it into eax; with a plain read VC7 reuses eax.
+            unsigned int id = (*(SampleBank_00117BA0 *volatile *)&sound->banks[i])->id;
+            data_002589F4->slot23(id, j, value);
             j++;
         }
     }

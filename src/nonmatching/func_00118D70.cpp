@@ -1,4 +1,4 @@
-/* fuzzy: 85.5 */
+/* fuzzy: 97.8 */
 /* const: 0x10000 */
 /* const: 0x100e0 */
 /* const: 0x18503 */
@@ -234,35 +234,37 @@ void Object_00118CB0::func_00118D70(unsigned int slot)
     Room_00118D70 room;
     room.room = -10000;
     room.roomHigh = -10000;
-    room.rolloff = 0.0f;
-    room.decay = 1.0f;
-    room.decayHigh = 1.0f;
     room.reflections = -10000;
-    room.reflectionsDelay = 0.0f;
     room.reverb = -10000;
-    room.reverbDelay = 0.0f;
-    room.diffusion = 0.0f;
-    room.density = 0.0f;
-    room.reference = 5000.0f;
     Parameters_00118D70 parameters;
     memset(&parameters.place, 0, sizeof parameters.place);
+    Interface_002589F4 *device = data_002589F4;
+    settings.parameters = &parameters;
+    settings.room = &room;
     settings.size = sizeof settings;
     settings.flags = 0x100e0;
     settings.unknown_34 = 3;
     settings.unknown_38 = 0x40000fff;
-    settings.room = &room;
-    settings.parameters = &parameters;
+    unsigned int id = bank->id;
+    room.rolloff = 0.0f;
+    room.decay = 1.0f;
+    room.decayHigh = 1.0f;
+    room.reflectionsDelay = 0.0f;
+    room.reverbDelay = 0.0f;
+    room.diffusion = 0.0f;
+    room.density = 0.0f;
+    room.reference = 5000.0f;
     parameters.place.size = sizeof parameters.place;
     parameters.place.unknown_24 = 1.0f;
     parameters.place.unknown_2C = 1.0f;
     parameters.place.closest = 0.1f;
     parameters.place.farthest = 0.2f;
-    data_002589F4->slot12(bank->id, 0, &settings);
+    device->slot12(id, 0, &settings);
     if (!(bank->flags & 1)) {
         for (copy = 0; copy < bank->copies; copy++) {
             for (i = 0; i < bank->count; i++) {
-                BankSlot_00117BA0 *entry = &bank->table[i];
-                if (!(entry->flags & 0x10000)) {
+                if (!(bank->table[i].flags & 0x10000)) {
+                    BankSlot_00117BA0 *entry = &bank->table[i];
                     memset(&parameters.tone, 0, sizeof parameters.tone);
                     parameters.tone.size = sizeof parameters.tone;
                     parameters.tone.unknown_34 = entry->unknown_0C;
