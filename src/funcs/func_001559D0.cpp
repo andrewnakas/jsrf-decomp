@@ -1,4 +1,3 @@
-/* fuzzy: 96.7 */
 extern "C" void *memset(void *destination, int value, unsigned int size);
 struct DisplayMode {
     unsigned long width;
@@ -13,6 +12,10 @@ typedef long (__stdcall *ModeCallback)(DisplayMode *mode, unsigned int index, vo
 
 long __cdecl func_001559D0(unsigned long d3d, ModeCallback callback, void *context)
 {
+    // FAKEMATCH: context is read once through a volatile view of its argument slot at entry. Retail loads it
+    // into ebp in the prologue, before the first call (0x1559D5 `mov ebp, [esp+0x28]`) and pushes ebp at the
+    // callback (0x155A29); with plain `context` ours loads it after the `count` test (inside the loop guard).
+    void *ctx = *(void *volatile *)&context;
     unsigned int outIndex = 0;
     unsigned int count = func_00199830(0);
     unsigned int i = 0;
@@ -21,7 +24,7 @@ long __cdecl func_001559D0(unsigned long d3d, ModeCallback callback, void *conte
         memset(&mode, 0, sizeof(mode));
         if (func_001998D0(0, i, &mode) >= 0 &&
             (mode.format == 0x1E || mode.format == 0x11 || mode.format == 0x1C)) {
-            if (callback(&mode, outIndex, context) < 0)
+            if (callback(&mode, outIndex, ctx) < 0)
                 return 0x80004005;
             outIndex++;
         }
