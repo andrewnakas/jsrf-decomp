@@ -1,4 +1,3 @@
-/* fuzzy: 75.0 */
 struct Vector3 {
     float x;
     float y;
@@ -197,30 +196,37 @@ int Object_000A1C50::func_0009B4E0(int arg0, int arg1)
         switch (dir) {
         case 1:
             motion_c38 = 0xb1;
+            value_c3c = 6;
             break;
         case 2:
             motion_c38 = 0xb2;
+            value_c3c = 6;
             break;
         case 3:
             motion_c38 = 0xb3;
+            value_c3c = 6;
             break;
         case 4:
             motion_c38 = 0xb4;
+            value_c3c = 6;
             break;
         case 5:
             motion_c38 = 0xb5;
+            value_c3c = 6;
             break;
         case 6:
             motion_c38 = 0xb6;
+            value_c3c = 6;
             break;
         case 7:
             motion_c38 = 0xb7;
+            value_c3c = 6;
             break;
         default:
             motion_c38 = 0xb0;
+            value_c3c = 6;
             break;
         }
-        value_c3c = 6;
         motion_11c = motion_c38;
         prevMotion_e6c = 0;
         flag_118 = 1;
@@ -230,30 +236,37 @@ int Object_000A1C50::func_0009B4E0(int arg0, int arg1)
         switch (dir) {
         case 1:
             m = 0x103;
+            value_c3c = 6;
             break;
         case 2:
             m = 0x104;
+            value_c3c = 6;
             break;
         case 3:
             m = 0x105;
+            value_c3c = 6;
             break;
         case 4:
             m = 0x106;
+            value_c3c = 6;
             break;
         case 5:
             m = 0x107;
+            value_c3c = 6;
             break;
         case 6:
             m = 0x108;
+            value_c3c = 6;
             break;
         case 7:
             m = 0x109;
+            value_c3c = 6;
             break;
         default:
             m = 0x102;
+            value_c3c = 6;
             break;
         }
-        value_c3c = 6;
         overlayMotion_a28 = m;
         overlayLen_a2c = (int)func_000A0280(m);
         overlayTime_a30 = 0;
