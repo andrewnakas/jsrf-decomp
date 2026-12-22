@@ -5656,7 +5656,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0015aac0,40,asm,func,.text,,,0015aaf0
 0015aaf0,82,asm,func,.text,,,
 0015ab42,11,asm,func,.text,,,0015ab50
-0015ab50,160,engine,func,.text,,,
+0015ab50,160,asm,func,.text,,,
 0015abf0,72,asm,func,.text,,,0015ac40
 0015ac40,194,asm,func,.text,,,
 0015ad02,11,asm,func,.text,,,0015ad10
@@ -5745,7 +5745,7 @@ addr,size,owner,kind,section,conv,parent,calls
 0015f360,35,engine,func,.text,,,0004a900 0015f9a0
 0015f390,41,engine,func,.text,,,0015f0f0
 0015f3c0,9,engine,func,.text,,,
-0015f3d0,29,engine,func,.text,,,
+0015f3d0,29,asm,func,.text,,,
 0015f3f0,92,asm,func,.text,,,
 0015f450,38,engine,func,.text,,,
 0015f480,23,engine,func,.text,,,
