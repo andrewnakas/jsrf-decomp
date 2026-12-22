@@ -746,6 +746,30 @@ references after the definition do not. A `for` loop that zeroes an array and `m
 `[cell + scene]` for either parity, and small models of the same code never flip; what switches the rule on is
 not known.
 
+Two honest causes to rule out before any steering (lane 3, round 172):
+
+- **Hoist the pointer at the top of the function.** Retail has `[i + s + disp]` where `s->arr[i]` gives `[s + i + disp]`:
+  declare `unsigned char *data = file->data;` before everything else and store through `data[i]`. In `func_0003AB60`
+  that one line also fixed four registers and two cached constants (75 -> match). The same line just before the loop
+  does nothing in `func_0003A920`.
+- **A counter the compiler made.** An `[i + j]` with the wrong base, and the reload order of `i` and `j` with it, when `i`
+  steps by 4: the source counter is `group`, and `group * 4` was strength-reduced. The new counter comes after the
+  others, which flips the order. `func_0003AED0`: `entries[group * 4 + row][k]` instead of `i += 4` fixed what no form
+  of the old loop moved.
+
+### A branch where ours has `setne`
+
+Retail `test eax, eax; je; mov eax, 1; ret; xor eax, eax; ret` for a plain "is it set" method: every ordinary form gives
+`setne`. A one-pass `bool` loop round the test, with an empty one-pass `int` loop before a one-pass `return 1`, splits
+the blocks and keeps the branch (`func_00034830`, `func_0002BFF0`, FAKEMATCH).
+
+### The same statement in both arms
+
+`if (a == b) return X; return X;` compiles to one `X`, but the uses of `a` and `b` in the test still count when
+registers are given out. It turns pairs of scratch registers (`func_0003D2D0`, FAKEMATCH). Try it on the plain source, and
+take every other steer out again after a match: both `func_0003D2D0` and `func_0003AB60` needed fewer than the
+draft they were found from.
+
 ### Stack slot sharing
 
 When retail's frame (`sub esp, N`, or the `mov eax, N` before `__chkstk`) is smaller than ours by the size of
