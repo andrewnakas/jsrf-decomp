@@ -1,4 +1,3 @@
-/* fuzzy: 89.9 */
 struct Vector3 {
     float x;
     float y;
@@ -16,7 +15,6 @@ struct Track_00022AF0 {
     int *values;
     unsigned int *keys;
     int *smooth;
-
 };
 
 struct Info_00022AF0 {
@@ -35,26 +33,27 @@ struct Info_00022AF0 {
                 break;
         }
         float values[2];
-        unsigned int start;
+        unsigned int keys[2];
         if (i == 0) {
             values[0] = initial;
-            start = 0;
+            keys[0] = 0;
         } else {
             values[0] = (float)tracks[track].values[i - 1];
-            start = tracks[track].keys[i - 1];
+            keys[0] = tracks[track].keys[i - 1];
         }
         if (i >= tracks[track].count)
             return (int)(values[0] * 182.04445f);
         if (!tracks[track].smooth[i])
             return (int)(values[0] * 182.04445f);
         values[1] = (float)tracks[track].values[i];
-        float span = (float)(tracks[track].keys[i] - start);
+        keys[1] = tracks[track].keys[i];
+        float span = (float)(keys[1] - keys[0]);
+        float angle;
         if (span != 0.0f)
-            {
-            float t = (time - (float)start) / span;
-            return (int)(func_0014C890(values[0], values[1], t) * 182.04445f);
-        }
-        return (int)(values[1] * 182.04445f);
+            angle = func_0014C890(values[0], values[1], (time - (float)keys[0]) / span);
+        else
+            angle = values[1];
+        return (int)(angle * 182.04445f);
     }
 };
 
@@ -92,6 +91,14 @@ struct Object_00022990 {
     Data_00022AF0 *data;
     Entry_00022AF0 **entries;
 
+    __forceinline int sampleTrack(unsigned int index, int track, float initial)
+    {
+        return entries[index]->info->sample(track, (float)(int)key, initial);
+    }
+    __forceinline int sampleTrack2(unsigned int index, int at, int track, float initial)
+    {
+        return entries[index]->info->sample(track, (float)at, initial);
+    }
     int func_0001F340(unsigned int index, unsigned int key, Vector3 *position, int *value, Vector3 *direction,
                       int *out, int extra);
     int func_0001F450(unsigned int index, int key, int *found, float *frames);
@@ -105,17 +112,14 @@ struct Object_00022990 {
 void Object_00022990::func_00022AF0()
 {
     Vector3 direction;
-    float time;
     for (unsigned int i = 2; i < data->count; i++) {
         Entry_00022AF0 *entry = entries[i];
         entry->previous = entry->position;
         func_0001F340(i, key, &entry->position, &entry->value, &entry->direction, &entry->out, 0);
         if (key == 0)
             entry->previous = entry->position;
-        time = (float)(int)key;
-        entry->angle_3c = entries[i]->info->sample(0, time, 0.0f);
-        time = (float)(int)key;
-        entry->angle_40 = entries[i]->info->sample(1, time, 0.0f);
+        entry->angle_3c = entries[i]->info->sample(0, (float)(int)key, 0.0f);
+        entry->angle_40 = entries[i]->info->sample(1, (float)(int)key, 0.0f);
         entry->angle_48 = func_0001F750(i);
         if (data->flags[entry->value]) {
             direction = entry->direction;
