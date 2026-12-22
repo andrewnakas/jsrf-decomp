@@ -27,8 +27,21 @@ includes = ["include", "include/game", "include/sdk"]
 
 [rules]
 # Owner ruling 2026-12-20: a unit may keep code that steers the compiler when a `// FAKEMATCH: <why>` note says
-# what it steers and what retail shows (docs/MATCHING_GUIDE.md, "Fakematches"). Inline assembly stays refused.
+# what it steers and what retail shows (docs/MATCHING_GUIDE.md, "Fakematches").
 fakematch = true
+# Owner ruling 2026-12-22: retail's code of these three functions ends in a `ret` followed by an assembler's filler
+# (a `jmp` over `lea esp, [esp]` to the next 16-byte boundary), which the compiler never writes. The match gate leaves
+# exactly that pattern out and compares every byte up to the `ret`
+jump_filler = ["0x14c2b0", "0x14c620", "0x14c640"]
+
+# Owner ruling 2026-12-22: inline assembly in these five functions only, and there only for the instructions the
+# compiler does not write from C++, each `__asm` with its own FAKEMATCH note. Everywhere else it stays refused
+[rules.assembly]
+"0x7af90" = ["nop"]                                 # 0x7b0e6, the whole body of an `if`
+"0x14c910" = ["fldpi", "fsincos", "fstp", "mov"]    # 0x14c93c, 0x14c978; fstp and mov take the results off the x87 stack
+"0x15f0f0" = ["stmxcsr"]                            # 0x15f0f1, straight into the global
+"0x15f630" = ["nop"]                                # 0x15f67f and 0x15f69f, before two branch targets
+"0x15fa20" = ["rdtsc", "jmp"]                       # 0x15fa20, and the filler `jmp` at 0x15fa23, which its row holds
 
 [layout]
 functions = "config/functions.csv"
