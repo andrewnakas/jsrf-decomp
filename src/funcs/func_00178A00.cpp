@@ -1,4 +1,3 @@
-/* fuzzy: 98.1 */
 int __stdcall func_00148223(const char *);
 char *__stdcall func_00148126(char *, const char *);
 struct Object_001E4020 {
@@ -47,6 +46,10 @@ long __stdcall Object_001E4020::func_00178A00(void *argument1, void *argument2, 
         } else
             func_00148126(name, path);
     } else
-        return 0x80070057;
+        // FAKEMATCH: the one-pass loop gives this exit a block of its own until late, which decides which copy of the
+        // closing func_00178830 call the absolute-path tests jump to: retail 0x178AC2 and 0x178ACD go to the first copy
+        // (0x178AF5), without the loop they go to the second (0x178B0B).
+        for (int pass = 0; pass < 1; pass++)
+            return 0x80070057;
     return func_00178830();
 }
