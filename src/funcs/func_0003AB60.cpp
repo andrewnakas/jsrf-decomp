@@ -1,4 +1,3 @@
-/* fuzzy: 74.1 */
 unsigned int func_0014C2B0();
 
 // The header of a scrambled save (0x50 bytes): the number of set bits for each of the eight byte lanes, a rotation
@@ -43,6 +42,7 @@ struct Object_00039BE0 {
 void Object_00039BE0::func_0003AB60(File_0003AB60 *file)
 {
     unsigned int i;
+    unsigned char *data = file->data;
     for (i = 0; i < 5; i++) {
         save.first[i] = first[i];
         save.second[i] = second[i];
@@ -72,7 +72,6 @@ void Object_00039BE0::func_0003AB60(File_0003AB60 *file)
     for (i = 0; i < 0x3510; i++) {
         unsigned int lane = i & 7;
         unsigned int place = header.order[lane] + (i >> 3) * 8;
-        signed char rotation = header.rotations[place & 0x1f];
         unsigned int value;
         if (place < 0x3510)
             value = bytes[place];
@@ -81,6 +80,7 @@ void Object_00039BE0::func_0003AB60(File_0003AB60 *file)
         unsigned int result = 0;
         for (unsigned int bit = 0; bit < 8; bit++)
             result |= ((value >> bit) & 1) << header.bits[bit];
+        signed char rotation = header.rotations[place & 0x1f];
         int shift = (rotation < 0 ? -rotation : rotation) & 7;
         unsigned int rotated;
         if (rotation < 0)
@@ -91,7 +91,7 @@ void Object_00039BE0::func_0003AB60(File_0003AB60 *file)
             if (rotated & (1 << bit))
                 header.counts[lane]++;
         }
-        file->data[i] = rotated;
+        data[i] = rotated;
     }
     file->header = header;
 }
