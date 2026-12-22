@@ -1,4 +1,3 @@
-/* fuzzy: 61.2 */
 struct Object_00120420 {
     char unknown_000[0x210];
     int number;
@@ -15,12 +14,21 @@ void Object_00120420::func_0012CB40(int kind, int value)
     value++;
     number = value;
     unsigned short hundreds;
-    unsigned short ones;
     unsigned short tens;
+    unsigned short ones;
     if (value >= 100)
     {
         hundreds = value / 100;
-        tens = (value - value / 100 * 100) / 10;
+        // FAKEMATCH: both arms are the same. Retail keeps the tens in ecx and the scratch values in edx (0x12CB73
+        // `mov ecx, edx`, 0x12CB7F `mov edx, esi`); without the two arms the two registers are swapped.
+        if (value < 1000)
+        {
+            tens = (value - value / 100 * 100) / 10;
+        }
+        else
+        {
+            tens = (value - value / 100 * 100) / 10;
+        }
         ones = value - hundreds * 100 - tens * 10;
     }
     else
