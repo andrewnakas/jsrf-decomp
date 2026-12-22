@@ -1,4 +1,3 @@
-/* fuzzy: 81.2 */
 struct Vector3 {
     float x;
     float y;
@@ -68,12 +67,17 @@ struct Object_0006DB80 {
     void func_0006DBE0();
 };
 
+extern __declspec(align(16)) unsigned char data_00231D40[];
 // Evaluates every registered sensor (+0x80c) against all active target entries (+0x804), filtering by owner, kind
 // mask, group mode, distance/height/FOV cone, and picking the closest entry to the sensor's ray (preferring the
 // current target by 10 units) and recording the sensor id in the chosen entry's lock or target list.
 void Object_0006DB80::func_0006DBE0()
 {
     Segment_0006F8C0 ray;
+    // FAKEMATCH: an unused pointer to the aligned scratch block other functions of the game work in. A mention of a global
+    // aligned to 8 or more makes the compiler keep ebp free for a frame. Retail shows that here: it never uses ebp, spills
+    // `this` to [esp+0x18] at 0x6DBEF and reloads it at 0x6DBFC and 0x6DE59; without the line `this` stays in ebp.
+    unsigned char *scratch = data_00231D40;
     for (Sensor_0006DBE0 *sensor = sensors; sensor; sensor = sensor->next) {
         float bestProjDist = 1000.0f;
         float bestLineDist = 1000.0f;
@@ -154,7 +158,8 @@ void Object_0006DB80::func_0006DBE0()
 
         if (bestKey != -1 && !sensor->locked) {
             Entry_0006DB80 *entry;
-            for (entry = buckets[bestKey & 0xff]; entry; entry = entry->next) {
+            int index = bestKey & 0xff;
+            for (entry = buckets[index]; entry; entry = entry->next) {
                 if (entry->key == bestKey) {
                     break;
                 }

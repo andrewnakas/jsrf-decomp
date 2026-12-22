@@ -1,4 +1,3 @@
-/* fuzzy: 84.5 */
 struct Vector3 {
     float x;
     float y;
@@ -13,8 +12,9 @@ void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
 float __fastcall func_0014C460(Vector3 *a, const Vector3 *b);
 void __fastcall func_0014C4C0(Vector3 *out, const Vector3 *a, const Vector3 *b);
 
-// Scratch for the links down the grid, one per part.
-extern unsigned char data_00231D40[];
+// Scratch for the links down the grid, one per part. Aligned: with a global aligned to 8 or more in use the compiler
+// keeps ebp free for a frame, as retail does (it never uses ebp and reloads both counters, 0x15EBB and 0x15F4D).
+extern __declspec(align(16)) unsigned char data_00231D40[];
 
 // A frame of the model (0x6c bytes): the next frame of the first row at +0x64.
 struct Frame_00015D90 {
