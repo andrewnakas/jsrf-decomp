@@ -1,4 +1,3 @@
-/* fuzzy: 98.5 */
 // The cursor texture (at +0xb58): slot 4 locks it, slot 5 unlocks it.
 struct Texture_00131720 {
     virtual long __stdcall slot0();
@@ -152,12 +151,12 @@ struct Layout_00130DD0 {
 
 extern Layout_00130DD0 data_0022C158[];
 
-struct Scale_00131720 {
+struct Scale_0012A640 {
     float x;
     float y;
 };
 
-extern Scale_00131720 data_0022C128[];
+extern Scale_0012A640 data_0022C128[];
 extern float data_0022C5CC[];
 extern float data_0022C5E4[];
 extern float data_0022C5F0[];
@@ -292,19 +291,21 @@ void Object_00120420::func_00131720()
         top -= py + 12.0f;
         left *= data_0022C128[layout].x;
         top *= data_0022C128[layout].y;
-        vertices[0].x = px;
-        vertices[0].y = py;
+        double x0 = px;
+        vertices[0].x = x0;
+        double y0 = py;
+        vertices[0].y = y0;
         vertices[0].colour = 0xffffffff;
         vertices[0].z = 0.0f;
         vertices[0].u = 0.0f;
         vertices[0].v = 0.0f;
         vertices[1].x = px + size;
-        vertices[1].y = py;
+        vertices[1].y = y0;
         vertices[1].colour = 0xffffffff;
         vertices[1].z = 0.0f;
         vertices[1].u = size;
         vertices[1].v = 0.0f;
-        vertices[2].x = px;
+        vertices[2].x = x0;
         vertices[2].y = py + size;
         vertices[2].colour = 0xffffffff;
         vertices[2].z = 0.0f;
