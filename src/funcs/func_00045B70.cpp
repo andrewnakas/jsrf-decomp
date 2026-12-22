@@ -1,4 +1,3 @@
-/* fuzzy: 99.4 */
 struct Vector3 {
     float x;
     float y;
@@ -160,7 +159,13 @@ struct Object_00044AE0 {
     void func_00045B70();
 };
 
-#define BLEND(near, far) (int)(((int)(near)) * (1.0f - blend) + ((int)(far) * blend))
+// A colour channel between its near and far value.
+inline int mixChannel(int nearValue, int farValue, float blend)
+{
+    float nearPart = nearValue * (1.0f - blend);
+    float farPart = farValue * blend;
+    return (int)(nearPart + farPart);
+}
 
 // Draws the three glows (copied from 0x1F9148): each at its offset from the screen centre (320, 240) projected to
 // depth 10, coloured and sized between its near and far values by (1 - distance) / (1 - farEnd), at most 1.
@@ -181,10 +186,10 @@ void Object_00044AE0::func_00045B70()
             blend = 1.0f;
         }
         float size = glows[i].nearSize * (1.0f - blend) + (glows[i].farSize * blend);
-        unsigned int colour = BLEND(glows[i].nearColour.alpha, glows[i].farColour.alpha);
-        colour = colour << 8 | BLEND(glows[i].nearColour.red, glows[i].farColour.red);
-        colour = colour << 8 | BLEND(glows[i].nearColour.green, glows[i].farColour.green);
-        colour = colour << 8 | BLEND(glows[i].nearColour.blue, glows[i].farColour.blue);
+        unsigned int colour = (((mixChannel(glows[i].nearColour.alpha, glows[i].farColour.alpha, blend) << 8 |
+                                  mixChannel(glows[i].nearColour.red, glows[i].farColour.red, blend)) << 8 |
+                                 mixChannel(glows[i].nearColour.green, glows[i].farColour.green, blend)) << 8) |
+                              mixChannel(glows[i].nearColour.blue, glows[i].farColour.blue, blend);
         func_00045040(0, &position, colour, size, 0);
         buffer->slot3();
         buffer->slot6(entries, 1, 0x20);
