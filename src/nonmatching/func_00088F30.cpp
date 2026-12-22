@@ -1,4 +1,4 @@
-/* fuzzy: 71.0 */
+/* fuzzy: 75.6 */
 struct Vector3 {
     float x;
     float y;
@@ -78,7 +78,6 @@ struct Wall_00082FB0 {
     unsigned int flags;
     int unknown_11c;
     int kind;
-    unsigned int size() const { return count; }
 };
 
 struct Object_0007F590 {
@@ -237,37 +236,43 @@ unsigned int Object_000A1C50::func_00088F30(Vector3 *to, Vector3 *from, Wall_000
             break;
         }
     }
-    for (unsigned int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
-            if (!walls[i].kind && func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].size())) {
-                unsigned int flagged = walls[i].flags & 0x100;
-                if (!flagged || (walls[j].flags & 0x100)) {
-                    if (!(walls[j].flags & 0x100) || flagged) {
-                        func_0014C4C0(&sweep, from, to);
-                        if (func_0014C6B0(&sweep) < 0.005f) {
-                            if (!(walls[i].depth < walls[j].depth)) {
-                                j = i;
-                            }
-                        } else {
-                            func_0014C410(&sweep, &sweep);
-                            float facing = func_0014C800(&sweep, &walls[i].plane.normal);
-                            if (!(func_0014C800(&sweep, &walls[j].plane.normal) > facing)) {
-                                j = i;
-                            }
+            if (!walls[i].kind && func_0007F0A0((Plane_0007F030 *)&walls[i], walls[j].points, walls[j].count)) {
+                if ((walls[i].flags & 0x100) && !(walls[j].flags & 0x100)) {
+                    count--;
+                    for (unsigned int k = i; k < count; k++) {
+                        walls[k] = walls[k + 1];
+                    }
+                    i--;
+                    break;
+                } else if ((walls[j].flags & 0x100) && !(walls[i].flags & 0x100)) {
+                    count--;
+                    for (unsigned int k = j; k < count; k++) {
+                        walls[k] = walls[k + 1];
+                    }
+                    i--;
+                    break;
+                } else {
+                    func_0014C4C0(&sweep, from, to);
+                    if (func_0014C6B0(&sweep) < 0.005f) {
+                        if (!(walls[i].depth < walls[j].depth)) {
+                            j = i;
+                        }
+                    } else {
+                        func_0014C410(&sweep, &sweep);
+                        float facing = func_0014C800(&sweep, &walls[i].plane.normal);
+                        if (!(func_0014C800(&sweep, &walls[j].plane.normal) > facing)) {
+                            j = i;
                         }
                     }
                     count--;
                     for (unsigned int k = j; k < count; k++) {
                         walls[k] = walls[k + 1];
                     }
-                } else {
-                    count--;
-                    for (unsigned int k = i; k < count; k++) {
-                        walls[k] = walls[k + 1];
-                    }
+                    i--;
+                    break;
                 }
-                i--;
-                break;
             }
         }
     }
