@@ -1,4 +1,3 @@
-/* fuzzy: 98.8 */
 struct Vector3 {
     float x;
     float y;
@@ -78,12 +77,16 @@ int Object_000A1C50::func_0009B9B0()
     func_001BAB20(&direction, &axis);
     func_001BAA50();
     value_c34 = 0;
-    value_c3c = 6;
-    int kind = 0x102;
+    int kind;
     switch (side)
     {
     case 1:
+        value_c3c = 6;
         kind = 0x103;
+        break;
+    default:
+        value_c3c = 6;
+        kind = 0x102;
         break;
     }
     value_a28 = kind;
