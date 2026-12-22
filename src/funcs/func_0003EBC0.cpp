@@ -1,4 +1,3 @@
-/* fuzzy: 97.0 */
 struct Vector3 {
     float x;
     float y;
@@ -52,7 +51,8 @@ struct Body_0003EBC0 {
     Vector3 position;
 };
 
-struct Object_0003EBC0 {
+// The node class whose table is at 0x1CA558.
+struct Object_0003F760 {
     char unknown_00[0x54];
     Body_0003EBC0 *body;
     int key;
@@ -65,7 +65,9 @@ struct Object_0003EBC0 {
 
 inline Model_0003EBC0 *findModel(int key)
 {
-    Model_0003EBC0 *model = data_002314B8[key & 0xff];
+    int hash = key;
+    hash &= 0xff;
+    Model_0003EBC0 *model = data_002314B8[hash];
     while (model) {
         if (model->key == key)
             return model;
@@ -76,21 +78,18 @@ inline Model_0003EBC0 *findModel(int key)
 
 // Records the game's current frame: an existing sighting for it gets the distance from the focus to the body; else,
 // while there is room for four, a new one with distance 1000 and a weight of 1 for every slot of the model at 7.
-void Object_0003EBC0::func_0003EBC0()
+void Object_0003F760::func_0003EBC0()
 {
     Sighting_0003EBC0 *sighting = 0;
-    int frame = data_0022FCE0->frame;
     for (unsigned int i = 0; i < count; i++) {
-        if (sightings[i].frame == frame) {
+        if (sightings[i].frame == data_0022FCE0->frame) {
             sighting = &sightings[i];
             break;
         }
     }
     if (sighting) {
         sighting->distance = func_0014C530(&data_0022FCE0->focus->position, &body->position);
-        return;
-    }
-    if (count < 4) {
+    } else if (count < 4) {
         sightings[count].active = 1;
         sightings[count].frame = data_0022FCE0->frame;
         sightings[count].unknown_08 = data_0022FCE0->unknown_87f4;
