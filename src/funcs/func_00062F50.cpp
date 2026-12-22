@@ -1,4 +1,4 @@
-/* fuzzy: 96.6 */
+/* sym: ?func_00011C90@Object_00062390@@UAEXXZ = 0x00062F50 */
 struct Vector3 {
     float x;
     float y;
@@ -9,6 +9,7 @@ struct Node {
     void func_00011BE0(Node *node);
     void func_00011C20(Node *node);
     virtual ~Node();
+    virtual void func_00011C90();
 
     unsigned int flags;
     int id;
@@ -62,10 +63,9 @@ struct Animation_00062F50 {
 };
 
 // Brings an angle of 360 degrees or more back into [0, 360) by whole turns.
-inline float wrapAngle(float a)
+inline float wrapAngle(const float &a)
 {
-    a -= (float)(int)(a * (1.0f / 360.0f)) * 360.0f;
-    return a;
+    return a - (float)(int)(a * (1.0f / 360.0f)) * 360.0f;
 }
 
 // One of the effect's particles.
@@ -170,7 +170,7 @@ struct Object_00062390 : Node {
     void func_000612D0();
     float func_000619D0(int index, int axis);
     int func_00062520();
-    void func_00062F50();
+    virtual void func_00011C90();
 };
 
 // Scans bounds[0..count-1] for an entry on `axis` whose value falls in [minVal - padMin, maxVal - padMax] (returns -1)
@@ -214,7 +214,7 @@ int Object_00062390::func_00060300(int axis, float minVal, float maxVal, float *
 // size, drift), bounces it off the bounds of the axes set at +0x114..+0x11c (func_00060300) and frees it when it has
 // lived its life; it then spawns at the rate at +0x38c per second (func_00062520) and, like func_000612D0, takes
 // itself out once everything is spent.
-void Object_00062390::func_00062F50()
+void Object_00062390::func_00011C90()
 {
     Object_00062F50 *object = (Object_00062F50 *)data_0022FCE0->func_000128C0(0xe8);
     if (!func_000256C0(0xe, object->unknown_44) || !func_000256C0(0xe, 6)) {
@@ -277,9 +277,10 @@ void Object_00062390::func_00062F50()
         }
         k = 0;
         do {
-            p->rot[k] += p->rotVel[k];
-            if (p->rot[k] >= 360.0f) {
-                p->rot[k] = wrapAngle(p->rot[k]);
+            float *rot = &p->rot[k];
+            *rot += p->rotVel[k];
+            if (*rot >= 360.0f) {
+                *rot = wrapAngle(*rot);
             }
             p->rotVel[k] += p->rotAcc[k];
             k++;
@@ -310,15 +311,15 @@ void Object_00062390::func_00062F50()
         }
         float size;
         if (!mode_3e0) {
-            size = value_2b8;
+            size = value_2b8 * 0.5f;
         } else {
-            size = func_000619D0(i, 0);
+            size = func_000619D0(i, 0) * 0.5f;
         }
-        size = size * 0.5f * value_454;
+        size *= value_454;
         p->size = size;
         p->pos.y += values_84[i] * drift_294.y + p->vel.y;
-        p->pos.x += values_84[i] * drift_294.x + p->vel.x;
-        p->pos.z += values_84[i] * drift_294.z + p->vel.z;
+        p->pos.x = p->pos.x + (values_84[i] * drift_294.x + p->vel.x);
+        p->pos.z = p->pos.z + (values_84[i] * drift_294.z + p->vel.z);
         if (collide) {
             float pad = size + 0.001f;
             float hitY;
@@ -328,8 +329,10 @@ void Object_00062390::func_00062F50()
                 int side = func_00060300(1, p->pos.y, prevPos[i].y, &hitY, size, prevSize[i]);
                 float gap = prevPos[i].y - prevSize[i] - hitY;
                 if (friction != 1.0f && gap < 0.01f && gap > -0.01f) {
-                    p->vel.x = friction * p->vel.x;
-                    p->vel.z = friction * p->vel.z;
+                    Vector3 &vel = p->vel;
+                    const float &keep = friction;
+                    vel.x = keep * vel.x;
+                    vel.z = keep * vel.z;
                 }
                 if (side == -1) {
                     p->vel.y = -((data_00251F28.func_00066950() * bounceSpread + bounceBase - bounceSpread * 0.5f) *
