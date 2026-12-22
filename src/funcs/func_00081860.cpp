@@ -1,4 +1,3 @@
-/* fuzzy: 98.8 */
 // A point or direction.
 struct Vector3 {
     float x;
@@ -336,9 +335,11 @@ void Object_000A1C50::func_00081860(int pass)
         return;
     }
 
-    Vector3 ground;
-    Vector3 point;
-    func_001BAB20(&point, &position_ca4);
+    // The four points of the function, one array: the player in the world and the ground point below, then in case 5
+    // the camera and the point that is never written. Retail keeps them side by side in this order (esp+0x88, 0x94,
+    // 0xa0, 0xac), the two view directions as another pair (esp+0x30, 0x3c).
+    Vector3 points[4];
+    func_001BAB20(&points[0], &position_ca4);
     func_001BA9C0();
     Matrix_001BA950 view = data_0022FCE0->view;
     func_001BA8F0(&data_0022FCE0->view);
@@ -353,10 +354,10 @@ void Object_000A1C50::func_00081860(int pass)
     inverse.m[3][1] = -(view.m[3][0] * inverse.m[0][1] + view.m[3][1] * inverse.m[1][1] + view.m[3][2] * inverse.m[2][1]);
     inverse.m[3][2] = -(view.m[3][0] * inverse.m[0][2] + view.m[3][1] * inverse.m[1][2] + view.m[3][2] * inverse.m[2][2]);
     func_001BA8F0(&inverse);
-    func_001BAB20(&ground, &point);
+    func_001BAB20(&points[1], &points[0]);
     func_001BAA50();
 
-    if (!data_0020C6C0.func_0006AC10(data_0020C6C0.func_0006AAA0(&ground, hint_a40))) {
+    if (!data_0020C6C0.func_0006AC10(data_0020C6C0.func_0006AAA0(&points[1], hint_a40))) {
         return;
     }
     if (state_e50 == 0x17 && data_0022FCE0->func_000127E0(0x197)) {
@@ -526,12 +527,10 @@ void Object_000A1C50::func_00081860(int pass)
             data_00251D6C->slot73(1);
         }
 
-        Vector3 eye;
-        Vector3 unused;
-        func_001BAB20(&eye, &data_0022FCE0->camera->point_68);
+        func_001BAB20(&points[2], &data_0022FCE0->camera->point_68);
         // Retail transforms this never-written local in place and never reads the result (an uninitialised read).
-        func_001BAB20(&unused, &unused);
-        float closeness = func_0014C530(&eye, &data_0022FCE0->camera->point_5c);
+        func_001BAB20(&points[3], &points[3]);
+        float closeness = func_0014C530(&points[2], &data_0022FCE0->camera->point_5c);
         if (closeness < data_00251F5C.func_000694A0(0x3f)) {
             closeness = data_00251F5C.func_000694A0(0x41);
         } else if (closeness > data_00251F5C.func_000694A0(0x40)) {
@@ -555,13 +554,12 @@ void Object_000A1C50::func_00081860(int pass)
                        data_00251F5C.func_000694A0(0x3c);
         }
 
-        Vector3 look;
-        Vector3 facing;
-        func_0014C4C0(&look, &data_0022FCE0->camera->point_68, &data_0022FCE0->camera->point_50);
-        func_0014C4C0(&facing, &data_0022FCE0->camera->point_5c, &data_0022FCE0->camera->point_44);
-        func_0014C410(&look, &look);
-        func_0014C410(&facing, &facing);
-        float angle = func_0014C800(&look, &facing);
+        Vector3 ways[2];
+        func_0014C4C0(&ways[0], &data_0022FCE0->camera->point_68, &data_0022FCE0->camera->point_50);
+        func_0014C4C0(&ways[1], &data_0022FCE0->camera->point_5c, &data_0022FCE0->camera->point_44);
+        func_0014C410(&ways[0], &ways[0]);
+        func_0014C410(&ways[1], &ways[1]);
+        float angle = func_0014C800(&ways[0], &ways[1]);
         if (angle < data_00251F5C.func_000694A0(0x44)) {
             angle = data_00251F5C.func_000694A0(0x46);
         } else if (angle > data_00251F5C.func_000694A0(0x45)) {
