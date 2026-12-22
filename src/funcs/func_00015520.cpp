@@ -1,4 +1,3 @@
-/* fuzzy: 98.7 */
 struct Vector3 {
     float x;
     float y;
@@ -157,9 +156,14 @@ void Object_00015D50::func_00015520()
                 if (rows > 1) {
                     func_001BAC00(&normal.xyz, &point->bend);
                 } else {
-                    way.xyz.z = point->up.z;
+                    // FAKEMATCH: a dead store the compiler removes. It steers the order and registers of the copy
+                    // of `up` below; retail loads z into edx, x into eax and y into ecx (0x15736-0x1573C) and
+                    // stores x before y (0x15747, 0x15751). Without it x and z trade registers and y is stored
+                    // first. About 270 forms without a dead store were tried.
+                    way.xyz.z = 0.0f;
                     way.xyz.x = point->up.x;
                     way.xyz.y = point->up.y;
+                    way.xyz.z = point->up.z;
                     if (way.xyz.z != 0.0f) {
                         normal.xyz.x = 1.0f;
                         normal.xyz.y = 1.0f;
