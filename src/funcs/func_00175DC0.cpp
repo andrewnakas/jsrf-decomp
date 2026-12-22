@@ -1,4 +1,4 @@
-/* fuzzy: 99.4 */
+void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -32,7 +32,9 @@ struct Object_00175AD0 {
         }
     };
 
-    Node *func_00177B50(Node *next, Node *previous, const Value &value);
+    // FAKEMATCH: kept out of line (retail calls it at 0x175EAA), as in its own unit; with the body in view the compiler
+    // knows that the call only reads the value.
+    __declspec(noinline) Node *func_00177B50(Node *next, Node *previous, const Value &value);
     void func_00175CB0(unsigned int count);
     iterator func_0016E2C0(iterator first, iterator last) throw();
 
@@ -125,10 +127,12 @@ long __stdcall MemStream::func_00175DC0(void *argument)
                     it = list.erase(it);
                 } else if (range->start.quad > it->value.start.quad && range->end.quad < it->value.end.quad) {
                     Object_00175AD0::Value split;
-                    UInt64 start = it->value.start;
+                    UInt64 start;
+                    start = it->value.start;
                     split.start = it->value.end;
                     split.end = range->end;
-                    it->value.end = start;
+                    it->value.end.low = start.low;
+                    it->value.end.high = start.high;
                     it = list.insert(it, split);
                 } else {
                     if (it->value.start.quad > range->start.quad && it->value.start.quad < range->end.quad)
@@ -144,4 +148,16 @@ long __stdcall MemStream::func_00175DC0(void *argument)
         return 0x80070057;
     }
     return 0x800401f0;
+}
+
+// Makes a node linked to the given neighbours and holding a copy of the value (as in its own unit).
+Object_00175AD0::Node *Object_00175AD0::func_00177B50(Node *next, Node *previous, const Value &value)
+{
+    Node *node = (Node *)operator new(sizeof(Node));
+    if (node) {
+        node->next = next;
+        node->previous = previous;
+        node->value = value;
+    }
+    return node;
 }
