@@ -1,4 +1,3 @@
-/* fuzzy: 91.3 */
 /* sym: ??0Swizzle@@QAE@KKK@Z = 0x0014EA40 */
 /* const: 0x1c0300 */
 /* const: 0x1f0300 */
@@ -8,13 +7,10 @@
 // only by func_0014F720), func_0014EE50 and func_0014E4F0 (called only by func_0014EF20 and func_0014F1E0) and
 // func_0014E540 (called only by func_0014EF20). Retail passes some of their arguments in registers (custom
 // convention); with every caller in view the compiler picks a static function's registers itself (MATCHING_GUIDE,
-// "Functions with a `conv` entry"). func_0014E4F0, func_0014E540 and func_0014EE50 compile to retail's bytes
-// here, as does func_0014F340 after restoring its prior verified source.
+// "Functions with a `conv` entry"). All seven functions compile to retail's bytes from this one source.
 // Parameter orders: the order of a static callee's parameters changes the registers its callers pick while the
-// callee's own code stays the same (lane 1, func_0005E480). Every order was compiled (xbx score): func_0014EE50
-// as (swizzled, linear, size, format, depth) and func_0014E540 as (width, format) bring func_0014EF20 from
-// dist 163 to 40, func_0014F1E0 from 80 to 76 and func_0014F720 from 38 to 34, and both callees still compile
-// to retail's bytes. Both are static with every caller in this unit, so the order is not observable outside it.
+// callee's own code stays the same. func_0014EE50 is (swizzled, linear, size, format, depth) and func_0014E540
+// (width, format); both are static with every caller in this unit, so the order is not observable outside it.
 extern "C" void *memcpy(void *destination, const void *source, unsigned int size);
 extern "C" void *memset(void *destination, int value, unsigned int size);
 void *operator new(unsigned int size);
@@ -125,25 +121,14 @@ struct Object_001E0F00 {
     unsigned long unknown_04[13];
     unsigned long value_38;
     unsigned long value_3C;
-
-    unsigned long value3C() const
-    {
-        return value_3C;
-    }
 };
 
 // The byte size of a square `size` x `size` image in texture format `format`: block-compressed formats
 // (any of bits 0x1C0300) take 8 bytes per 4x4 block, 16 when (format & 0xF) is 4 or 6; the others take
 // 2 bytes per pixel, 4 when (format & 0xF) is 5 or 6, 1 when it is 15.
 // Retail passes `format` in ecx and `size` in eax; compiled here as a static function it gets the same registers.
-// The parameter order (size, format) is the one of the r166 sweep (xbx score over both orders): this function's
-// code is the same either way, and with it func_0014F1E0 loads ecx before eax for the call, as retail does
-// (0x14F22A); it is static with every caller in this unit, so the order is not observable outside it.
-// FAKEMATCH: `__declspec(noinline)` keeps this function out of line in func_0014F1E0. Retail has it as its own
-// function at 0x14E4F0 and calls it from func_0014EF20 (0x14EF6C, 0x14F101) and func_0014F1E0 (0x14F22E); with
-// the single call that func_0014F1E0 makes before its kind test (retail 0x14F227-0x14F239), VC7 expands it inline
-// there (func_0014F1E0 dist 103 against 44 for the same source with the steer).
-static __declspec(noinline) unsigned long func_0014E4F0(unsigned long size, unsigned long format)
+// With the parameter order (size, format) func_0014F1E0 loads ecx before eax for the call, as retail does (0x14F22A).
+static unsigned long func_0014E4F0(unsigned long size, unsigned long format)
 {
     if (format & 0x1C0300) {
         switch (format & 0xF) {
@@ -237,12 +222,9 @@ static long func_0014EE50(void *swizzled, void *linear, unsigned long size, unsi
 // the inline `extra == 0xE || extra == 0xF` argument gave `extra` a register too). The kind 0x3000000 branch
 // reads the width, format and level size into locals of its own (w, f, n): retail keeps that width in esi and
 // `extra`, then the destination pointer, in edi (0x14F0F8-0x14F170); shared with the other branch's locals they
-// went to ebx/edi/ecx. Ours still keeps the level size there in ebx where retail spills it to [esp+0x10].
-// This unit's copy keeps one `return n` per arm on purpose: the family's other units (func_0014F720.cpp,
-// func_0014F1E0.cpp) give the block-compressed arm no `return` and put the swizzle arm in an `else`, so both reach
-// one `return n`; that body compiles to retail's bytes (xbx match: MATCH, 704 bytes). A family member stays
-// non-matching until every caller (func_0014F720) matches, and the match gate refuses a non-matching unit that
-// matches, so this copy keeps the last non-matching shape.
+// went to ebx/edi/ecx. The block-compressed arm has no `return` of its own and the swizzle arm sits in the `else`
+// with it, so both reach the one `return n` (the copy arm keeps its own): with three returns VC7 kept the level size
+// in ebx; with this shape it spills it to [esp+0x10] and reloads it at 0x14F167 and 0x14F1C5, as retail does.
 static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long format, unsigned int level,
                    const unsigned char **cursor, unsigned long extra)
 {
@@ -321,17 +303,17 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
                       conversion);
         *cursor += w * pitch;
         *destination += n;
-        return n;
-    }
-    if (f & 0x30000) {
-        memcpy(*destination, *cursor, n);
+    } else {
+        if (f & 0x30000) {
+            memcpy(*destination, *cursor, n);
+            *cursor += n;
+            *destination += n;
+            return n;
+        }
+        func_0014EE50(*destination, (void *)*cursor, w, f, 0);
         *cursor += n;
         *destination += n;
-        return n;
     }
-    func_0014EE50(*destination, (void *)*cursor, w, f, 0);
-    *cursor += n;
-    *destination += n;
     return n;
 }
 
@@ -347,47 +329,51 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
 // Shape from retail: the kind (bits 24-27, stored to [esp+0x10] at 0x14F1F9) is masked once; the width is read
 // before the depth; the level size comes from one func_0014E4F0 call before the kind test (0x14F22E, times the
 // depth into ebp); the three copy/swizzle arms share one `*cursor += size` (retail 0x14F2F5 and the jumps into it).
-// `done` and `memory` belong to the kind 0x2000000 block, which puts `memory` at [esp+0x14] and `aligned` with the
-// kind at [esp+0x10] as in retail. Ours still puts `done` in the dead `level` argument slot ([esp+0x2C]) where
-// retail uses the kind's slot (0x14F257).
+// `memory` belongs to the kind 0x2000000 block and `done` to the arm that reads straight in; retail keeps `memory` at
+// [esp+0x14] and `done`, `aligned` and the kind at [esp+0x10].
 static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long format, unsigned int level,
                    const unsigned char **cursor)
 {
     unsigned long kind = desc->format & 0xF000000;
     LockedBox lock;
     func_0018E660(volume, level, &lock, 0, 0);
-    unsigned long width = (desc->size & 0xFFFF) >> level;
-    unsigned long depth = desc->height >> level;
-    if (!depth) {
-        depth = 1;
-    }
-    unsigned long size = func_0014E4F0(width, desc->format) * depth;
-    if (kind & 0x2000000) {
-        unsigned long done;
-        void *memory;
-        if (desc->format & 0x1F0300) {
-            done = 0;
-            func_00145F8B(desc->data, lock.bits, size, &done, 0);
-            return 0;
+    // FAKEMATCH: the one-pass loop (every path returns inside it) keeps `level` live to the end of the function, so
+    // the compiler does not give its argument slot to `done`. Retail puts `done` in the local slot [esp+0x10] (0x14F257,
+    // 0x14F25F) and never reuses the argument slots; without the loop `done` goes to [esp+0x2C].
+    for (int once = 0; once < 1; once++) {
+        unsigned long width = (desc->size & 0xFFFF) >> level;
+        unsigned long depth = desc->height >> level;
+        if (!depth) {
+            depth = 1;
         }
-        memory = func_0014A83E(0x40, size + 0x20);
-        if (memory) {
-            unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
-            func_00024340(desc->data, aligned, size);
-            func_0014EE50(lock.bits, aligned, width, desc->format, depth);
-            func_0014A85B(memory);
-            return 0;
+        unsigned long size = func_0014E4F0(width, desc->format) * depth;
+        if (kind & 0x2000000) {
+            void *memory;
+            if (desc->format & 0x1F0300) {
+                unsigned long done = 0;
+                func_00145F8B(desc->data, lock.bits, size, &done, 0);
+                return 0;
+            }
+            memory = func_0014A83E(0x40, size + 0x20);
+            if (memory) {
+                unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
+                func_00024340(desc->data, aligned, size);
+                func_0014EE50(lock.bits, aligned, width, desc->format, depth);
+                func_0014A85B(memory);
+                return 0;
+            }
+            return 0x8007000E;
         }
-        return 0x8007000E;
+        if (kind & 0x1000000) {
+            memcpy(lock.bits, *cursor, size);
+        } else if (desc->format & 0x1F0300) {
+            memcpy(lock.bits, *cursor, size);
+        } else {
+            func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
+        }
+        *cursor += size;
+        return 0;
     }
-    if (kind & 0x1000000) {
-        memcpy(lock.bits, *cursor, size);
-    } else if (desc->format & 0x1F0300) {
-        memcpy(lock.bits, *cursor, size);
-    } else {
-        func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
-    }
-    *cursor += size;
     return 0;
 }
 
@@ -510,11 +496,35 @@ static long func_0014F340(unsigned long width, unsigned long height, unsigned lo
 // destination/source pointers of kind 0x3000000 and the back buffer are locals: retail keeps them in the dead
 // argument slots (`index` and `desc`), which the compiler only does when no argument has its address taken.
 static __forceinline long createTexture(unsigned long width, unsigned long height, unsigned long levels,
- unsigned long usage, unsigned long format, unsigned long pool, void **texture)
-{ *texture = 0; return func_0018CBF0(width, height, levels, usage, format, pool, texture); }
+                                        unsigned long usage, unsigned long format, unsigned long pool, void **texture)
+{
+    *texture = 0;
+    return func_0018CBF0(width, height, levels, usage, format, pool, texture);
+}
+
 static __forceinline long createVolume(unsigned long width, unsigned long height, unsigned long depth,
- unsigned long levels, unsigned long usage, unsigned long format, unsigned long pool, void **volume)
-{ *volume = 0; return func_0018CC20(width, height, depth, levels, usage, format, pool, volume); }
+                                       unsigned long levels, unsigned long usage, unsigned long format,
+                                       unsigned long pool, void **volume)
+{
+    *volume = 0;
+    return func_0018CC20(width, height, depth, levels, usage, format, pool, volume);
+}
+
+// Forwarding helpers for two adapter queries, as the methods of a C++ header do (MATCHING_GUIDE, "Calls and
+// results"): their parameters are copies, which gives the scratch registers retail uses from 0x14F998 on.
+static __forceinline long checkFormat(unsigned int adapter, unsigned long deviceType, unsigned long adapterFormat,
+                                      unsigned long usage, unsigned long resourceType, unsigned long checkedFormat)
+{
+    return func_00199A60(adapter, deviceType, adapterFormat, usage, resourceType, checkedFormat);
+}
+
+static __forceinline long checkDepthMatch(unsigned int adapter, unsigned long deviceType,
+                                          unsigned long adapterFormat, unsigned long renderTargetFormat,
+                                          unsigned long depthStencilFormat)
+{
+    return func_00199AE0(adapter, deviceType, adapterFormat, renderTargetFormat, depthStencilFormat);
+}
+
 long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned long argument2)
 {
     long result;
@@ -571,8 +581,9 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
             if (result >= 0) {
                 data_00264F68[argument1] = texture;
             }
-            return result;
         } else if (flags & 0x1000) {
+            // The new texture goes through the second format code's stack word: retail clears [esp+0x14] (0x14F948),
+            // passes its address (0x14F95D) and reads the texture back from it (0x14FA15).
             formats.format = 0;
             unsigned long targetFormat = value_38;
             if (word & 0xF) {
@@ -580,25 +591,31 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
             }
             result = func_0018CBF0(desc->size, desc->size, 1, 1, targetFormat, 0, (void **)&formats.format);
             if (result >= 0) {
-                result = func_00199A60(0, 1, value_38, 1, 3, targetFormat);
-                if (result >= 0) {
-                    SurfaceDesc back;
-                    void *backBuffer = 0;
-                    func_0018D620(0, 0, &backBuffer);
-                    func_0018E730(backBuffer, &back);
-                    if (desc->size > back.width || desc->size > back.height) {
-                        result = func_00199AE0(0, 1, value_38, value_38, value3C());
-                        if (result >= 0) {
-                            void *depth = 0;
-                            result = func_0014F340(desc->size, desc->size, value3C(), &depth, data_00264F78);
+                // FAKEMATCH: the one-pass loop, left by its `return`, keeps `desc` in esi and `result` in edi in the whole
+                // function, as retail does (0x14F72E, 0x14F751). Without it the two registers are swapped everywhere (52
+                // instructions) or, with a `return` in the 0x800 arm, that arm gets its own copy of the shared store.
+                for (int once = 0; once < 1; once++) {
+                    result = checkFormat(0, 1, value_38, 1, 3, targetFormat);
+                    if (result >= 0) {
+                        SurfaceDesc back;
+                        void *backBuffer = 0;
+                        func_0018D620(0, 0, &backBuffer);
+                        func_0018E730(backBuffer, &back);
+                        if (desc->size > back.width || desc->size > back.height) {
+                            result = checkDepthMatch(0, 1, value_38, value_38, value_3C);
                             if (result >= 0) {
-                                data_00264F6C[argument1] = depth;
+                                void *depth = 0;
+                                result = func_0014F340(desc->size, desc->size, value_3C, &depth, data_00264F78);
+                                if (result >= 0) {
+                                    data_00264F6C[argument1] = depth;
+                                }
                             }
                         }
+                        if (result >= 0) {
+                            data_00264F68[argument1] = (void *)formats.format;
+                        }
                     }
-                    if (result >= 0) {
-                        data_00264F68[argument1] = (void *)formats.format;
-                    }
+                    return result;
                 }
             }
         }
