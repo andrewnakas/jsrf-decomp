@@ -1,4 +1,3 @@
-/* fuzzy: 79.3 */
 struct Game {
     int func_000127E0(int index);
 };
@@ -42,6 +41,10 @@ struct Counts_001358B0 {
     unsigned int counts[4];
 };
 
+struct Object_00136270 {
+    int func_00136350(int port, int id, int value);
+};
+
 struct Object_00134880 {
     char unknown_000[0x234];
     unsigned char columns[0x318];
@@ -51,7 +54,6 @@ struct Object_00134880 {
 
     int func_00135710(int id, int value, int row);
     int func_00135800(int id, int page, int value, int back, int port);
-    int func_00136350(int port, int id, int value);
     void func_001358B0(int port);
 };
 
@@ -78,7 +80,14 @@ void Object_00134880::func_001358B0(int port)
         direction = 2;
     }
     if (direction != 0) {
-        ((Object_00070850 *)this)->func_00070960(3);
+        // FAKEMATCH: both directions make the same call. Retail holds `this` in esi and `port` in edi and sets ecx
+        // before it pushes the 3 (0x13595C `mov ecx, esi`, 0x13595E `push 3`); one plain call swaps the registers
+        // and the push. The second `this` of the merged arm is what gives `this` esi.
+        if (direction == 1) {
+            ((Object_00070850 *)this)->func_00070960(3);
+        } else {
+            ((Object_00070850 *)this)->func_00070960(3);
+        }
         unsigned int column = slots[port].column;
         if (column >= 5) {
             int page;
@@ -100,7 +109,7 @@ void Object_00134880::func_001358B0(int port)
             slots[port].value_18 = column;
             slots[port].values[column] = value;
             slots[port].value_0c = value;
-            func_00136350(port, id, value);
+            ((Object_00136270 *)this)->func_00136350(port, id, value);
             rows[port].values[column] = value;
             rows[port].ids[column] = id;
             return;
