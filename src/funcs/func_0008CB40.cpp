@@ -1,4 +1,3 @@
-/* fuzzy: 99.7 */
 struct Vector3 {
     float x;
     float y;
@@ -26,6 +25,14 @@ struct Path_0008CB40 {
     int base;
     int count;
 };
+
+// The point at `t` between two points.
+inline void interpolate(Vector3 *out, const Vector3 &a, const Vector3 &b, const float &t)
+{
+    out->x = (b.x - a.x) * t + a.x;
+    out->y = (b.y - a.y) * t + a.y;
+    out->z = (b.z - a.z) * t + a.z;
+}
 
 // The player (object 0x2c).
 struct Object_000A1C50 {
@@ -92,11 +99,11 @@ struct Object_000A1C50 {
                 segment_be4 = seg;
                 func_0007EDC0(&pts[0], base, seg - 1, count);
                 func_0007EDC0(&pts[1], base, seg, count);
-                out->x = (pts[1].x - pts[0].x) * distOnSeg_be8 + pts[0].x;
-                out->y = (pts[1].y - pts[0].y) * distOnSeg_be8 + pts[0].y;
-                out->z = (pts[1].z - pts[0].z) * distOnSeg_be8 + pts[0].z;
-                diff.x = pts[0].x - pts[1].x;
-                diff.z = pts[0].z - pts[1].z;
+                interpolate(out, pts[0], pts[1], distOnSeg_be8);
+                float dx = pts[0].x - pts[1].x;
+                float dz = pts[0].z - pts[1].z;
+                diff.x = dx;
+                diff.z = dz;
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
             if (seg > 0 && seg < count)
@@ -147,11 +154,11 @@ struct Object_000A1C50 {
                 segment_be4 = seg;
                 func_0007EDC0(&pts[0], base, seg - 1, count);
                 func_0007EDC0(&pts[1], base, seg, count);
-                out->x = (pts[1].x - pts[0].x) * distOnSeg_be8 + pts[0].x;
-                out->y = (pts[1].y - pts[0].y) * distOnSeg_be8 + pts[0].y;
-                out->z = (pts[1].z - pts[0].z) * distOnSeg_be8 + pts[0].z;
-                diff.x = pts[1].x - pts[0].x;
-                diff.z = pts[1].z - pts[0].z;
+                interpolate(out, pts[0], pts[1], distOnSeg_be8);
+                float dx = pts[1].x - pts[0].x;
+                float dz = pts[1].z - pts[0].z;
+                diff.x = dx;
+                diff.z = dz;
                 angle = func_0014C7D0(diff.x, diff.z);
             } while (remain > segLen || remain < 0.0f);
             if (seg > 0 && seg < count)
