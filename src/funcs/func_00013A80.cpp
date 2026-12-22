@@ -1,6 +1,6 @@
 void func_00065C80();
 void func_000659C0();
-void func_0015FA20();
+__int64 func_0015FA20();
 unsigned long func_0015FA10();
 void func_00011C90_14();
 
