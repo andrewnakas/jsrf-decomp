@@ -1,4 +1,4 @@
-/* fuzzy: 89.3 */
+/* fuzzy: 95.3 */
 struct Vector3 {
     float x;
     float y;
@@ -154,6 +154,12 @@ struct Object_00016200 {
                       int argument, int skip);
 };
 
+// Whether a distance is less than the radius.
+inline int Within(float a, float b)
+{
+    return a < b;
+}
+
 // The capsule version of func_00018260 / func_0001B5C0: tests the segment from -> to with `radius` against the
 // model's faces whose flags meet the mask. `argument` is really a Vector3 * (all callers pass 0): when set, it replaces
 // `from` as the origin whose foot decides the front side. A face whose triangle the segment crosses inside is hit with
@@ -164,8 +170,10 @@ struct Object_00016200 {
 // flagged 0x1000 become floor (2) or wall (4) by their normal. Returns 1 when anything was hit.
 // Retail passes the address of the `to` parameter itself to func_0014C4C0 (0x1C0E9 / 0x1CC57: `lea edx, [esp+0x154]`
 // after one push), kept here as `(Vector3 *)&to`; the second list's near test skips the distance checks the first
-// list makes (0x1D037 / 0x1D05D). Not matching: register and stack slot allocation (retail keeps the model in memory
-// in the first loop and computes i * 0x134 in the second).
+// list makes (0x1D037 / 0x1D05D). Most near tests go through a small inline: with it the registers and stack
+// slots of the second list's loop follow retail, but for one reload at 0x1D548. Not matching: registers in the first
+// block of the first loop (0x1BF40 to 0x1C010: retail reads the model from memory there) and at its end (0x1C98B to
+// 0x1C9B0).
 int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3 *to, float radius, Hit_00018260 *hit,
                                    int mask, int argument, int skip)
 {
@@ -195,8 +203,10 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
     Vector3 onEdge;
     Vector3 nearSegment;
     float distance;
-    float fromDistance;
+    float depth;
+    unsigned int k;
     float toDistance;
+    float fromDistance;
     int found;
     unsigned int i;
     for (i = 0; i < model->count; i++) {
@@ -212,10 +222,10 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
             func_0014B910(&model->faces[i].edges[1], &model->faces[i].corners[1], &model->faces[i].corners[2]);
             func_0014B910(&model->faces[i].edges[2], &model->faces[i].corners[2], &model->faces[i].corners[0]);
         }
-        Triangle_0006F8C0 *triangle = &model->faces[i].triangle;
         corners[0] = &model->faces[i].corners[0];
         corners[1] = &model->faces[i].corners[1];
         corners[2] = &model->faces[i].corners[2];
+        Triangle_0006F8C0 *triangle = &face->triangle;
         fromDistance = func_0014BD00(&fromFoot, from, triangle);
         toDistance = func_0014BD00(&toFoot, to, triangle);
         func_0014BD00(&originFoot, &origin, triangle);
@@ -234,7 +244,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     distance = fromDistance + radius;
                 found = 1;
             } else {
-                for (unsigned int k = 0; k < 3; k++) {
+                for (k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->faces[i].edges[k];
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
@@ -244,7 +254,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
+                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -252,8 +262,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                             found = 1;
                         }
                     }
-                    if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                    if (Within(func_0014B860(&onEdge, from, edge), radius) && func_0014B800(edge, &onEdge)) {
+                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -262,7 +272,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, to, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, to, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -270,14 +280,15 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                             found = 1;
                         }
                     }
-                    if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
+                    if (Within(func_0014B860(&onEdge, corners[k], &segment), radius) &&
+                        func_0014B800(&segment, &onEdge)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
                         plane.point.x = to->x;
                         plane.point.y = to->y;
                         plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
+                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -288,14 +299,14 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 }
             }
         } else {
-            if (!(fromDistance < radius) && !(toDistance < radius))
+            if (!Within(fromDistance, radius) && !Within(toDistance, radius))
                 continue;
-            if (func_0014BCB0(triangle, &toFoot) && toDistance < radius) {
+            if (func_0014BCB0(triangle, &toFoot) && Within(toDistance, radius)) {
                 found = 1;
                 distance = radius - toDistance;
             }
-            if (func_0014BCB0(triangle, &fromFoot) && fromDistance < radius) {
-                float depth = radius - fromDistance;
+            if (func_0014BCB0(triangle, &fromFoot) && Within(fromDistance, radius)) {
+                depth = radius - fromDistance;
                 if (found) {
                     distance = func_0014C850(distance, depth);
                 } else {
@@ -304,10 +315,10 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 }
             }
             if (!found) {
-                for (unsigned int k = 0; k < 3; k++) {
+                for (k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->faces[i].edges[k];
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -316,7 +327,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&nearSegment, to, edge) < radius && func_0014B800(edge, &nearSegment)) {
-                        float depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
+                        depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -324,8 +335,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                             found = 1;
                         }
                     }
-                    if (func_0014C530(from, corners[k]) < radius) {
-                        float depth = func_00018870(corners[k], from, &triangle->normal, radius);
+                    if (Within(func_0014C530(from, corners[k]), radius)) {
+                        depth = func_00018870(corners[k], from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -334,7 +345,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(to, corners[k]) < radius) {
-                        float depth = func_00018870(corners[k], to, &triangle->normal, radius);
+                        depth = func_00018870(corners[k], to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -343,7 +354,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
-                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
+                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -353,7 +364,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
-                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -410,10 +421,10 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     continue;
             }
         }
-        Triangle_0006F8C0 *triangle = &model->quads[i].triangle;
         corners[0] = &model->quads[i].points[3];
         corners[1] = &model->quads[i].points[4];
         corners[2] = &model->quads[i].points[5];
+        Triangle_0006F8C0 *triangle = &model->quads[i].triangle;
         fromDistance = func_0014BD00(&fromFoot, from, triangle);
         toDistance = func_0014BD00(&toFoot, to, triangle);
         func_0014BD00(&originFoot, &origin, triangle);
@@ -432,7 +443,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     distance = fromDistance + radius;
                 found = 1;
             } else {
-                for (unsigned int k = 0; k < 3; k++) {
+                for (k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->quads[i].edges[k];
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
@@ -442,7 +453,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
+                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -451,7 +462,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -460,7 +471,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, to, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, to, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -468,14 +479,15 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                             found = 1;
                         }
                     }
-                    if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
+                    if (Within(func_0014B860(&onEdge, corners[k], &segment), radius) &&
+                        func_0014B800(&segment, &onEdge)) {
                         Plane_0001BE50 plane = *(Plane_0001BE50 *)triangle;
                         plane.point.x = to->x;
                         plane.point.y = to->y;
                         plane.point.z = to->z;
                         plane.distance = func_0014C800(&plane.point, &plane.normal);
                         float base = func_0014BD00(0, &nearSegment, &plane);
-                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
+                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius) + base;
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -486,14 +498,14 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 }
             }
         } else {
-            if (!(fromDistance < radius) && !(toDistance < radius))
+            if (!Within(fromDistance, radius) && !Within(toDistance, radius))
                 continue;
             if (func_0014BCB0(triangle, &toFoot)) {
                 found = 1;
                 distance = radius - toDistance;
             }
             if (func_0014BCB0(triangle, &fromFoot)) {
-                float depth = radius - fromDistance;
+                depth = radius - fromDistance;
                 if (found) {
                     distance = func_0014C850(distance, depth);
                 } else {
@@ -502,10 +514,10 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                 }
             }
             if (!found) {
-                for (unsigned int k = 0; k < 3; k++) {
+                for (k = 0; k < 3; k++) {
                     Segment_0006F8C0 *edge = &model->quads[i].edges[k];
                     if (func_0014B860(&onEdge, from, edge) < radius && func_0014B800(edge, &onEdge)) {
-                        float depth = func_00018870(&onEdge, from, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -513,8 +525,8 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                             found = 1;
                         }
                     }
-                    if (func_0014B860(&nearSegment, to, edge) < radius && func_0014B800(edge, &nearSegment)) {
-                        float depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
+                    if (Within(func_0014B860(&nearSegment, to, edge), radius) && func_0014B800(edge, &nearSegment)) {
+                        depth = func_00018870(&nearSegment, to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -523,7 +535,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(from, corners[k]) < radius) {
-                        float depth = func_00018870(corners[k], from, &triangle->normal, radius);
+                        depth = func_00018870(corners[k], from, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -532,7 +544,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014C530(to, corners[k]) < radius) {
-                        float depth = func_00018870(corners[k], to, &triangle->normal, radius);
+                        depth = func_00018870(corners[k], to, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -541,7 +553,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                         }
                     }
                     if (func_0014B860(&onEdge, corners[k], &segment) < radius && func_0014B800(&segment, &onEdge)) {
-                        float depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
+                        depth = func_00018870(corners[k], &onEdge, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
@@ -551,7 +563,7 @@ int Object_00016200::func_0001BE50(Model_00018260 *model, Vector3 *from, Vector3
                     }
                     if (func_0014BE90(&onEdge, &nearSegment, edge, &segment) < radius && func_0014B800(edge, &onEdge) &&
                         func_0014B800(&segment, &nearSegment)) {
-                        float depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
+                        depth = func_00018870(&onEdge, &nearSegment, &triangle->normal, radius);
                         if (found) {
                             distance = func_0014C850(distance, depth);
                         } else {
