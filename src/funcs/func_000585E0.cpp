@@ -1,4 +1,3 @@
-/* fuzzy: 94.3 */
 /* sym: ??0Object_0004FC40@@QAE@PAUNode@@HIPAUList_00058240@@HHHH@Z = 0x00058240 */
 /* sym: ??0Object_00050170@@QAE@PAUNode@@HI@Z = 0x00055CA0 */
 /* sym: ??0Object_00050320@@QAE@PAUNode@@HI@Z = 0x00050270 */
@@ -548,8 +547,6 @@ struct Object_0004ABA0 : Node {
 // Runs script event `index` of `entries` once its conditions hold. Kinds 0x2c-0x39 also start a load when none runs
 // (remembered at +0x238/+0x23c for func_0005B570); the main switch handles kinds 0x3a-0xd7, and every handled kind
 // but a few sets the event's flags at the end.
-// Not matching: ten instructions differ only in the order of the two registers of an address: the `0x544` lea of
-// cases 0x49/0x5a (retail base first) and the `pairIds` element addresses of cases 0x62/0x63 (retail table first).
 void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
 {
     unsigned int slot;
@@ -832,8 +829,16 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         break;
     }
     case 0x4f: {
+        // FAKEMATCH: two steers in this case, neither leaves code; both set the order of base and index in later
+        // addresses, which VC7 picks from what it has already seen in the function.
+        // 1. The self-assignment of pairIds: `[base+index]` for the pairIds elements in cases 0x62 and 0x63, as retail
+        //    has from 0x59C39 to 0x59DAD.
+        // 2. The eight named arguments (event, placed, stored, mode, same, next, limit, low): `[eax+ecx+0x544]` in cases
+        //    0x49 and 0x5A, as retail has at 0x59165 and 0x592EC. Retail still has `[ecx+eax+0x544]` here (0x58FAB).
+        pairIds[entries[index].a].count = pairIds[entries[index].a].count;
         slot = entries[index].a;
-        data_0022FCE0->func_000127C0(slot + 0x2d, entries[index].b);
+        int event = entries[index].b;
+        data_0022FCE0->func_000127C0(slot + 0x2d, event);
         Places_000585E0 *all = (Places_000585E0 *)data_0022FCE0->func_000128C0(0xb);
         Place_000585E0 *place = &places[slot];
         *place = all->places[slot];
@@ -847,17 +852,24 @@ void Object_0004ABA0::func_000585E0(Entry_0005BA00 *entries, unsigned int index)
         place->unknown_2c = 0;
         place->finish = 0;
         all->places[slot] = *place;
-        data_0022FCE0->func_000127C0(slot + 0x6d, (int)place);
-        data_0022FCE0->func_000127C0(slot + 0x8d, (int)position);
+        int placed = (int)place;
+        data_0022FCE0->func_000127C0(slot + 0x6d, placed);
+        int stored = (int)position;
+        data_0022FCE0->func_000127C0(slot + 0x8d, stored);
         if (level->unknown_1c) {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
+            int mode = entries[index].d;
+            data_0022FCE0->func_000127C0(slot + 0xad, mode);
         } else if (entries[index].d < 0) {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d);
+            int same = entries[index].d;
+            data_0022FCE0->func_000127C0(slot + 0xad, same);
         } else {
-            data_0022FCE0->func_000127C0(slot + 0xad, entries[index].d + 4);
+            int next = entries[index].d + 4;
+            data_0022FCE0->func_000127C0(slot + 0xad, next);
         }
-        data_0022FCE0->func_000127C0(slot + 0xed, entries[index].e - 1);
-        data_0022FCE0->func_000127C0(slot + 0x10d, entries[index].halves & 0xffff);
+        int limit = entries[index].e - 1;
+        data_0022FCE0->func_000127C0(slot + 0xed, limit);
+        int low = entries[index].halves & 0xffff;
+        data_0022FCE0->func_000127C0(slot + 0x10d, low);
         data_0022FCE0->func_000127C0(slot + 0x12d, 0);
         data_0022FCE0->func_000127C0(slot + 0xcd, entries[index].halves >> 16);
         data_001EFFB0.func_00039D80(entries[index].values, entries[index].count);
