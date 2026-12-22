@@ -1,9 +1,7 @@
-/* fuzzy: 96.4 */
 struct Vector3 {
     float x;
     float y;
     float z;
-    void clear() { x = 0; y = 0; z = 0; }
 };
 
 // A face: a point on it, its distance and its normal (+0x10).
@@ -200,7 +198,9 @@ struct Object_000A1C50 {
         value_194 = 0;
         value_198 = 0;
         value_19c = 0;
-        value_1ac.clear();
+        value_1ac.x = 0;
+        value_1ac.y = 0;
+        value_1ac.z = 0;
     }
 };
 
@@ -431,12 +431,12 @@ int Object_000A1C50::func_0008F070(int *result, Vector3 *target)
                     }
                 }
                 if (!behind) {
+                    state = 3;
                     angle_cc0 = heading;
-                    position = back;
                     angle_b68 = angle_ac0;
+                    position = back;
                     plane_b70 = plane_ea4;
                     wall_b6c = &plane_b70;
-                    state = 3;
                 }
             }
         }
