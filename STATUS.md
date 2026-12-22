@@ -81,7 +81,8 @@ matches all ten.
 of the ten functions has one, so they match with or without it. A function that only matches under another
 set is evidence for a per-file flag: see RULES.md.
 
-`/Oy-` is allowed per file (2026-11-20), but only `0xC3A60` still needs it. Eleven game functions open a frame pointer
+`/Oy-` is allowed per file (2026-11-20). Four engine functions need it (`0x14DB70`, `0x154420`, `0x159890`, `0x15B240`),
+and one game function (`0xC3A60`). Eleven game functions open a frame pointer
 (`push ebp; mov ebp, esp`) with no stack alignment, while their neighbours have none. For ten of them the cause was found
 on 2026-12-22: a global aligned to 8 or more is in use. The pinned compiler then keeps `ebp` in a function that reads
 its parameters, under the pinned flags. `0x14370`, `0x47160`, `0x47230`, `0xA6DC0`, `0xD27F0`, `0xE45D0` and `0xEDC30` all
