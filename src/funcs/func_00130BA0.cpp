@@ -1,4 +1,3 @@
-/* fuzzy: 56.9 */
 // The engine's random number.
 unsigned int func_0014C2B0();
 
@@ -98,7 +97,22 @@ void Object_00120420::func_00130BA0()
             }
             drops[i].life += spread;
             drops[i].size = data_0022C520[brush];
-            drops[i].fresh = 1;
+            // FAKEMATCH: every arm is the same and the tests compare nothing useful. Retail loads `brush` into eax at
+            // 0x130D0E and never uses it, which is what is left of a branch whose arms were merged. The first test
+            // names the address of the drop's x: it keeps that pointer (ebp, 0x130BEF) alive past `spread`, which
+            // retail puts in ebx (0x130CC9), and gives `this` esi.
+            if (brush == (int)&drops[i].x)
+            {
+                drops[i].fresh = 1;
+            }
+            else if (brush == 3)
+            {
+                drops[i].fresh = 1;
+            }
+            else
+            {
+                drops[i].fresh = 1;
+            }
             drops[i].count = 1;
             drops[i].age = 0;
             drops[i].red = red;
