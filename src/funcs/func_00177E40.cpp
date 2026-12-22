@@ -1,4 +1,4 @@
-/* fuzzy: 98.1 */
+void *__cdecl operator new(unsigned int size);
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -33,7 +33,9 @@ struct Object_00175AD0 {
         }
     };
 
-    Node *func_00177B50(Node *next, Node *previous, const Value &value);
+    // FAKEMATCH: kept out of line (retail calls it at 0x177F22), as in its own unit; with the body in view the compiler
+    // knows that the call only reads the value.
+    __declspec(noinline) Node *func_00177B50(Node *next, Node *previous, const Value &value);
     void func_00177D00(unsigned int count);
     iterator func_0016E2C0(iterator first, iterator last) throw();
 
@@ -116,11 +118,9 @@ long __stdcall Object_001E3FE4::func_00177E40(void *argument)
                     Object_00175AD0::Value split;
                     UInt64 start;
                     start.quad = it->value.start.quad;
-                    UInt64 end;
-                    end.quad = range->end.quad;
                     split.start.quad = it->value.end.quad;
-                    split.end.quad = end.quad;
-                    it->value.end.quad = start.quad;
+                    split.end.quad = range->end.quad;
+                    it->value.end = start;
                     it = list.insert(it, split);
                 } else {
                     if (it->value.start.quad > range->start.quad && it->value.start.quad < range->end.quad)
@@ -136,4 +136,16 @@ long __stdcall Object_001E3FE4::func_00177E40(void *argument)
         return 0x80070057;
     }
     return 0x800401f0;
+}
+
+// Makes a node linked to the given neighbours and holding a copy of the value (as in its own unit).
+Object_00175AD0::Node *Object_00175AD0::func_00177B50(Node *next, Node *previous, const Value &value)
+{
+    Node *node = (Node *)operator new(sizeof(Node));
+    if (node) {
+        node->next = next;
+        node->previous = previous;
+        node->value = value;
+    }
+    return node;
 }
