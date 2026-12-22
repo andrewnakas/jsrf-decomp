@@ -1,9 +1,13 @@
-/* fuzzy: 93.2 */
 /* sym: ?func_00011C90_2@Object_00050B70@@UAEXXZ = 0x00055DD0 */
 /* sym: ??0Object_00050C90@@QAE@PAUNode@@HIPBUVector3@@1PBH@Z = 0x00050BD0 */
 /* sym: ??0Object_00012170@@QAE@PAUNode@@HI@Z = 0x00012170 */
 /* sym: ??1Object_00050D20@@UAE@XZ = 0x00050D20 */
 /* sym: ?func_00011C80_1@Object_00050D20@@UAEXH@Z = 0x00050D30 */
+/* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
+/* sym: ??1Node@@UAE@XZ = 0x00011000 */
+/* sym: ??1Object_00050C90@@UAE@XZ = 0x00050C90 */
+/* sym: ?func_00011C90_2@Object_00050C90@@UAEXXZ = 0x00050CA0 */
+/* sym: ?func_00011C80_1@Object_00050C90@@UAEXH@Z = 0x00050CC0 */
 struct Vector3 {
     float x;
     float y;
@@ -77,10 +81,29 @@ struct Object_00050D20 : Object_00012170 {
     int unknown_98;
 };
 
-struct Object_00050C90 : Node {
-    Object_00050C90(Node *owner, int id, unsigned int flags, const Vector3 *first, const Vector3 *second, const int *angles);
+struct Model_00050CC0 {
+    virtual void slot0();
+    virtual void slot1();
+    virtual void slot2();
+    virtual void slot3();
+    virtual void slot4();
+    virtual void slot5(int first, int second);
+};
 
-    char unknown_44[0x34];
+void *func_00025700(unsigned int index, int first, int second, int third);
+
+struct Object_00050C90 : Node {
+    Object_00050C90(Node *owner, int id, unsigned int flags, const Vector3 *position, const Vector3 *velocity,
+                    const int *angles);
+    virtual ~Object_00050C90();
+    virtual void func_00011C90_2();
+    virtual void func_00011C80_1(int argument);
+
+    Vector3 velocity;
+    int spin[3];
+    int angles[3];
+    Model_00050CC0 *model;
+    Vector3 position;
 };
 
 struct Object_000800D0 {
@@ -174,4 +197,21 @@ void Object_00050B70::func_00011C90_2()
         part->func_000800D0(0xc0);
         break;
     }
+}
+
+// Rides along: the body of src/funcs/func_00050BD0.cpp.
+Object_00050C90::Object_00050C90(Node *owner, int id, unsigned int flags, const Vector3 *position,
+                                 const Vector3 *velocity, const int *angles)
+    : Node(owner, id, flags)
+{
+    this->flags |= 4;
+    this->position = *position;
+    this->velocity = *velocity;
+    spin[0] = 0;
+    spin[1] = 0;
+    spin[2] = 0;
+    this->angles[0] = angles[0];
+    this->angles[1] = angles[1];
+    this->angles[2] = angles[2];
+    model = (Model_00050CC0 *)func_00025700(0xb, 0, 1, 0);
 }
