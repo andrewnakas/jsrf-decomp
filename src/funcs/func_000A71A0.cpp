@@ -1,4 +1,3 @@
-/* fuzzy: 93.7 */
 struct Vector3 {
     float x, y, z;
 };
@@ -20,6 +19,14 @@ struct Condition_000A6400 {
     int value;
 };
 
+inline int shapesClear(Table_00065F10 *table, int *indices, unsigned int count)
+{
+    if (table) {
+        return !data_001FB820.func_00065F10(table, indices, count);
+    }
+    return 1;
+}
+
 struct Cell_000A6DC0;
 int func_0004A6F0(Vector3 *point, Cell_000A6DC0 *cell);
 
@@ -34,13 +41,17 @@ struct Cell_000A6DC0 {
     unsigned int shapeCount;
     char unknown_bc[0x14];
     inline int checkShapes(Table_00065F10 *table) {
-        if (table) {
-            return !data_001FB820.func_00065F10(table, shapeIndices, shapeCount);
-        }
-        return 1;
+        return shapesClear(table, shapeIndices, shapeCount);
     }
     inline int contains(Vector3 *pos) {
-        return func_0004A6F0(pos, this);
+        int inside;
+        // FAKEMATCH: the one-pass loop emits no code; it only makes the compiler keep `this` in edi and the cell in esi
+        // for the whole function, as retail does (0xA71A8 push edi / 0xA71AB mov edi, ecx, cell in esi at 0xA7310).
+        // Without it the code is the same with esi and edi swapped.
+        for (int pass = 0; pass < 1; pass++) {
+            inside = func_0004A6F0(pos, this);
+        }
+        return inside;
     }
 };
 
@@ -210,7 +221,7 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
                 }
             }
             for (unsigned int i = 0; i < section->cell_count; i++) {
-                if (section->cells[i].contains(&target->position)) {
+                if (func_0004A6F0(&target->position, &section->cells[i])) {
                     Cell_000A6DC0 *cell = &section->cells[i];
                     if (cell->checkShapes(table) && cell->kind == 3) {
                         pad->buttons |= 2;
@@ -257,10 +268,10 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
             activeRoute = 0;
             return;
         check_action:
-            Cell_000A6DC0 *cell = section->cells;
-            for (unsigned int i = 0; i < section->cell_count; i++, cell++) {
+            for (unsigned int i = 0; i < section->cell_count; i++) {
+                Cell_000A6DC0 *cell = &section->cells[i];
                 if (cell->kind == 3 && cell->contains(&target->position)) {
-                    if (cell->checkShapes(table)) {
+                    if (shapesClear(table, cell->shapeIndices, cell->shapeCount)) {
                         pad->buttons |= 2;
                         return;
                     }
