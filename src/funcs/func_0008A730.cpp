@@ -1,4 +1,3 @@
-/* fuzzy: 90.8 */
 struct Vector3 {
     float x;
     float y;
@@ -118,8 +117,9 @@ int Object_000A1C50::func_0008A730(Target_0008E380 *target)
         if (func_0014C800(&forward, &target->vec_08) < 0.0f) {
             switch (target->subKind & 0xff) {
             case 1:
-                yaw_c54 = func_0004A7A0(target->dir.x, target->dir.z);
                 result = 0;
+                yaw_c54 = func_0004A7A0(target->dir.x, target->dir.z);
+                goto done;
                 break;
             case 2:
                 result = 6;
@@ -156,5 +156,6 @@ int Object_000A1C50::func_0008A730(Target_0008E380 *target)
         }
         break;
     }
+done:
     return result;
 }

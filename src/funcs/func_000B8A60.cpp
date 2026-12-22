@@ -1,4 +1,3 @@
-/* fuzzy: 95.0 */
 struct Node {
     virtual ~Node();
 
@@ -217,6 +216,7 @@ struct Object_000B9960 : Node {
 void Object_000B9960::func_000B8A60()
 {
     float extent[2];
+    int still = 1;
     switch (state)
     {
     case 0:
@@ -226,6 +226,7 @@ void Object_000B9960::func_000B8A60()
         value_35c.x = direction.x;
         value_35c.y = direction.y;
         value_35c.z = direction.z;
+        state = 1;
         velocity.x = 0;
         velocity.z = 0;
         velocity.y = 0;
@@ -237,7 +238,6 @@ void Object_000B9960::func_000B8A60()
         value_44 = 0;
         value_124 = 0;
         value_128 = 0;
-        state = 1;
         alpha = 0xff;
         shape.unknown_00 = 0xf;
         mesh.parts->sphere.center.x = value_350.x;
@@ -291,7 +291,6 @@ void Object_000B9960::func_000B8A60()
         direction.x += velocity.x;
         direction.y += velocity.y;
         direction.z += velocity.z;
-        int still = 1;
         if (!(entry.flags & 0x1000000))
         {
             if (func_0014C7F0(velocity.z) >= entry.rollLimit)
@@ -335,7 +334,17 @@ void Object_000B9960::func_000B8A60()
                 }
                 else
                 {
-                    spin[2] = Angle(entry.pitch);
+                    // FAKEMATCH: the two equal arms steer which registers `still` and the constants get; the test itself
+                    // leaves no code. Retail keeps `still` in edi from the entry (`mov edi, 1` at 0xB8A6D); with one plain
+                    // store it goes to ebx.
+                    if (still)
+                    {
+                        spin[2] = Angle(entry.pitch);
+                    }
+                    else
+                    {
+                        spin[2] = Angle(entry.pitch);
+                    }
                 }
             }
             int diff = -spin[1] - Angle(-entry.yaw);
