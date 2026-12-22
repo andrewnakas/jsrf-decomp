@@ -1,4 +1,3 @@
-/* fuzzy: 91.4 */
 struct Game {
     void *func_000128C0(int id);
 };
@@ -423,7 +422,7 @@ void Object_00127E60::func_0012A640()
             case 20:
             case 21: {
                 func_001BAA00();
-                func_001BAA60(menu->value_bd0 - x, menu->value_bd4 - y, menu->value480());
+                func_001BAA60(menu->value_bd0 - x, menu->value_bd4 - y, menu->value_480);
                 Light_00046920 light;
                 data_001F93C8.func_00046920(&light);
                 light.value_50 = 0;
@@ -436,8 +435,11 @@ void Object_00127E60::func_0012A640()
                 data_001F93C8.func_00046740(&light);
                 data_001F93C8.func_00046940(0);
                 menu->models[i]->flags &= ~1;
+                // FAKEMATCH: a volatile read keeps this load before the test, where retail has it (0x12AAD4 `mov ecx`,
+                // then 0x12AADB `je`); a plain read is moved into the branch and takes edx away from the colour.
+                Model_00133370 *model = *(Model_00133370 *volatile *)&menu->models[i];
                 if (i != 19) {
-                    menu->models[i]->func_00047F40(0xff000000 | menu->red << 16 | menu->green << 8 | menu->blue);
+                    model->func_00047F40(0xff000000 | menu->red << 16 | menu->green << 8 | menu->blue);
                 }
                 menu->models[i]->mode = 0;
                 if (i == 20) {
@@ -503,20 +505,22 @@ void Object_00127E60::func_0012A640()
             case 9:
             case 11:
             case 13:
-            case 15:
+            case 15: {
                 func_001BA9C0();
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
                 menu->models[i]->mode = 0;
                 menu->models[i]->flags &= ~1;
+                Model_00133370 *model = menu->models[i];
                 if (value_44 == 3) {
-                    menu->models[i]->func_00047F40(0xff606060);
+                    model->func_00047F40(0xff606060);
                 } else {
-                    menu->models[i]->func_00047F40(-1);
+                    model->func_00047F40(-1);
                 }
                 menu->models[i]->slot5(0, 0);
                 data_00251D6C->slot33(0.0f);
                 break;
+            }
             case 64:
             case 66:
             case 68:
@@ -524,22 +528,24 @@ void Object_00127E60::func_0012A640()
             case 74:
             case 76:
             case 78:
-            case 80:
+            case 80: {
                 func_001BA9C0();
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
                 menu->models[i]->mode = 0;
                 menu->models[i]->flags &= ~1;
+                Model_00133370 *model = menu->models[i];
                 if (menu->scene == 3) {
                     if (value_12c == 0 && i != 70) {
-                        menu->models[i]->func_00047F40(0xff606060);
+                        model->func_00047F40(0xff606060);
                     }
                 } else {
-                    menu->models[i]->func_00047F40(-1);
+                    model->func_00047F40(-1);
                 }
                 menu->models[i]->slot5(0, 0);
                 data_00251D6C->slot33(0.0f);
                 break;
+            }
             case 4:
             case 6:
             case 8:

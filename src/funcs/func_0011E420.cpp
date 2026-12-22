@@ -1,4 +1,3 @@
-/* fuzzy: 90.2 */
 /* sym: ?func_00011C80@Object_0011E2A0@@UAEXH@Z = 0x0011E420 */
 struct Node {
     Node(Node *owner, int id, unsigned int flags);
@@ -288,24 +287,30 @@ void Object_0011E2A0::func_00011C80(int pass)
         if (current == 0) {
             func_0003D5D0(240.0f, 374.0f, 1.1f, 0xffffffff, 0.8f, 0.8f, data_001F9754[data_001FC724.func_00043700()][8]);
         } else {
-            unsigned short *name = list->func_00067A20(current)->name;
-            if (name[0] == 0) {
+            Block_00067A20 *item = list->func_00067A20(current);
+            unsigned short *p = item->name;
+            if (*p == 0) {
                 func_0003D5D0(240.0f, 374.0f, 1.1f, 0xffffffff, 0.8f, 0.8f, data_001F9754[data_001FC724.func_00043700()][current - 1]);
             } else {
                 char buffer[64];
                 unsigned int j = 0;
                 int length = 0;
-                unsigned short *p = name;
-                while (*p > 0) {
-                    if (*p > 0xff) {
-                        buffer[length++] = *p >> 8;
-                    }
-                    buffer[length++] = *(char *)p;
-                    if (j >= 31) {
-                        break;
-                    }
-                    p++;
-                    j++;
+                if (*p > 0) {
+                    char *bytes = (char *)item->name;
+                    do {
+                        if (*p > 0xff) {
+                            buffer[length++] = *p >> 8;
+                            buffer[length++] = *bytes;
+                        } else {
+                            buffer[length++] = *bytes;
+                        }
+                        if (j >= 31) {
+                            break;
+                        }
+                        p++;
+                        j++;
+                        bytes = (char *)p;
+                    } while (*p > 0);
                 }
                 buffer[length] = 0;
                 func_0003D5D0(240.0f, 374.0f, 1.1f, 0xffffffff, 0.8f, 0.8f, (int)buffer);
