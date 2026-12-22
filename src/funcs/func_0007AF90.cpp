@@ -145,7 +145,6 @@ void Object_0007AF80::func_00011C90()
     Shot_0007AF80 shot;
     int follow;
     View_00050860 view;
-    View_00050860 out;
     ready = 0;
     ((Object_00011CA0 *)this)->func_00011CA0();
     shot = steps[index].shot;
@@ -179,27 +178,13 @@ void Object_0007AF80::func_00011C90()
         }
     }
     if (steps[index].path) {
-        // FAKEMATCH: `spot` is &steps[index]. The volatile reads load index and steps again although the test above has
-        // just loaded them (0x7B13A, 0x7B143); the equal arms and the one-pass loop put the scaled index in edx before
-        // steps is loaded into eax (0x7B140 lea, 0x7B149 shl, 0x7B14C add).
-        unsigned int at = *(volatile unsigned int *)&index;
-        unsigned int triple;
-        if (at > 4)
-            triple = at * 3;
-        else
-            triple = at * 3;
-        Step_0007AF80 *all = *(Step_0007AF80 *volatile *)&steps;
-        Step_0007AF80 *spot;
-        for (int once = 0; once < 1; once++) {
-            all = (Step_0007AF80 *)((char *)all + triple * 16);
-            spot = all;
-        }
-        if (spot->flags & 0x100) {
-            float length = (float)spot->path->count;
+        View_00050860 out;
+        if (steps[index].flags & 0x100) {
+            float length = (float)steps[index].path->count;
             if (length <= time)
                 time = time - length;
         } else {
-            float last = (float)(spot->path->count - 1);
+            float last = (float)(steps[index].path->count - 1);
             if (last <= time)
                 time = last;
         }
