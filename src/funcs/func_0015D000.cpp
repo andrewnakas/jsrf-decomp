@@ -1,4 +1,5 @@
-/* fuzzy: 92.8 */
+extern "C" void *memset(void *destination, int value, unsigned int size);
+
 struct Surface;
 struct Holder;
 
@@ -48,9 +49,17 @@ long __stdcall Object_001E1640::func_0015D000(unsigned long argument1, unsigned 
                                             unsigned long argument3)
 {
     Sound *sound = (Sound *)argument1;
-    unsigned long size = 0;
-    void *data = 0;
-    unsigned long flags = 0;
+    unsigned long size;
+    void *data;
+    unsigned long flags;
+    // FAKEMATCH: one zero from memset, copied to the three locals: retail stores them from eax (`xor eax, eax` at
+    // 0x0015D017) and still tests the result with `test eax, eax; jl` (0x0015D031). With `= 0` on each the compiler
+    // counts them with the 0 of the compare as one constant across the call and stores immediates
+    unsigned long zero;
+    memset(&zero, 0, sizeof(zero));
+    data = (void *)zero;
+    size = zero;
+    flags = zero;
     long result = func_00159510((Surface **)sound, &data, &size, &flags);
     if (result < 0)
         return result;
