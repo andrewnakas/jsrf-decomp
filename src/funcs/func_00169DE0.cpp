@@ -74,19 +74,11 @@ long __stdcall Object_001E3B00::func_00169DE0(Sound *sound, const Description *d
         if (sound && description && description->size == 0xc) {
             func_0019E4C6(sound);
             this->sound = sound;
-            unsigned int i = 0;
-            if (i < description->count) {
-                do {
-                    result = func_001695A0(&description->parts[i]);
-                    if (0 > result)
-                        break;
-                    i++;
-                } while (i < description->count);
-            } else {
-                // FAKEMATCH: the volatile read takes the result for no parts (0) from the counter's stack slot.
-                // Retail does so: 0x00169E1C stores 0 in [esp+0x14], 0x00169E49 loads edi from it when the
-                // loop is skipped.
-                result = *(volatile unsigned int *)&i;
+            // `result` is not set when there are no parts, as in retail (0x00169E49 loads whatever its slot holds).
+            for (unsigned int i = 0; i < description->count; i++) {
+                result = func_001695A0(&description->parts[i]);
+                if (result < 0)
+                    break;
             }
             if (result < 0)
                 func_0016A5C0(0);
