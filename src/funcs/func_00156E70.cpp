@@ -26,6 +26,15 @@ struct VertexBuffer {
     virtual void __stdcall slot3();
     virtual long __stdcall slot4(void **data, unsigned long flags);
     virtual long __stdcall slot5();
+
+    // Locks the whole buffer; any success counts as 0.
+    long lock(Vertex **vertices)
+    {
+        long hr = slot4((void **)vertices, 0);
+        if (hr < 0)
+            return hr;
+        return 0;
+    }
 };
 
 struct Texture {
@@ -138,16 +147,7 @@ long __stdcall Object_001E141C::func_00156E70(unsigned long first, unsigned long
                     return hr;
                 {
                     Vertex *verts = 0;
-                    // FAKEMATCH: the Lock call runs inside a one-pass flag loop. With it the result is
-                    // compared with the zero register as retail (0x156F29 `cmp eax, edi`, as the hr tests
-                    // at 0x156EBD, 0x156EE3 and 0x156F0D); with a plain call ours tests it (`test eax, eax`).
-                    long locked;
-                    int once = 0;
-                    while (!once) {
-                        locked = vb->slot4((void **)&verts, 0);
-                        once = 1;
-                    }
-                    if (locked >= 0) {
+                    if (vb->lock(&verts) >= 0) {
                         float z = data_00265110->slot34(1.0f);
                         float rhw = data_00265110->slot35(1.0f);
 
