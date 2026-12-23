@@ -1,4 +1,3 @@
-/* fuzzy: 91.7 */
 struct Vector3 {
     float x;
     float y;

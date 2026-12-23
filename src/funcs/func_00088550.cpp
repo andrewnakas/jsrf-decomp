@@ -1,4 +1,3 @@
-/* fuzzy: 90.0 */
 struct Vector3 { float x; float y; float z; };
 float __fastcall func_0014C6B0(const Vector3 *vector);
 void __fastcall func_0014C410(Vector3 *out, const Vector3 *in);
