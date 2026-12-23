@@ -214,8 +214,9 @@ void Object_00120420::func_00131720()
     void *bits;
     cursor->slot4(&bits, 0, 0);
     pixels = (unsigned char *)bits;
+    unsigned int row;
     if (screen == 3) {
-        for (unsigned int row = 0; row < 32; row++) {
+        for (row = 0; row < 32; row++) {
             for (unsigned int column = 0; column < 32; column++) {
                 int offset = row * 0x80 + column * 4;
                 if (data_00229D28[row][column] != 0) {
@@ -232,7 +233,7 @@ void Object_00120420::func_00131720()
             }
         }
     } else {
-        for (unsigned int row = 0; row < 25; row++) {
+        for (row = 0; row < 25; row++) {
             for (unsigned int column = 0; column < 25; column++) {
                 if (column != 24 && row != 24 && data_002291E8[brush][row][column] != 0) {
                     pixels[row * 0x80 + column * 4 + 2] = color[0];

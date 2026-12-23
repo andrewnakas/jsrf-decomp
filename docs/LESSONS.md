@@ -5,7 +5,7 @@ project does about it from day one. Lessons found here are added below as they h
 
 | Lesson | From | Here |
 |---|---|---|
-| Pin the compiler before matching anything | thps64, THUG: no match ever had to be redone because of a compiler change | `xbx.toml` pins `cl` 13.00.9466 and its flags before the first unit; the `toolcheck` gate refuses any other compiler or executable |
+| Pin the compiler before matching anything | thps64, THUG: no match ever had to be redone because of a compiler change | `xbx.toml` pins `cl` 13.00.9254 and its flags before the first unit; the `toolcheck` gate refuses any other compiler or executable |
 | Never mask relocations | thps64, THUG | `xbx match` resolves every relocation against the retail bytes and verifies everything else the object carries (strings, floats, tables, vtables, exception-handling code) at the address retail implies; what it cannot verify fails the unit |
 | The judge is the early bottleneck | THUG: Steward merged one PR per 4–8 minutes while matching ran faster, and newest-first ordering starved old PRs until the queue stalled | Steward judges the oldest PR first; PRs carry up to 20 units; the cheap gates run first |
 | Plan the non-matching tier from the start | THUG: the tier was added after the start, by an owner ruling; it gave complete C++ coverage by day 4 and made fuzzy progress measurable | `src/nonmatching/` exists from the first day, with a score the gate verifies; it is where functions with a custom calling convention go for now |

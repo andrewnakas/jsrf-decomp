@@ -9,8 +9,8 @@ read it before your first PR.
 2. **Your own dump of the game**: Jet Set Radio Future (USA), original Xbox, the standalone release. You need its
    `default.xbe`. The repo contains no game data and nobody will send you any. The tools verify the file by
    sha256 and refuse any other executable.
-3. **Your own licensed copy of Visual C++ 7.0** (Visual Studio .NET 2002): a directory holding its `bin/`,
-   `include/` and `lib/`. Its `cl` must report version 13.00.9466, and `xbx gate toolcheck` compares its files
+3. **Your own licensed copy of Visual C++ 7.0** (Visual Studio .NET Beta 2, June 2001): a directory holding its `bin/`,
+   `include/` and `lib/`. Its `cl` must report version 13.00.9254, and `xbx gate toolcheck` compares its files
    with the checksums recorded in `toolchain/checksums.sha256`. The tools download no compiler.
 4. **Your own GitHub account.** Claims belong to accounts.
 
