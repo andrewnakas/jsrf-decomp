@@ -21,7 +21,7 @@ source, debug and prototype builds and the Xbox Development Kit are off limits: 
 | | |
 |---|---|
 | Target | `default.xbe`, sha256 `fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c`, title id `5345000A`, linked 2002-01-28, Xbox SDK libraries version 1.0.4134 |
-| Compiler | Microsoft Visual C++ 7.0 (`cl` 13.00.9466, from Visual Studio .NET 2002), run under [Wine](https://www.winehq.org/), with the flags pinned in `xbx.toml`. Each contributor uses their own licensed copy; the tools download nothing. |
+| Compiler | Microsoft Visual C++ 7.0 (`cl` 13.00.9254, from Visual Studio .NET Beta 2), run under [Wine](https://www.winehq.org/), with the flags pinned in `xbx.toml`. Each contributor uses their own licensed copy; the tools download nothing. |
 | Function table | `config/functions.csv`: about 9,350 functions (exact counts are in [STATUS.md](STATUS.md)). The headline is the game's own code and the engine code linked with it: about 7,230 functions. The Xbox platform libraries, the C runtime and CRI ADX (`lib:*`) are a separate category. |
 | Progress (2026-11-19) | Clean start: the toolchain is pinned and the first 10 functions are matched (the set the compiler flags were calibrated on). |
 
@@ -87,7 +87,7 @@ cheapest first:
 
 | Gate | Checks |
 |---|---|
-| toolcheck | the judge is the machine it claims to be: the executable has the pinned sha256, every compiler file has its recorded checksum, `cl` reports 13.00.9466, a fixed canary source compiles to the recorded object, and the installed tools are the commit `requirements.txt` pins |
+| toolcheck | the judge is the machine it claims to be: the executable has the pinned sha256, every compiler file has its recorded checksum, `cl` reports 13.00.9254, a fixed canary source compiles to the recorded object, and the installed tools are the commit `requirements.txt` pins |
 | scan | unit files are plain C++ with none of the banned constructs: inline assembly, `__emit`, naked functions, `#pragma` other than `pack`, most `__declspec`, statements that only steer the compiler unless a `// FAKEMATCH:` note explains them (the full list is in [AGENTS.md](AGENTS.md)). Text only: it needs no game file |
 | split | the committed function table is exactly what the tools derive from the executable, and it accounts for every byte of the game's code: rows in order, nothing but padding between them, every direct call landing on a row |
 | match | every unit in `src/funcs/` compiles with the pinned compiler and is a proven match: byte for byte at its address, every relocation resolved against the retail bytes, everything else in its object verified in place. The units must also agree with each other: one name means one address, and one address is declared one way. Units in `src/nonmatching/` must compile, must not match, and must carry the score the tools compute |

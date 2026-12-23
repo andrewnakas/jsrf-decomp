@@ -8,7 +8,7 @@ before your first function.
 
 You turn one function of `default.xbe` (Jet Set Radio Future, original Xbox, NTSC-U standalone release) from
 machine code back into C++ that compiles to **exactly** the same bytes under the pinned compiler (Microsoft
-Visual C++ 7.0, `cl` 13.00.9466, with the flags pinned in `xbx.toml`). One function per file:
+Visual C++ 7.0, `cl` 13.00.9254, with the flags pinned in `xbx.toml`). One function per file:
 `src/funcs/func_XXXXXXXX.cpp` (8 uppercase hex digits: the function's retail address). Nothing else is a
 contribution: the gates judge only unit files in `src/funcs/` and `src/nonmatching/`.
 

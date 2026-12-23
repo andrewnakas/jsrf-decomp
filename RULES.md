@@ -4,7 +4,7 @@
    address), defining exactly that one function in C++ (a free function, member function, constructor,
    destructor or operator). The file is self-contained: it declares the types and prototypes it needs and
    includes only headers already on `main` under `include/`.
-2. It must compile with the pinned compiler (Microsoft Visual C++ 7.0, `cl` 13.00.9466, the flags pinned in
+2. It must compile with the pinned compiler (Microsoft Visual C++ 7.0, `cl` 13.00.9254, the flags pinned in
    `xbx.toml`) to the retail bytes at its address: the `match` gate. Nothing is masked. Every relocation is
    resolved against the retail bytes, and everything else the object would put in the image is compared at the
    address the retail code implies. Anything in the object that cannot be verified fails the unit. A file may

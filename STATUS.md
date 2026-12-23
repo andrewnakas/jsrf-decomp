@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | Target | `default.xbe` verified: sha256 `fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c`, title id `5345000A`, linked 2002-01-28, Xbox SDK libraries version 1.0.4134 |
-| Toolchain | Pinned: Microsoft Visual C++ 7.0 (`cl` 13.00.9466) under Wine, with the flags in `xbx.toml`. The compiler's files are recorded by checksum in `toolchain/checksums.sha256`. The `xbx` tools are pinned by commit in `requirements.txt`. |
+| Toolchain | Pinned: Microsoft Visual C++ 7.0 (`cl` 13.00.9254) under Wine, with the flags in `xbx.toml`. The compiler's files are recorded by checksum in `toolchain/checksums.sha256`. The `xbx` tools are pinned by commit in `requirements.txt`. |
 | Units | 10 matched (`src/funcs/`), 0 non-matching (`src/nonmatching/`): the calibration set below |
 | Merging | Steward with five gates (toolcheck, scan, split, match, build). No AI takes part. |
 
@@ -89,10 +89,24 @@ its parameters, under the pinned flags. `0x14370`, `0x47160`, `0x47230`, `0xA6DC
 use the scratch block at `0x231D40`; declared aligned, they match without `/Oy-`, and so do the 11 other matched functions
 that use it. `0x23F20`, `0x50690` and `0xA2960` match in the same way with one of their own globals aligned (which one is
 inferred). A unit may ask for `/* cflags: /Oy- */` only if it matches with it and not without: try an aligned global first.
-`0x3A920` (open) uses the scratch block too and has the frame, but shifted, which the pinned compiler does not do when
-aligned data is in use.
+`0x3A920` uses the scratch block too and has the frame, but shifted: see below.
 (20 other functions open a frame and align the stack, 19 with `and esp, -8` and `0x15520` with `and esp, -32`:
 that comes from aligned locals under the pinned flags and needs no per-file flag.)
+
+The project pinned `cl` 13.00.9466 (Visual Studio .NET 2002) until 2026-12-23. Four functions (`0x88550`, `0x88620`,
+`0x88F30`, `0x3A920`) each stayed one back-end decision away from retail with it: it writes `n * S - i * S` as
+`(n - i) * S`, and it never shifts the frame of a function that uses aligned data. Other builds were then compared:
+
+| Build (`c2.dll`) | The four | Units that matched with 13.00.9466 and do not here |
+|---|---|---|
+| Windows XP DDK (13.00.9178) | match | 20 |
+| Visual Studio .NET Beta 2 (13.00.9254) | match | 1 (`0x131720`; its source was adjusted and matches with both) |
+| Windows Server 2003 DDK (13.00.9351) | do not | none of 30 tried |
+| Visual Studio .NET 2002 (13.00.9466) | do not | (the old pin) |
+| Visual Studio .NET 2002 SP1 (13.00.9955) | do not | none of 60 tried |
+
+13.00.9254 is the only one of these that matches every counted function under the pinned flags, so it is the pin. That it is
+the very build the game was compiled with is likely, not proven.
 
 ## Known gaps
 
