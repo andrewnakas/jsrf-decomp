@@ -591,32 +591,27 @@ long __stdcall Object_001E0F00::func_0014F720(unsigned long argument1, unsigned 
             }
             result = func_0018CBF0(desc->size, desc->size, 1, 1, targetFormat, 0, (void **)&formats.format);
             if (result >= 0) {
-                // FAKEMATCH: the one-pass loop, left by its `return`, keeps `desc` in esi and `result` in edi in the whole
-                // function, as retail does (0x14F72E, 0x14F751). Without it the two registers are swapped everywhere (52
-                // instructions) or, with a `return` in the 0x800 arm, that arm gets its own copy of the shared store.
-                for (int once = 0; once < 1; once++) {
-                    result = checkFormat(0, 1, value_38, 1, 3, targetFormat);
-                    if (result >= 0) {
-                        SurfaceDesc back;
-                        void *backBuffer = 0;
-                        func_0018D620(0, 0, &backBuffer);
-                        func_0018E730(backBuffer, &back);
-                        if (desc->size > back.width || desc->size > back.height) {
-                            result = checkDepthMatch(0, 1, value_38, value_38, value_3C);
+                result = checkFormat(0, 1, value_38, 1, 3, targetFormat);
+                if (result >= 0) {
+                    SurfaceDesc back;
+                    void *backBuffer = 0;
+                    func_0018D620(0, 0, &backBuffer);
+                    func_0018E730(backBuffer, &back);
+                    if (desc->size > back.width || desc->size > back.height) {
+                        result = checkDepthMatch(0, 1, value_38, value_38, value_3C);
+                        if (result >= 0) {
+                            void *depth = 0;
+                            result = func_0014F340(desc->size, desc->size, value_3C, &depth, data_00264F78);
                             if (result >= 0) {
-                                void *depth = 0;
-                                result = func_0014F340(desc->size, desc->size, value_3C, &depth, data_00264F78);
-                                if (result >= 0) {
-                                    data_00264F6C[argument1] = depth;
-                                }
+                                data_00264F6C[argument1] = depth;
                             }
                         }
-                        if (result >= 0) {
-                            data_00264F68[argument1] = (void *)formats.format;
-                        }
                     }
-                    return result;
+                    if (result >= 0) {
+                        data_00264F68[argument1] = (void *)formats.format;
+                    }
                 }
+                return result;
             }
         }
     }
