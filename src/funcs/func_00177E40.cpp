@@ -1,4 +1,8 @@
 void *__cdecl operator new(unsigned int size);
+inline void *__cdecl operator new(unsigned int, void *where)
+{
+    return where;
+}
 void __cdecl operator delete(void *memory) throw();
 
 struct Guid;
@@ -20,6 +24,10 @@ struct Object_00175AD0 {
     };
 
     struct Node {
+        Node(Node *next, Node *previous, const Value &value) : next(next), previous(previous), value(value)
+        {
+        }
+
         Node *next;
         Node *previous;
         Value value;
@@ -33,9 +41,7 @@ struct Object_00175AD0 {
         }
     };
 
-    // FAKEMATCH: kept out of line (retail calls it at 0x177F22), as in its own unit; with the body in view the compiler
-    // knows that the call only reads the value.
-    __declspec(noinline) Node *func_00177B50(Node *next, Node *previous, const Value &value);
+    Node *func_00177B50(Node *next, Node *previous, const Value &value);
     void func_00177D00(unsigned int count);
     iterator func_0016E2C0(iterator first, iterator last) throw();
 
@@ -139,13 +145,16 @@ long __stdcall Object_001E3FE4::func_00177E40(void *argument)
 }
 
 // Makes a node linked to the given neighbours and holding a copy of the value (as in its own unit).
+// The construction is guarded: a node whose value fails to copy is freed. The guard leaves no code (the copy cannot
+// throw), but it is why the compiler keeps the call to this function instead of inlining it.
 Object_00175AD0::Node *Object_00175AD0::func_00177B50(Node *next, Node *previous, const Value &value)
 {
     Node *node = (Node *)operator new(sizeof(Node));
-    if (node) {
-        node->next = next;
-        node->previous = previous;
-        node->value = value;
+    try {
+        new ((void *)node) Node(next, previous, value);
+    } catch (...) {
+        operator delete(node);
+        throw;
     }
     return node;
 }
