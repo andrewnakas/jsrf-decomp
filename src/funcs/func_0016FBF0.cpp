@@ -1,5 +1,10 @@
+void __cdecl operator delete(void *memory) throw();
 extern "C" void *__cdecl memset(void *, int, unsigned int);
 void *__cdecl operator new(unsigned int size);
+inline void *__cdecl operator new(unsigned int, void *where)
+{
+    return where;
+}
 struct Unknown {
     virtual void slot0();
     virtual void slot1();
@@ -30,7 +35,15 @@ struct PairList {
 };
 struct Object_0016E310 {
     struct Value { int first, second; };
-    struct Node { Node *next, *previous; Value value; };
+    struct Node {
+        Node(Node *next, Node *previous, const Value &value) : next(next), previous(previous), value(value)
+        {
+        }
+
+        Node *next;
+        Node *previous;
+        Value value;
+    };
     char allocator;
     Node *head;
     unsigned int size;
@@ -73,17 +86,16 @@ long __stdcall Object_001E3B90::func_0016FBF0(void *argument)
 }
 
 // Rider: body of func_0016E360 (matched unit src/funcs/func_0016E360.cpp), from the same source file.
-// FAKEMATCH: inline decision. Plain /O2 inlines this rider into func_0016FBF0, but retail calls it out of
-// line (`call 0x16e360` at 0x16FC86); auto_inline(off) keeps it a call as in retail.
-#pragma auto_inline(off)
+// The construction is guarded: a node whose value fails to copy is freed. The guard leaves no code (the copy cannot
+// throw), but it is why the compiler keeps the call to this function instead of inlining it.
 Object_0016E310::Node *Object_0016E310::func_0016E360(Node *next, Node *previous, const Value &value)
 {
     Node *node = (Node *)operator new(sizeof(Node));
-    if (node) {
-        node->next = next;
-        node->previous = previous;
-        node->value = value;
+    try {
+        new ((void *)node) Node(next, previous, value);
+    } catch (...) {
+        operator delete(node);
+        throw;
     }
     return node;
 }
-#pragma auto_inline(on)

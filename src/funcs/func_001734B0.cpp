@@ -165,17 +165,11 @@ long __stdcall Object_001E3D88::func_001734B0(void *a1, void *a2, void *a3, void
                                                 if (smplChunk->slot6(&info) >= 0 && info.size == 0x3c) {
                                                     SmplChunk_001734B0 smpl;
                                                     if (smplChunk->slot10(&smpl, 0x3c, 0, 0) >= 0) {
-                                                        unsigned long bitsPerFrame = format->bits * format->channels;
-                                                        unsigned long blockAlign = format->blockAlign;
+                                                        unsigned long bitsPerFrame = format->channels * format->bits;
                                                         unsigned long loopStartBytes =
-                                                            (((smpl.loopStart * bitsPerFrame) >> 3) / blockAlign) * blockAlign;
+                                                            ((smpl.loopStart * bitsPerFrame) >> 3) / format->blockAlign * format->blockAlign;
                                                         unsigned long loopEndBytes =
-                                                            (((smpl.loopEnd * bitsPerFrame) >> 3) / blockAlign) * blockAlign;
-                                                        // FAKEMATCH: an empty loop that runs once. It leaves no code, but it ends the block, so both positions
-                                                        // are computed before the settings are cleared, as in retail (the divisions at 0x173735 and 0x17374B, then
-                                                        // the `rep stosd` at 0x17375D); without it VC7 clears first and keeps the format in a register.
-                                                        for (int pass = 0; pass < 1; pass++)
-                                                            ;
+                                                            ((smpl.loopEnd * bitsPerFrame) >> 3) / format->blockAlign * format->blockAlign;
                                                         memset(&request.settings, 0, sizeof(request.settings));
                                                         request.settings.size = sizeof(request.settings);
                                                         request.settings.flags = 0x18;

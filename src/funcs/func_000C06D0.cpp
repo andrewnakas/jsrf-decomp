@@ -2,11 +2,20 @@ struct Game {
     void *func_000128C0(int id);
 };
 
+struct Flags_000C05F0 {
+    unsigned int unknown_00 : 16;
+    unsigned int unknown_10 : 1;
+    unsigned int unknown_11 : 15;
+};
+
 struct Target_000C05F0 {
     char unknown_00[0xa4];
-    // FAKEMATCH: volatile keeps the whole-word load at 0xa4 with `shr eax, 0x10; and eax, 1` as retail
-    // (0xC06E4-0xC06EA); without it VC7 narrows the test to a byte load of 0xa6.
-    volatile unsigned int flags;
+    Flags_000C05F0 flags;
+
+    Flags_000C05F0 getFlags() const
+    {
+        return flags;
+    }
 };
 
 struct Object_000C05F0 {
@@ -21,7 +30,7 @@ int Object_000C05F0::func_000C06D0(int id)
 {
     Target_000C05F0 *target = (Target_000C05F0 *)data_0022FCE0->func_000128C0(id);
     if (target) {
-        return (target->flags >> 16) & 1;
+        return target->getFlags().unknown_10;
     }
     return 1;
 }
