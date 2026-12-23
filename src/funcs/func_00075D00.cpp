@@ -19,6 +19,15 @@ struct Slot_001116E0 {
 extern Slot_001116E0 data_00251E1C[4];
 extern int data_00251F20;
 
+// Starts the fade once func_00024650 allows it; true when it did.
+static inline bool fadeOut()
+{
+    if (!func_00024650())
+        return false;
+    func_00024620(0, 0.083333336f);
+    return true;
+}
+
 struct Node {
     void func_00011BE0(Node *node);
     void func_00011C20(Node *node);
@@ -98,12 +107,7 @@ void Object_00074D60::func_00011C90_4()
             state = 3;
         break;
     case 7:
-        if (func_00024650()) {
-            // FAKEMATCH: the one-pass loop leaves no code. With it the page row at 0x00075DBF is addressed as
-            // [edx + eax + 0xc] and the 11-byte pad after the last ret (0x00075DD5) is emitted, both as in
-            // retail; without it base and index are swapped and the pad is missing.
-            for (int pass = 0; pass < 1; pass++)
-                func_00024620(0, 0.083333336f);
+        if (fadeOut()) {
             func_00011BE0(this);
             func_00011C20(child);
         }

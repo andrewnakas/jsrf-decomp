@@ -162,19 +162,15 @@ Object_000BC0C0::Object_000BC0C0(Node *owner, int id, unsigned int flags, Params
         return;
     }
     this->count = count;
-    // FAKEMATCH: a one-use size local, declared before the zero store. Retail keeps the size (imul edi, edi,
-    // 0x1d0 at 0xBBD79) in edi across the allocation for the memset (0xBBDAF), and its loop puts the entry base
-    // first in every [ebx+reg] address (0xBBDF3 `lea edi, [ebx+eax+0x20]` through 0xBC06A); without the local
-    // ours swaps base and index in all of them.
-    long argument = count * sizeof(Entry_000BC0C0);
+    unsigned int size = count * sizeof(Entry_000BC0C0);
     entries = 0; // retail stores the zero at 0xBBD83 and the allocation at 0xBBD92
-    entries = (Entry_000BC0C0 *)operator new(count * sizeof(Entry_000BC0C0));
+    entries = (Entry_000BC0C0 *)operator new(size);
     if (!entries) {
         func_00011BE0(this);
         func_00011C20(child);
         return;
     }
-    memset(entries, 0, argument);
+    memset(entries, 0, size);
     for (unsigned int i = 0; i < count; i++) {
         entries[i].placement = placements[i];
         unsigned int group = placements[i].model >> 10;
