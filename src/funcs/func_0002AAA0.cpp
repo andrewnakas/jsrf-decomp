@@ -1042,12 +1042,7 @@ static __forceinline char *setData(Event_0002AD60 *event, char *file, char *data
         char *header = entry;
         entry += 0x10;
         event->partLists[kind][i]->data = entry;
-        // FAKEMATCH: the one-pass loop keeps the step to the next entry in a block of its own, so the compiler does
-        // not fold `chunk + 0x10` into it. Retail keeps chunk and list in two registers through each of the three
-        // loops (edx/edi at 0x2B14F, edi/edx at 0x2B19F, edx/edi at 0x2B1EF; the steps add list at 0x2B180,
-        // 0x2B1D0 and 0x2B220) and saves the entry around `entry += 0x10` (0x2B169 to 0x2B173).
-        for (int pass = 0; pass < 1; pass++)
-            entry = list + *(int *)(header + 4);
+        entry = list + *(int *)(header + 4);
     }
     return chunk;
 }

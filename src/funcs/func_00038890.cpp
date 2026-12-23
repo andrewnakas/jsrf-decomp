@@ -63,6 +63,15 @@ struct Object_000265A0 {
     int func_00025400();
     int func_00025DD0(const char *path, void **data);
     int func_00038890();
+
+    // The link that holds the record with the given key, or the end of the list.
+    Talk_00038B90 **findLink(int key)
+    {
+        Talk_00038B90 **link = &talks;
+        while (*link && (*link)->key != key)
+            link = &(*link)->next;
+        return link;
+    }
 };
 
 // Reads a talk event file into `talk` for `kind`: two words (+0x9c, +0xa0), a word stored at +0x98 and then
@@ -166,14 +175,7 @@ static void func_00038530(void *data, Talk_00038B90 *talk, unsigned int kind)
 // table value in +0xc8, clears +0xcc and returns 1; every other step returns 0.
 int Object_000265A0::func_00038890()
 {
-    Talk_00038B90 **link;
-    // FAKEMATCH: the one-pass loop keeps this assignment in a block of its own. It steers one byte in the camera
-    // loop below: retail reads the motion back as `mov ecx, [eax + edi]` (0x38A45, the record as the base); without
-    // the loop the compiler swaps base and index.
-    for (int pass = 0; pass < 1; pass++)
-        link = &talks;
-    while (*link && (*link)->key != current)
-        link = &(*link)->next;
+    Talk_00038B90 **link = findLink(current);
     switch (step) {
     case 0: {
         const char *name = data_001EEB68[func_00038860(current)].name;
