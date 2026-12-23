@@ -73,21 +73,15 @@ void Object_00134880::func_001358B0(int port)
             repeats[port].counts[1] = 20;
         }
         direction = 1;
+        ((Object_00070850 *)this)->func_00070960(3);
     } else if ((buttons & 0x1000) || repeats[port].counts[0] > 25) {
         if (repeats[port].counts[0] > 25) {
             repeats[port].counts[0] = 20;
         }
         direction = 2;
+        ((Object_00070850 *)this)->func_00070960(3);
     }
     if (direction != 0) {
-        // FAKEMATCH: both directions make the same call. Retail holds `this` in esi and `port` in edi and sets ecx
-        // before it pushes the 3 (0x13595C `mov ecx, esi`, 0x13595E `push 3`); one plain call swaps the registers
-        // and the push. The second `this` of the merged arm is what gives `this` esi.
-        if (direction == 1) {
-            ((Object_00070850 *)this)->func_00070960(3);
-        } else {
-            ((Object_00070850 *)this)->func_00070960(3);
-        }
         unsigned int column = slots[port].column;
         if (column >= 5) {
             int page;

@@ -85,6 +85,7 @@ void Object_00120420::func_00130BA0()
             if (!fine)
             {
                 spread &= 0x7f;
+                drops[i].life += spread;
             }
             else
             {
@@ -94,26 +95,21 @@ void Object_00120420::func_00130BA0()
                 {
                     spread -= back & 0xff;
                 }
+                drops[i].life += spread;
             }
-            drops[i].life += spread;
             drops[i].size = data_0022C520[brush];
-            // FAKEMATCH: every arm is the same and the tests compare nothing useful. Retail loads `brush` into eax at
-            // 0x130D0E and never uses it, which is what is left of a branch whose arms were merged. The first test
-            // names the address of the drop's x: it keeps that pointer (ebp, 0x130BEF) alive past `spread`, which
-            // retail puts in ebx (0x130CC9), and gives `this` esi.
-            if (brush == (int)&drops[i].x)
+            // FAKEMATCH: both arms are the same. Retail loads `brush` into eax at 0x130D0E and never uses it, which is what is
+            // left of a test on it whose arms were merged; the extra uses in the second arm give `this` esi and the drop edi.
+            if (brush == 0)
             {
-                drops[i].fresh = 1;
-            }
-            else if (brush == 3)
-            {
+                drops[i].count = 1;
                 drops[i].fresh = 1;
             }
             else
             {
+                drops[i].count = 1;
                 drops[i].fresh = 1;
             }
-            drops[i].count = 1;
             drops[i].age = 0;
             drops[i].red = red;
             drops[i].green = green;
