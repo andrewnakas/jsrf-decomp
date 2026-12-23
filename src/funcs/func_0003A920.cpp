@@ -1,7 +1,3 @@
-/* fuzzy: 79.4 */
-// Not matching: the aligned scratch block gives retail's ebp frame, but retail also shifts it (lea ebp, [esp - 0x74]),
-// which the pinned compiler does not do in a function that uses aligned data. That shift is the only difference left:
-// it changes the offset in every access to a local.
 // The header of a scrambled save (0x50 bytes): the expected number of set bits for each of the eight byte lanes,
 // a rotation for each of 32 places, the lane order and the bit order.
 struct Header_0003A920 {
