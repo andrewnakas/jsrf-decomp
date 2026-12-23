@@ -169,26 +169,21 @@ Object_000AB670::Object_000AB670(Node *owner, int id, unsigned int flags, Params
                                  unsigned int count)
     : Node(owner, id, flags)
 {
-    // FAKEMATCH: the first exit runs through a flag (as in func_000A87E0). With it the unrolled j loop puts the
-    // item base first in its five addresses as retail (0xAB43A `mov [edi+ecx-0xc], esi` through 0xAB461
-    // `mov [edi+edx+8], ecx`); with a plain `return` ours swaps base and index in all five.
-    int found = 0;
     if (!placements) {
         func_00011BE0(this);
         func_00011C20(child);
-        found = 1;
-    }
-    if (found)
         return;
+    }
     this->count = count;
+    unsigned int size = count * sizeof(Item_000AB2A0);
     entries = 0;
-    entries = (Item_000AB2A0 *)operator new(count * sizeof(Item_000AB2A0));
+    entries = (Item_000AB2A0 *)operator new(size);
     if (!entries) {
         func_00011BE0(this);
         func_00011C20(child);
         return;
     }
-    memset(entries, 0, count * sizeof(Item_000AB2A0));
+    memset(entries, 0, size);
     for (unsigned int i = 0; i < count; i++) {
         entries[i].placement = placements[i];
         unsigned int group = placements[i].model >> 10;

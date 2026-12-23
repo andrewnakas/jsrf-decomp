@@ -7,6 +7,11 @@ extern unsigned int data_001EFDC8[40];
 
 void func_00077400();
 
+// An option value; copying it as an object keeps its stack slot (0x3B2D3 to 0x3B2E7).
+struct Option_0003AED0 {
+    float value;
+};
+
 struct Pair_0003AED0 {
     int first;
     int second;
@@ -34,8 +39,8 @@ struct Save_0003B6F0 {
     unsigned int bitsC[8];
     int unknown_0134[0x10];
     Pair_0003AED0 pairs[0x10][0x50];
-    float unknown_2974;
-    float unknown_2978;
+    Option_0003AED0 unknown_2974;
+    Option_0003AED0 unknown_2978;
     int unknown_297c;
     char unknown_2980[0x74];
     int unknown_29f4;
@@ -57,11 +62,6 @@ struct Object_00039BE0 {
     void func_0003AED0();
 };
 
-static inline unsigned int cellA(unsigned int row, unsigned int k) { for (int pass = 0; pass < 1; pass++) row += k + row * 4; return row; }
-static inline unsigned int cellB(unsigned int row, unsigned int k) { unsigned int at = row; for (int pass = 0; pass < 1; pass++) at += k + row * 4; return at; }
-static inline unsigned int cellC(unsigned int row, unsigned int k) { return row + (k + row * 4); }
-static inline unsigned int cellD(unsigned int row, unsigned int k) { return row * 5 + k; }
-static inline unsigned int cellE(unsigned int row, unsigned int k) { unsigned int at = k + row * 4; row += at; return row; }
 // FAKEMATCH: a copy made in a one-pass loop keeps its own register. Retail copies the row and the 5 in the `row == 1`
 // arm before it works on them (mov ebx, 5; sub ebx, ecx at 0x3B352, and add edi, ebp on the copy of the row at 0x3B35C,
 // both reloaded at 0x3B365). Plain expressions become counters of their own.
@@ -124,11 +124,10 @@ void Object_00039BE0::func_0003AED0()
         }
     }
 
-    // FAKEMATCH: volatile, because retail writes and reads one stack slot for each value (0x3B2D3 to 0x3B2E7) and then
-    // stores the two words from eax and ecx. A plain float gives two immediate stores.
-    volatile float option = 0.85f;
+    Option_0003AED0 option;
+    option.value = 0.85f;
     save.unknown_2974 = option;
-    option = 1.0f;
+    option.value = 1.0f;
     save.unknown_2978 = option;
     save.unknown_297c = 1;
     save.unknown_29f4 = 0x1e;

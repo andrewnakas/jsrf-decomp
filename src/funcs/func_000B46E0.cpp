@@ -46,14 +46,13 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
     Vector3 delta;
     float dy;
 
+    Vector3 &position = object->position;
+    Vector3 &offset = origin;
     func_000B45A0(object->segment, object->time, &rear);
     if (object->span == 0.0f) {
         object->span = 1.0f;
     }
-    // FAKEMATCH: the volatile read of time steers the fadd operand order: retail loads time and adds span
-    // (fld [esi+0x1bc]; fadd [esi+0x1c4] at 0xB4723 and 0xB4813); the plain sum loads span first. The
-    // +0.2 arm and the 3*span sum already match retail without it.
-    func_000B45A0(object->segment, *(volatile float *)&object->time + object->span, &front);
+    func_000B45A0(object->segment, object->time + object->span, &front);
     delta.x = front.x - rear.x;
     dy = front.y - rear.y;
     delta.y = dy;
@@ -72,8 +71,7 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
         if (object->span < 0.0f) {
             object->span = 0.0f;
         }
-        // FAKEMATCH: same steer as above (retail fld time / fadd span at 0xB4813).
-        func_000B45A0(object->segment, *(volatile float *)&object->time + object->span, &front);
+        func_000B45A0(object->segment, object->time + object->span, &front);
         delta.x = front.x - rear.x;
         dy = front.y - rear.y;
         delta.y = dy;
@@ -82,9 +80,9 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
     }
 
     int prevYaw = object->yaw;
-    object->position.x = (rear.x + front.x) * 0.5f;
-    object->position.y = (rear.y + front.y) * 0.5f;
-    object->position.z = (rear.z + front.z) * 0.5f;
+    position.x = (rear.x + front.x) * 0.5f;
+    position.y = (rear.y + front.y) * 0.5f;
+    position.z = (rear.z + front.z) * 0.5f;
     object->yaw = func_0014C7D0((delta.x * -1.0f), delta.z * -1.0f);
     if (front.y != rear.y) {
         object->pitch = func_0014C7D0(dy, object->length);
@@ -110,11 +108,11 @@ void Object_000B45A0::func_000B46E0(Object_000ACFB0 *object)
     }
 
     func_000B45A0(object->segment, object->time + object->span * 3.0f, &front);
-    delta.x = front.x - object->position.x;
-    delta.y = front.y - object->position.y;
-    delta.z = front.z - object->position.z;
+    delta.x = front.x - position.x;
+    delta.y = front.y - position.y;
+    delta.z = front.z - position.z;
     object->steerAngle = func_0014C7D0(delta.x * -1.0f, delta.z * -1.0f) - object->yaw;
-    object->position.x += origin.x;
-    object->position.y += origin.y;
-    object->position.z += origin.z;
+    position.x += offset.x;
+    position.y += offset.y;
+    position.z += offset.z;
 }
