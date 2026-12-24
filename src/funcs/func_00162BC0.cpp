@@ -99,35 +99,21 @@ long __stdcall Object_001E1968::func_00162BC0()
 {
     Frame frame;
     long result = source->slot4(&frame);
-    if (result >= 0)
-    {
+    if (result >= 0) {
         unsigned char *values = frame.values;
         unsigned long offset = frame.offset;
         EntryList &list = second;
-        for (Entry **at = list.first; at != list.last; ++at)
-        {
+        for (Entry **at = list.first; at != list.last; ++at) {
             Entry *entry = *at;
-            if (entry && entry->index != -1)
-            {
-                // FAKEMATCH: the arms are the same here and in the byte case below. The extra uses of `values` and
-                // `offset` give them esi (0x00162BEF) and edi (0x00162BF3), and `result` ebx (0x00162BD9), as in
-                // retail; without them the compiler hands these registers out differently.
+            if (entry && entry->index != -1) {
                 unsigned char *row = tables[entry->index];
-                unsigned long where;
-                if (offset && values)
-                    where = *(unsigned long *)(row + offset);
-                else
-                    where = *(unsigned long *)(row + offset);
                 unsigned long value;
-                if (entry->flags & 0xc)
-                {
-                    if (offset && values)
-                        value = values[entry->index];
-                    else
-                        value = values[entry->index];
-                }
-                else
-                {
+                unsigned long where;
+                if (entry->flags & 0xc) {
+                    where = *(unsigned long *)(row + offset);
+                    value = values[entry->index];
+                } else {
+                    where = *(unsigned long *)(row + offset);
                     value = *(unsigned long *)(values + entry->index);
                 }
                 entry->slot6(value, where);
