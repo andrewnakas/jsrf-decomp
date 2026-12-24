@@ -111,14 +111,12 @@ void Object_000265A0::func_00030F20(void *data)
                 char *chunk = (char *)modelData + item->data;
                 func_0006E970((Header_0006E970 *)chunk, (Entry_0006E970 *)model);
                 slot->parts[i] = new Object_00047470;
+                // Sets the option at bit 3 to 0: clear it, then or in the value, as func_00031950 does. Retail loads the
+                // flags again for this at 0x31073, before the test of `i`.
                 slot->parts[i]->flags &= ~8;
-                Object_00047470 *part = slot->parts[i];
-                unsigned int flags = part->flags;
+                slot->parts[i]->flags |= 0;
                 if (i != 0x27) {
-                    // FAKEMATCH: the dead store of ~2 (the `&=` overwrites it) keeps retail's order: flags reloaded
-                    // before the i != 0x27 test and the `and eax, -3` store after it (0x31073-0x31084).
-                    part->flags = ~2;
-                    part->flags &= flags;
+                    slot->parts[i]->flags &= ~2;
                     slot->parts[i]->flags |= 2;
                     slot->parts[i]->unknown_18 = 2;
                     slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);
@@ -128,8 +126,7 @@ void Object_000265A0::func_00030F20(void *data)
                     slot->parts[i]->unknown_54 = 0;
                     slot->parts[i]->unknown_50 = 0;
                 } else {
-                    Object_00047470 **parts = slot->parts;
-                    parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);
+                    slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);
                     slot->parts[i]->flags &= ~1;
                 }
             } else {
