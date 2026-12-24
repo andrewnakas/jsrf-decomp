@@ -111,9 +111,9 @@ void Object_000265A0::func_00030F20(void *data)
                 char *chunk = (char *)modelData + item->data;
                 func_0006E970((Header_0006E970 *)chunk, (Entry_0006E970 *)model);
                 slot->parts[i] = new Object_00047470;
-                // Sets the option at bit 3 to 0: clear it, then or in the value, as func_00031950 does. Retail loads the
-                // flags again for this at 0x31073, before the test of `i`.
                 slot->parts[i]->flags &= ~8;
+                // FAKEMATCH: `|= 0` does nothing. It keeps the load of the flags before the test of `i`, where retail has it
+                // (0x31073); without it the load moves into the branch.
                 slot->parts[i]->flags |= 0;
                 if (i != 0x27) {
                     slot->parts[i]->flags &= ~2;

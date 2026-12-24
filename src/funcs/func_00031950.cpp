@@ -151,6 +151,8 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         player->parts[j]->flags &= ~0x2;
                         player->parts[j]->flags |= 0x2;
                         player->parts[j]->flags &= ~0x8;
+                        // FAKEMATCH: `|= 0` does nothing. It keeps the loads of the part and its flags before the test of `j`, where
+                        // retail has them (0x31ABC, 0x31ABE).
                         player->parts[j]->flags |= 0;
                         if (j) {
                             player->parts[j]->flags &= ~0x4;
@@ -262,6 +264,8 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         player->extras[j]->unknown_84 = 0x102;
                         player->extras[j]->mode = 5;
                         player->extras[j]->flags &= ~0x8;
+                        // FAKEMATCH: `|= 0` does nothing. It steers the scratch registers of the stores before it (0x31F45 to 0x31F67);
+                        // without it eax, ecx and edx trade places there.
                         player->extras[j]->flags |= 0;
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
