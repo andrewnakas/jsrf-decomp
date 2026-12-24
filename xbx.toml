@@ -32,7 +32,7 @@ fakematch = true
 # (a `jmp` over `lea esp, [esp]` to the next 16-byte boundary), which the compiler never writes. The match gate leaves
 # exactly that pattern out and compares every byte up to the `ret`
 # (0x15fa20's row holds the `jmp`; 0x15a6a0, 0x15a720 and 0x15a810 are callees listed below)
-jump_filler = ["0x14c2b0", "0x14c620", "0x14c640", "0x15fa20", "0x15a6a0", "0x15a720", "0x15a810"]
+jump_filler = ["0x14c2b0", "0x15fa20", "0x15a6a0", "0x15a720", "0x15a810"]
 # the one hand-written callee below that may be a naked function: 0x15c280 pushes ebx, esi, edi, ebp in its own order
 # and has two exits, and around any `__asm` the compiler writes a frame of its own
 naked_riders = ["0x15c280"]
@@ -336,6 +336,14 @@ start = "0x1ba8a0"
 end = "0x1baa4c"
 owner = "asm"
 
+# 0x1baa50 (13 bytes): pops the matrix stack; `lea ecx,[ecx]` fills up to 0x1baa60, where compiler code has 0x90, and
+# loads, `sub ecx,0x40` and store where the compiler writes `sub dword ptr [eax],0x40`. The rows on both sides are asm.
+# Evidence, not proof (owner ruling 2026-12-23)
+[[owners.ranges]]
+start = "0x1baa50"
+end = "0x1baa5d"
+owner = "asm"
+
 [[owners.ranges]]
 start = "0x1baa60"
 end = "0x1bb40c"
@@ -377,10 +385,25 @@ start = "0x14c2d0"
 end = "0x14c2f9"
 owner = "asm"
 
+# 0x14c620 (18 bytes): sine of a 16-bit angle from the table; `and ecx,0xffff` stays before `sar ecx,4` (the compiler
+# shifts first and masks with 0xfff), and `jmp 0x14c640` over `lea esp,[esp]` after `ret`, where compiler code has 0x90.
+# Evidence, not proof (owner ruling 2026-12-23)
+[[owners.ranges]]
+start = "0x14c620"
+end = "0x14c632"
+owner = "asm"
+
 # 0x14c632 (11 bytes): padding row: `jmp 0x14c640; lea esp,[esp+0]; jmp 0x14c640`
 [[owners.ranges]]
 start = "0x14c632"
 end = "0x14c63d"
+owner = "asm"
+
+# 0x14c640 (21 bytes): the cosine, built like 0x14c620; `jmp 0x14c660` over `lea esp,[esp]` after `ret`. Evidence, not
+# proof (owner ruling 2026-12-23)
+[[owners.ranges]]
+start = "0x14c640"
+end = "0x14c655"
 owner = "asm"
 
 # 0x14c690 (9 bytes): `cvtss2si eax,[esp+4]` (SSE); `jmp 0x14c6a0` after `ret`
