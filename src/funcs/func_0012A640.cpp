@@ -434,9 +434,9 @@ void Object_00127E60::func_0012A640()
                 data_001F93C8.func_000466D0();
                 data_001F93C8.func_00046740(&light);
                 data_001F93C8.func_00046940(0);
-                // Sets the option at bit 0 to 0: clear it, then or in the value (elsewhere 1). Retail loads the model for
-                // this once more at 0x12AAD4.
                 menu->models[i]->flags &= ~1;
+                // FAKEMATCH: `|= 0` does nothing. It keeps the load of the model before the test of `i`, where retail has it
+                // (0x12AAD4); without it the load moves into the branch and the colour gets other registers.
                 menu->models[i]->flags |= 0;
                 if (i != 19) {
                     menu->models[i]->func_00047F40(0xff000000 | menu->red << 16 | menu->green << 8 | menu->blue);
