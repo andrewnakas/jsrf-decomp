@@ -69,13 +69,8 @@ void Object_000265A0::func_00031750(void *file, Player_00032C70 *player)
             if (entry->size) {
                 Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
                 if (block->first.size) {
-                    // FAKEMATCH: the volatile read, here and in case 3, makes the offset a load of its own as in
-                    // retail (`mov ecx, [eax + 0x10]; add eax, ecx` at 0x317AA and 0x318C4). It steers the registers
-                    // of the whole loop: retail keeps the pack in ecx and the part counter in eax, the plain read
-                    // swaps them.
-                    int offset = *(volatile int *)&block->first.offset;
-                    Skeleton_00031560 *skeleton = (Skeleton_00031560 *)((char *)block + offset);
-                    player->skeleton = skeleton;
+                    player->skeleton = (Skeleton_00031560 *)((char *)block + block->first.offset);
+                    Skeleton_00031560 *skeleton = player->skeleton;
                     if (skeleton->pointer)
                         skeleton->pointer += (int)skeleton;
                 }
@@ -117,10 +112,8 @@ void Object_000265A0::func_00031750(void *file, Player_00032C70 *player)
             if (entry->size) {
                 Pack_00031560 *block = (Pack_00031560 *)((char *)data + entry->offset);
                 if (block->first.size) {
-                    // FAKEMATCH: a volatile read of the offset, as in case 0.
-                    int offset = *(volatile int *)&block->first.offset;
-                    Shape_00031560 *shape = (Shape_00031560 *)((char *)block + offset);
-                    player->shape = shape;
+                    player->shape = (Shape_00031560 *)((char *)block + block->first.offset);
+                    Shape_00031560 *shape = player->shape;
                     if (shape->count) {
                         for (unsigned int i = 0; i < shape->count; i++) {
                             if (shape->links[i].pointer)

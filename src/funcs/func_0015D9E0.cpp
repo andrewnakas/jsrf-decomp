@@ -56,39 +56,20 @@ struct Object_001E1640 {
     int value_0C;
     int value_10;
 
-    // FAKEMATCH: `held` is a volatile copy of the free slot, stored in the found path only. Retail spills the slot
-    // between the null test and its branch (`test eax, eax; mov [esp + 0x1c], eax; je` at 0x15DA3E..0x15DA44) and
-    // reloads it for the tail stores (`mov eax, [esp + 0x1c]` at 0x15DBCD); the honest pointer stays in a register
-    // and stores the tail in another order. The not-found path keeps its own `return 0` epilogue (0x15DA2D).
-    // __forceinline because with the out parameter VC7 stops inlining the helper (retail has the loop inline).
-    __forceinline Slot *FreeSlot(Slot *volatile *held)
+    long LoadImage(Slot *slot, const Format *picture, unsigned long format, unsigned long argument1, float argument2, unsigned long flags);
+
+    Slot *FreeSlot()
     {
         for (unsigned int i = 0; i < count; i++) {
-            if (!slots[i].image) {
-                *held = &slots[i];
+            if (!slots[i].image)
                 return &slots[i];
-            }
         }
         return 0;
     }
 };
 
-Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float argument2,
-                                              unsigned long argument3, unsigned long argument4)
+__forceinline long Object_001E1640::LoadImage(Slot *slot, const Format *picture, unsigned long format, unsigned long argument1, float argument2, unsigned long flags)
 {
-    const Format *picture = (const Format *)argument3;
-    if (!picture)
-        goto none;
-    unsigned long format = picture->format;
-    if (func_0015D3F0(format) < 0)
-        goto none;
-    // FAKEMATCH: volatile slot copy (see FreeSlot): retail's spill at 0x15DA40, reload at 0x15DBCD.
-    Slot *volatile held;
-    Slot *slot = FreeSlot(&held);
-    if (!slot)
-        goto none;
-
-    unsigned long flags = argument4;
     unsigned long usage = 0;
     if (flags & 0x100)
         usage = 0x100;
@@ -110,7 +91,7 @@ Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float ar
 
     Image *image = 0;
     if (func_0015D950(picture, format, usage, flags, (unsigned long)&image) < 0)
-        goto none;
+        return 0x80004005;
 
     void *bits = 0;
     long result = image->slot4(&bits, 0);
@@ -147,19 +128,31 @@ Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float ar
                 func_0015D450(this, memory, format, picture, 0, argument2);
             func_00159140(memory, picture->pitch * size, 2);
         }
-        // FAKEMATCH: the tail goes through the volatile copy, as retail reloads [esp + 0x1c] at 0x15DBCD.
-        Slot *out = held;
-        out->image = image;
-        out->memory = memory;
-        out->format = format;
-        out->size = size;
-        out->value_10 = picture->value_18;
-        out->usage = usage;
-        return out;
+        slot->image = image;
+        slot->memory = memory;
+        slot->format = format;
+        slot->size = size;
+        slot->value_10 = picture->value_18;
+        slot->usage = usage;
+        return 0;
     }
 failed:
     while (image->slot2())
         ;
-none:
+    return 0x80004005;
+}
+
+Slot *__stdcall Object_001E1640::func_0015D9E0(unsigned long argument1, float argument2,
+                                              unsigned long argument3, unsigned long argument4)
+{
+    const Format *picture = (const Format *)argument3;
+    if (picture) {
+        unsigned long format = picture->format;
+        if (func_0015D3F0(format) >= 0) {
+            Slot *slot = FreeSlot();
+            if (slot && LoadImage(slot, picture, format, argument1, argument2, argument4) >= 0)
+                return slot;
+        }
+    }
     return 0;
 }
