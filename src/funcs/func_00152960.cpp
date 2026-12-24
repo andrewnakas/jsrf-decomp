@@ -13,7 +13,7 @@ struct LockedRect {
 };
 
 // Locks a level of a texture (texture, level, locked rectangle, rectangle, flags).
-long __stdcall func_0018E630(void *texture, unsigned int level, LockedRect *lock, const void *rect,
+void __stdcall func_0018E630(void *texture, unsigned int level, LockedRect *lock, const void *rect,
                              unsigned long flags);
 // Unswizzles the source into the destination (the counterpart of 0x14EAC0).
 long __stdcall func_00152470(Swizzle *swizzle, void *linear, void *swizzled, unsigned long bits);

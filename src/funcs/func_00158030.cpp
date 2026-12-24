@@ -206,42 +206,30 @@ static __forceinline void UnpackPoints(Point_00158030 *points, const Mesh_001580
     }
 }
 
-// Slot 3: takes the first free entry of the shadow table and fills it from the mesh at `value`: a buffer from
-// data_00265110 (slot 54, format 0x42) that gets each source vertex (func_00157E20, 0x20 apart) and cleared
-// indices; a cleared block (func_00145A2F) with a 0x20-byte record per triangle (the doubled indices, the faces
-// across each edge from func_00157E80 and the face normal) and then the positions, 0x10 apart; and the triangle
-// count. Returns the entry, or 0 when there is no free entry, the format is not one of 2, 6 or 8 in bits 1-3, or
-// an allocation or lock fails (the buffer is then released down to 0).
-long __stdcall Object_001E1498::func_00157F10(unsigned long value)
+// Fills a free entry of the shadow table from `mesh`: a buffer from data_00265110 (slot 54, format 0x42) that gets
+// each source vertex (func_00157E20, 0x20 apart) and cleared indices; a cleared block (func_00145A2F) with a 0x20-byte
+// record per triangle (the doubled indices, the faces across each edge from func_00157E80 and the face normal) and then
+// the positions, 0x10 apart; and the triangle count. Fails when the format is not one of 2, 6 or 8 in bits 1-3 or an
+// allocation or lock fails (the buffer is then released down to 0). Expanded in line in func_00157F10. Retail orders
+// the last loads (0x001583AC) as if `holder` could not point at `buffer`, which holds for a parameter.
+static __forceinline long FillHolder(ShadowHolder *holder, const Mesh_00158030 *mesh)
 {
-    const Mesh_00158030 *mesh = (const Mesh_00158030 *)value;
     unsigned long i;
     void *data;
-    if (!mesh || mesh->unknown_18)
-        return 0;
-    ShadowHolder *holder = 0;
-    for (i = 0; i < value_0C; i++) {
-        if (!value_08[i].buffer) {
-            holder = &value_08[i];
-            break;
-        }
-    }
-    if (!holder)
-        return 0;
     switch (mesh->fvf & 0xE) {
     case 2:
     case 6:
     case 8:
         break;
     default:
-        return 0;
+        return 0x80070057;
     }
     long vertexBytes = mesh->vertexCount * 2;
     long indexBytes = mesh->indexCount * 3 * 4;
     unsigned long triangles = mesh->indexCount / 3;
     VertexBuffer *buffer = 0;
     if (data_00265110->slot54(0x42, vertexBytes, indexBytes, 0, &buffer) < 0)
-        return 0;
+        return 0x80004005;
     data = 0;
     long result = buffer->slot4(&data, 0);
     if (result >= 0) {
@@ -295,22 +283,40 @@ long __stdcall Object_001E1498::func_00157F10(unsigned long value)
                         edge[i].normal.z = faces[i].normal.z;
                     }
                     func_0014A85B(faces);
-                    // FAKEMATCH: `holder` and `buffer` are read through volatile lvalues, in this order. Retail loads
-                    // the entry first and the buffer second at the end (`mov eax, [esp + 0x20]; mov ecx, [esp + 0x28]`
-                    // at 0x001583AC and 0x001583B0); plain reads load them the other way round.
-                    ShadowHolder *out = *(ShadowHolder *volatile *)&holder;
-                    out->buffer = *(VertexBuffer *volatile *)&buffer;
-                    out->data_0C = points;
-                    out->data_04 = memory;
-                    out->count = triangles;
-                    return (long)out;
+                    holder->buffer = buffer;
+                    holder->data_04 = memory;
+                    holder->count = triangles;
+                    holder->data_0C = points;
+                    return 0;
                 }
             }
         }
     }
     while (buffer->slot2())
         ;
-    return 0;
+    return 0x80004005;
+}
+
+// Slot 3: takes the first free entry of the shadow table and fills it from the mesh at `value`. Returns the entry, or 0
+// when there is no free entry or it could not be filled.
+long __stdcall Object_001E1498::func_00157F10(unsigned long value)
+{
+    const Mesh_00158030 *mesh = (const Mesh_00158030 *)value;
+    unsigned long i;
+    if (!mesh || mesh->unknown_18)
+        return 0;
+    ShadowHolder *holder = 0;
+    for (i = 0; i < value_0C; i++) {
+        if (!value_08[i].buffer) {
+            holder = &value_08[i];
+            break;
+        }
+    }
+    if (!holder)
+        return 0;
+    if (FillHolder(holder, mesh) < 0)
+        return 0;
+    return (long)holder;
 }
 
 // Returns the first face other than `skip` with the edge a-b in either direction, or `count`.

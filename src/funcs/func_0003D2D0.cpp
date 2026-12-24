@@ -43,17 +43,19 @@ float Object_0003D680::func_0003D2D0(unsigned short code)
     int index = func_0003C860(column, code);
     int row;
     if (index != -1) {
-        row = (data_001F8640[index].cell - 1) / data_001F8B54;
-        column = (data_001F8640[index].cell - 1) % data_001F8B54;
+        int cell = data_001F8640[index].cell - 1;
+        row = cell / data_001F8B54;
+        column = cell % data_001F8B54;
     }
-    if (row < data_001F8B48 && column != -1 && data_001F8640[index].unknown_04 != -1) {
-        int width = data_001F8640[index].width;
-        // FAKEMATCH: both arms are the same; the test only adds a use of width and level, and the compiler drops it.
-        // It steers scratch registers: retail loads the width into ecx (movsx at 0x3D324) and the level of the last
-        // return into edx (0x3D34C). A single return gives eax and ecx.
-        if (width == level)
-            return width * position[level].x * 0.76f;
-        return width * position[level].x * 0.76f;
+    if (row >= data_001F8B48) {
+        column = -1;
+    }
+    if (column != -1) {
+        short left = data_001F8640[index].unknown_04;
+        if (left == -1) {
+            return data_001F8B58 * position[level].x * 0.76f;
+        }
+        return data_001F8640[index].width * position[level].x * 0.76f;
     }
     return data_001F8B58 * position[level].x * 0.76f;
 }
