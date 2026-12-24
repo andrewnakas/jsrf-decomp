@@ -5213,9 +5213,9 @@ addr,size,owner,kind,section,conv,parent,calls
 0014c530,69,asm,func,.text,,,0014c580
 0014c580,63,asm,func,.text,,,
 0014c5c0,89,asm,func,.text,,,
-0014c620,18,engine,func,.text,,,
+0014c620,18,asm,func,.text,,,
 0014c632,11,asm,func,.text,,,0014c640
-0014c640,21,engine,func,.text,,,0014c660
+0014c640,21,asm,func,.text,,,0014c660
 0014c660,44,asm,func,.text,,,
 0014c690,9,asm,func,.text,,,0014c6a0
 0014c6a0,9,asm,func,.text,,,0014c6b0
@@ -8974,7 +8974,7 @@ addr,size,owner,kind,section,conv,parent,calls
 001ba9b0,10,asm,func,MMATRIX,,,001ba9c0
 001ba9c0,55,asm,func,MMATRIX,,,001baa00
 001baa00,76,asm,func,MMATRIX,,,
-001baa50,13,game,func,MMATRIX,,,
+001baa50,13,asm,func,MMATRIX,,,
 001baa60,63,asm,func,MMATRIX,,,
 001baaa0,61,asm,func,MMATRIX,,,001baae0
 001baae0,62,asm,func,MMATRIX,,,

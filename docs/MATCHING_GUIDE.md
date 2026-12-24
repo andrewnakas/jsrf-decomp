@@ -449,7 +449,7 @@ is. A fakematch is the last resort after the honest forms, the permuter and the 
   `0x14C910`, `0x15F0F0` and `0x15FA20`. Those four units may write them in `__asm`, only the
   instructions `xbx.toml` lists for each under `[rules.assembly]`, and each `__asm` has a `// FAKEMATCH:` note
   right before it. The rest of the function stays C++.
-- The same ruling leaves the assembler's filler after the `ret` of `0x14C2B0`, `0x14C620`, `0x14C640` and `0x15FA20` (a `jmp`
+- The same ruling leaves the assembler's filler after the `ret` of `0x14C2B0` and `0x15FA20` (a `jmp`
   over `lea esp, [esp]` to the next 16-byte boundary) out of the comparison: `jump_filler` in `xbx.toml`. Every
   byte up to the `ret` must match, and any other bytes there are compared as usual.
 - Owner ruling, 2026-12-22 (second): two C++ functions call hand-written routines of their own source file, and
@@ -777,9 +777,9 @@ the blocks and keeps the branch (`func_00034830`, `func_0002BFF0`, FAKEMATCH).
 ### The same statement in both arms
 
 `if (a == b) return X; return X;` compiles to one `X`, but the uses of `a` and `b` in the test still count when
-registers are given out. It turns pairs of scratch registers (`func_0003D2D0`, FAKEMATCH). Try it on the plain source, and
-take every other steer out again after a match: both `func_0003D2D0` and `func_0003AB60` needed fewer than the
-draft they were found from.
+registers are given out. It turns pairs of scratch registers. Try it on the plain source, and
+take every other steer out again after a match: `func_0003AB60` needed fewer than the
+draft it was found from.
 
 ### Stack slot sharing
 

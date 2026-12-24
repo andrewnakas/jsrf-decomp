@@ -11,14 +11,14 @@
 
 ## Function table
 
-`config/functions.csv` lists 9,259 functions. The headline counts 7,000 of them (1,383,176 bytes).
+`config/functions.csv` lists 9,259 functions. The headline counts 6,997 of them (1,383,124 bytes).
 
 | Owner | Functions | Bytes | Counts toward |
 |---|---|---|---|
-| `game` | 5,682 (4,681 kind `func`, 1,001 kind `eh`) | 1,203,193 | the headline |
-| `engine` | 475 | 67,231 | the headline |
+| `game` | 5,681 (4,680 kind `func`, 1,001 kind `eh`) | 1,203,180 | the headline |
+| `engine` | 473 | 67,192 | the headline |
 | `musashi` | 843 (693 kind `func`, 150 kind `eh`) | 112,752 | the headline |
-| `asm` | 149 | 15,458 | its own category: hand-written assembly |
+| `asm` | 152 | 15,510 | its own category: hand-written assembly |
 | `lib:adx` | 429 | 41,908 | the library category |
 | `lib:crt` | 264 (262 kind `func`, 2 kind `eh`) | 27,628 | the library category |
 | `lib:d3d8` | 275 | 57,181 | the library category |
@@ -134,3 +134,4 @@ the very build the game was compiled with is likely, not proven.
 | 2026-12-22 | Owner ruling: inline assembly in five functions only, for the instructions the compiler does not write from C++, and the assembler's filler after the `ret` of `0x14C2B0`, `0x14C620` and `0x14C640` is not compared (MATCHING_GUIDE "Fakematches"). Both are listed by address in `xbx.toml`. Tools pinned at `8da0a76`. |
 | 2026-12-22 | Second owner ruling on the same point: `0x14C910` may also use `fld`; the filler after the `ret` of `0x15FA20` is not compared; `0x15F630` and `0x154C10` (121 bytes) move to owner `asm`, so the headline is 7,002 functions; the units of `0x15C600` and `0x15A880` may carry the assembly of the hand-written routines they call (`0x15C280`; `0x15A6A0`, `0x15A720`, `0x15A810`), `0x15C280` as a naked function (MATCHING_GUIDE "Fakematches"). Tools pinned at `a7e8b9b`. |
 | 2026-12-22 | Third owner ruling: `0x15AB50` and `0x15F3D0` (189 bytes) move to owner `asm`, so the headline is 7,000 functions. Neither was matched. The evidence is how they save registers and where they sit, not an instruction C++ cannot give, so it is not proof (`xbx.toml`). If somebody finds C++ that matches one, it goes back to `engine`. |
+| 2026-12-23 | Fourth owner ruling: `0x14C620`, `0x14C640` and `0x1BAA50` (52 bytes) move to owner `asm`, so the headline is 6,997 functions. All three were matched, each with a FAKEMATCH steer. The evidence is an assembler's filler after the `ret`, where compiler code has `0x90`, and instructions the compiler reorders or folds. It is not proof (`xbx.toml`). If somebody finds C++ that matches one without a steer, it goes back. |
