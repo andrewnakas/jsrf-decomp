@@ -75,7 +75,7 @@ extern unsigned long data_00264F78[0x20];
 
 long __stdcall func_0014EAC0(Swizzle *swizzle, void *swizzled, void *linear, unsigned long bits);
 long __stdcall func_0014EC20(Swizzle *swizzle, void *swizzled, void *linear, unsigned long bits);
-long __stdcall func_0018E630(void *texture, unsigned int level, LockedRect *lock, const void *rect,
+void __stdcall func_0018E630(void *texture, unsigned int level, LockedRect *lock, const void *rect,
                              unsigned long flags);
 long __stdcall func_0018E5D0(void *texture, unsigned int level, SurfaceDesc *desc);
 long __stdcall func_001BBE7C(void *destination, unsigned long destinationFormat, unsigned long destinationPitch,
@@ -85,7 +85,7 @@ long __stdcall func_001BBE7C(void *destination, unsigned long destinationFormat,
 unsigned long func_00024340(void *file, void *buffer, unsigned long size);
 void *__stdcall func_0014A83E(unsigned long flags, unsigned long size);
 int __stdcall func_0014A85B(void *handle);
-long __stdcall func_0018E660(void *volume, unsigned int level, LockedBox *lock, const void *box, unsigned long flags);
+void __stdcall func_0018E660(void *volume, unsigned int level, LockedBox *lock, const void *box, unsigned long flags);
 int __stdcall func_00145F8B(void *file, void *buffer, unsigned long size, unsigned long *done, void *overlapped);
 long __stdcall func_0018D620(int index, unsigned long type, void **surface);
 unsigned long __stdcall func_00192990(void *object);
@@ -204,6 +204,14 @@ static long func_0014EE50(void *swizzled, void *linear, unsigned long size, unsi
     }
 }
 
+// Locks a level of a texture. The library function returns nothing (0x193240 leaves an address in eax), so the
+// wrapper reports success; the check after the call leaves no code.
+static inline long lockRect(void *texture, unsigned int level, LockedRect *lock, const void *rect, unsigned long flags)
+{
+    func_0018E630(texture, level, lock, rect, flags);
+    return 0;
+}
+
 // Loads level `level` of a texture described by `desc`, reading from `*cursor` and advancing it (or from the
 // file `desc->data` for kind 0x2000000).
 // - Kinds other than 0x3000000: locks the level of `target` (func_0018E630) and fills it: kind 0x2000000 reads
@@ -232,7 +240,10 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
 
     if (kind != 0x3000000) {
         LockedRect lock;
-        func_0018E630(target, level, &lock, 0, 0);
+        long result = lockRect(target, level, &lock, 0, 0);
+        if (result < 0) {
+            return result;
+        }
         flags = desc->format;
         width = desc->size >> level;
         size = func_0014E4F0(width, flags);
@@ -313,6 +324,14 @@ static long func_0014EF20(const TextureDesc *desc, void *target, unsigned long f
     return n;
 }
 
+// The same for a level of a volume texture (0x1932E0 leaves the lock's address in eax). Its result check is why
+// func_0014E4F0 stays a call in func_0014F1E0 and why no local there goes to a dead argument slot.
+static inline long lockBox(void *volume, unsigned int level, LockedBox *lock, const void *box, unsigned long flags)
+{
+    func_0018E660(volume, level, lock, box, flags);
+    return 0;
+}
+
 // Loads level `level` of the volume texture `volume` described by `desc`: locks it (func_0018E660) and fills
 // width x width x depth texels (the width from the low and the depth from the high 16 bits of the size, both
 // halved per level, the depth at least 1). Kind bit 0x2000000 reads the file `desc->data` straight in
@@ -332,44 +351,41 @@ static long func_0014F1E0(const TextureDesc *desc, void *volume, unsigned long f
 {
     unsigned long kind = desc->format & 0xF000000;
     LockedBox lock;
-    func_0018E660(volume, level, &lock, 0, 0);
-    // FAKEMATCH: the one-pass loop (every path returns inside it) keeps `level` live to the end of the function, so
-    // the compiler does not give its argument slot to `done`. Retail puts `done` in the local slot [esp+0x10] (0x14F257,
-    // 0x14F25F) and never reuses the argument slots; without the loop `done` goes to [esp+0x2C].
-    for (int once = 0; once < 1; once++) {
-        unsigned long width = (desc->size & 0xFFFF) >> level;
-        unsigned long depth = desc->height >> level;
-        if (!depth) {
-            depth = 1;
-        }
-        unsigned long size = func_0014E4F0(width, desc->format) * depth;
-        if (kind & 0x2000000) {
-            void *memory;
-            if (desc->format & 0x1F0300) {
-                unsigned long done = 0;
-                func_00145F8B(desc->data, lock.bits, size, &done, 0);
-                return 0;
-            }
-            memory = func_0014A83E(0x40, size + 0x20);
-            if (memory) {
-                unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
-                func_00024340(desc->data, aligned, size);
-                func_0014EE50(lock.bits, aligned, width, desc->format, depth);
-                func_0014A85B(memory);
-                return 0;
-            }
-            return 0x8007000E;
-        }
-        if (kind & 0x1000000) {
-            memcpy(lock.bits, *cursor, size);
-        } else if (desc->format & 0x1F0300) {
-            memcpy(lock.bits, *cursor, size);
-        } else {
-            func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
-        }
-        *cursor += size;
-        return 0;
+    long result = lockBox(volume, level, &lock, 0, 0);
+    if (result < 0) {
+        return result;
     }
+    unsigned long width = (desc->size & 0xFFFF) >> level;
+    unsigned long depth = desc->height >> level;
+    if (!depth) {
+        depth = 1;
+    }
+    unsigned long size = func_0014E4F0(width, desc->format) * depth;
+    if (kind & 0x2000000) {
+        void *memory;
+        if (desc->format & 0x1F0300) {
+            unsigned long done = 0;
+            func_00145F8B(desc->data, lock.bits, size, &done, 0);
+            return 0;
+        }
+        memory = func_0014A83E(0x40, size + 0x20);
+        if (memory) {
+            unsigned char *aligned = (unsigned char *)(((unsigned long)memory + 0x1F) & ~0x1F);
+            func_00024340(desc->data, aligned, size);
+            func_0014EE50(lock.bits, aligned, width, desc->format, depth);
+            func_0014A85B(memory);
+            return 0;
+        }
+        return 0x8007000E;
+    }
+    if (kind & 0x1000000) {
+        memcpy(lock.bits, *cursor, size);
+    } else if (desc->format & 0x1F0300) {
+        memcpy(lock.bits, *cursor, size);
+    } else {
+        func_0014EE50(lock.bits, (void *)*cursor, width, desc->format, depth);
+    }
+    *cursor += size;
     return 0;
 }
 
