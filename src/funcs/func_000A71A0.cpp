@@ -43,16 +43,6 @@ struct Cell_000A6DC0 {
     inline int checkShapes(Table_00065F10 *table) {
         return shapesClear(table, shapeIndices, shapeCount);
     }
-    inline int contains(Vector3 *pos) {
-        int inside;
-        // FAKEMATCH: the one-pass loop emits no code; it only makes the compiler keep `this` in edi and the cell in esi
-        // for the whole function, as retail does (0xA71A8 push edi / 0xA71AB mov edi, ecx, cell in esi at 0xA7310).
-        // Without it the code is the same with esi and edi swapped.
-        for (int pass = 0; pass < 1; pass++) {
-            inside = func_0004A6F0(pos, this);
-        }
-        return inside;
-    }
 };
 
 struct Section_000A6DC0 {
@@ -182,7 +172,7 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
             Section_000A6DC0 *section = &map->sections[section_index];
             for (unsigned int i = 0; i < bestCount; i++) {
                 Cell_000A6DC0 *cell = &section->cells[bestPath[i]];
-                if (cell->contains(&target->position)) {
+                if (func_0004A6F0(&target->position, cell)) {
                     if (cell_index == bestPath[i] && cell->kind == 0) {
                         pad->stickAngle = func_0004A7A0(position.x - target->position.x,
                                                         position.z - target->position.z);
@@ -235,7 +225,7 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
             Section_000A6DC0 *section = (Section_000A6DC0 *)activeRoute->data;
             for (unsigned int i = 0; i < section->cell_count; i++) {
                 Cell_000A6DC0 *cell = &section->cells[i];
-                if (cell->contains(&target->position)) {
+                if (func_0004A6F0(&target->position, cell)) {
                     switch (cell->kind) {
                     case 0:
                         pad->stickAngle = func_0004A7A0(cell->center.x - target->position.x,
@@ -270,11 +260,13 @@ void Object_000A6980::func_000A71A0(Pad_000A71A0 *pad)
         check_action:
             for (unsigned int i = 0; i < section->cell_count; i++) {
                 Cell_000A6DC0 *cell = &section->cells[i];
-                if (cell->kind == 3 && cell->contains(&target->position)) {
-                    if (shapesClear(table, cell->shapeIndices, cell->shapeCount)) {
-                        pad->buttons |= 2;
-                        return;
-                    }
+                int inside = 0;
+                if (cell->kind == 3) {
+                    inside = func_0004A6F0(&target->position, cell);
+                }
+                if (inside && cell->checkShapes(table)) {
+                    pad->buttons |= 2;
+                    return;
                 }
             }
             break;

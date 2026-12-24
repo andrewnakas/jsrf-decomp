@@ -7,6 +7,17 @@ long __stdcall func_0019E4F2(SoundBuffer *buffer, void *pointer1, unsigned long 
                              unsigned long bytes2);
 long __stdcall func_0019F1D8(SoundBuffer *buffer, unsigned long *status);
 
+struct SoundBuffer {
+    long unlock(void *pointer1, unsigned long bytes1, void *pointer2, unsigned long bytes2)
+    {
+        return func_0019E4F2(this, pointer1, bytes1, pointer2, bytes2);
+    }
+    long status(unsigned long *value)
+    {
+        return func_0019F1D8(this, value);
+    }
+};
+
 // The wave format (its block alignment at +0xc).
 struct Format {
     unsigned short tag;
@@ -103,7 +114,6 @@ struct Object_001E3C08 {
     unsigned long bytesRead;
 };
 
-static __forceinline long unlock(SoundBuffer * a0, void * a1, unsigned long  a2) { return func_0019E4F2(a0, a1, a2, 0, 0); }
 // Finishes the read into the locked part of the buffer (flag 4): asks the source (slot 15) whether it is done; while
 // bytes are still due, reads them (slot 4, the flags 0x22, or 0x12 / 0x16 when slot 23 says 1: 0x16 for flag 2,
 // otherwise with flag 0x10 set when flag 1 is set and the buffer is not playing), first padding to a whole block
@@ -146,16 +156,13 @@ long __stdcall Object_001E3C08::func_00170A50()
                         pendingSize--;
                     }
                 }
-                if (pendingSize) {
+                result = 0;
+                if (pendingSize)
                     result = source->slot4(pointer, pendingSize, &bytesRead, flags);
-                    if (result == 0x8000000A)
-                        return 0;
-                }
+                if (result == 0x8000000A)
+                    return 0;
             }
-            // FAKEMATCH: the one-pass loop gives the unlock a block of its own until late. Retail loads its arguments into
-            // eax, ecx and edx (0x00170BD5-0x00170BE1); without the loop the registers rotate here and at 0x00170B9E.
-            for (int pass = 0; pass < 1; pass++)
-                result = unlock(buffer, lockPtr, lockSize);
+            result = buffer->unlock(lockPtr, lockSize, 0, 0);
             if (result >= 0) {
                 lockPtr = 0;
                 lockSize = 0;

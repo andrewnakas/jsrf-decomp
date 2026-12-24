@@ -108,33 +108,18 @@ struct Object_001E1640 {
     Slot *slots;
     unsigned int count;
 
-    // FAKEMATCH: `held` is a volatile copy of the free slot, stored in the found path only. Retail spills the slot
-    // between the null test and its branch (`cmp eax, ebp; mov [esp + 0x44], eax; je` at 0x15C76D..0x15C773) and
-    // reloads it for the tail stores (`mov eax, [esp + 0x44]` at 0x15CB97); the not-found path keeps its own
-    // `return 0` epilogue (0x15C75C).
-    Slot *FreeSlot(Slot *volatile *held)
+    Slot *FreeSlot()
     {
         for (unsigned int i = 0; i < count; i++) {
-            if (!slots[i].buffer) {
-                *held = &slots[i];
+            if (!slots[i].buffer)
                 return &slots[i];
-            }
         }
         return 0;
     }
 };
 
-// Merges argument2 compatible mesh buffer slots from the array argument1 into a single new slot, concatenating their
-// vertex buffers, index buffers (inserting degenerate strip links when primitive type is 1), and optional software copies.
-long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned long argument2,
-                                              unsigned long argument3)
+static __forceinline long MergeBuffers(Slot *slot, unsigned long argument1, unsigned long argument2)
 {
-    // FAKEMATCH: volatile slot copy (see FreeSlot): retail's spill at 0x15C76F, reload at 0x15CB97.
-    Slot *volatile held;
-    Slot *slot = FreeSlot(&held);
-    if (!slot)
-        goto none;
-
     Slot **items = (Slot **)argument1;
     unsigned long firstKind = items[0]->buffer->func_0C(1);
     unsigned long vertexStride = items[0]->buffer->func_0C(2);
@@ -146,20 +131,20 @@ long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned 
 
     for (unsigned int i = 1; i < argument2; i++) {
         if (firstKind != items[i]->buffer->func_0C(1))
-            goto none;
+            return 0x80004005;
         if (hasMemory) {
             if (!items[i]->memory)
-                goto none;
+                return 0x80004005;
         } else {
             if (items[i]->memory)
-                goto none;
+                return 0x80004005;
         }
         if (format != items[i]->format)
-            goto none;
+            return 0x80004005;
         if (value_10 != items[i]->value_10)
-            goto none;
+            return 0x80004005;
         if (usage != items[i]->usage)
-            goto none;
+            return 0x80004005;
     }
 
     unsigned long totalVerts = 0;
@@ -176,7 +161,7 @@ long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned 
 
     Buffer *created = 0;
     if (data_00265110->slot54(firstKind, totalVerts, totalIndices, usage, &created) < 0)
-        goto none;
+        return 0x80004005;
 
     void *locked = 0;
     long result = created->slot4(&locked, 0);
@@ -248,22 +233,31 @@ long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned 
             }
             ProtectMemory(memory, totalVerts * stride, 2);
         }
-        // FAKEMATCH: read `created` through a volatile alias after the slot copy, so the tail loads the slot first
-        // and the buffer second, as retail (`mov eax, [esp + 0x44]; mov edx, [esp + 0x4c]` at 0x15CB97).
-        Buffer *volatile *made = &created;
-        Slot *out = held;
-        out->buffer = *made;
-        out->memory = memory;
-        out->format = format;
-        out->size = stride;
-        out->value_10 = value_10;
-        out->usage = usage;
-        return (long)out;
+        slot->buffer = created;
+        slot->memory = memory;
+        slot->format = format;
+        slot->size = stride;
+        slot->value_10 = value_10;
+        slot->usage = usage;
+        return 0;
     }
 
 failed:
     while (created->slot2())
         ;
-none:
+    return 0x80004005;
+}
+
+// Merges argument2 compatible mesh buffer slots from the array argument1 into a single new slot, concatenating their
+// vertex buffers, index buffers (inserting degenerate strip links when primitive type is 1), and optional software copies.
+long __stdcall Object_001E1640::func_0015C730(unsigned long argument1, unsigned long argument2,
+                                              unsigned long argument3)
+{
+    Slot *slot = FreeSlot();
+    if (slot) {
+        long result = MergeBuffers(slot, argument1, argument2);
+        if (result >= 0)
+            return (long)slot;
+    }
     return 0;
 }
