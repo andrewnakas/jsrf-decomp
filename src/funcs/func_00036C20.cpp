@@ -14,8 +14,10 @@ struct Entry_00230DD0 {
     int busy;
 };
 
+struct Owner_00036B50;
+
 struct Entry_00230F60 {
-    void *pointer;
+    Owner_00036B50 *owners;
     int unknown_4;
 };
 
@@ -47,6 +49,8 @@ struct Model_00036C20 {
 
 // A block of 0x66c bytes, chained through its last word.
 struct Owner_00036B50 {
+    Owner_00036B50() {}
+
     char unknown_000[0x5f8];
     int unknown_5f8;
     char unknown_5fc[0x60];
@@ -74,25 +78,6 @@ void *func_00036880(void *data, Block_00036880 *block);
 void func_00036900(Owner_00036B50 *owners, Table_00036B50 *table);
 void func_00036970(Owner_00036B50 *owners, Table_00036B50 *table);
 int func_0004EAA0(int index);
-
-// Passes a fresh block on.
-// FAKEMATCH: the one-pass loop keeps the copy as a statement of its own. Retail copies the result of operator new to
-// edx first and uses that copy for the slot at 0x230F60, the memset and the argument (`mov edx, eax; mov [edi], edx;
-// push edx` at 0x36CEC), and keeps the slot's address in edi across the call (0x36CCB). Without the loop the compiler
-// stores eax and copies it afterwards, which also turns the registers of the rest of the loop.
-static inline Owner_00036B50 *freshOwners(Owner_00036B50 *owners)
-{
-    Owner_00036B50 *made;
-    for (int pass = 0; pass < 1; pass++)
-        made = owners;
-    return made;
-}
-
-static inline Owner_00036B50 *clearOwners(Owner_00036B50 *owners)
-{
-    memset(owners, 0, sizeof(*owners));
-    return owners;
-}
 
 // Loads file `index` (blocks from +0x10): files 0 to 5 start with a block of two textures for the entry at
 // 0x230DD0. Then for each id of the index's list at 0x1EEAF0 (ended by a negative id) that has no owners at 0x230F60
@@ -123,11 +108,12 @@ void func_00036C20(unsigned int index, char **file)
         Block_00036B50 *current = (Block_00036B50 *)p;
         p += 0x10;
         int created = 0;
-        if (data_00230F60[id].pointer == 0) {
+        if (data_00230F60[id].owners == 0) {
             created = 1;
-            data_00230F60[id].pointer = freshOwners((Owner_00036B50 *)operator new(0x66c));
-            owners = (Owner_00036B50 *)data_00230F60[id].pointer;
-            func_00036880(p + 0x20, (Block_00036880 *)clearOwners(owners));
+            data_00230F60[id].owners = new Owner_00036B50;
+            owners = data_00230F60[id].owners;
+            memset(owners, 0, sizeof(*owners));
+            func_00036880(p + 0x20, (Block_00036880 *)owners);
         }
         Block_00036B50 *block = (Block_00036B50 *)(*file + current->next);
         if (created)
