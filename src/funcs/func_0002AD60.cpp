@@ -1033,26 +1033,34 @@ static void func_0002AAA0(Event_0002AD60 *event)
     }
 }
 
-// Moves to the chunk after `data` in the event's .bin file and gives the parts of list `kind` the entries of it, one
-// each: an entry's data starts 0x10 bytes in, and its +4 word is the offset of the next entry from the chunk's body.
-// Returns the chunk.
-static __forceinline char *setData(Event_0002AD60 *event, char *file, char *data, int kind)
-{
-    char *chunk = file + *(int *)(data + 4);
-    char *list = chunk + 0x10;
-    char *entry = list + 0x10;
-    for (unsigned int i = 0; i < event->partCounts[kind]; ++i) {
+// The entries of a chunk of the event's .bin file, read one after the other: an entry's data starts 0x10 bytes in, and
+// its +4 word is the offset of the next entry from the chunk's body.
+struct Reader_0002AD60 {
+    char *list;
+    char *entry;
+
+    Reader_0002AD60(char *chunk)
+    {
+        list = chunk + 0x10;
+        entry = list + 0x10;
+    }
+
+    // The data of the current entry goes to the part; on to the next entry.
+    void read(Part_0002AD60 *part)
+    {
         char *header = entry;
         entry += 0x10;
-        event->partLists[kind][i]->data = entry;
-        // FAKEMATCH: the one-pass loop keeps the step to the next entry in a block of its own, so the compiler does
-        // not fold `chunk + 0x10` into it. Retail keeps chunk and list in two registers through each of the three
-        // loops (edx/edi at 0x2B14F, edi/edx at 0x2B19F, edx/edi at 0x2B1EF; the steps add list at 0x2B180,
-        // 0x2B1D0 and 0x2B220) and saves the entry around `entry += 0x10` (0x2B169 to 0x2B173).
-        for (int pass = 0; pass < 1; pass++)
-            entry = list + *(int *)(header + 4);
+        part->data = entry;
+        entry = list + *(int *)(header + 4);
     }
-    return chunk;
+};
+
+// Gives the parts of list `kind` the entries of the chunk, one each.
+static __forceinline void setData(Event_0002AD60 *event, char *chunk, int kind)
+{
+    Reader_0002AD60 reader(chunk);
+    for (unsigned int i = 0; i < event->partCounts[kind]; i++)
+        reader.read(event->partLists[kind][i]);
 }
 
 // Loads the current event (+0xc04) a step at a time (+0x748): <name>.dat (D:\Media\Event\Event\, name from the
@@ -1142,9 +1150,12 @@ int Object_000265A0::func_0002AD60()
         event->header = data + 0x30;
         data = files[index] + *(int *)(data + 4);
         func_0002A9B0(event, data);
-        data = setData(event, files[index], data, 0);
-        data = setData(event, files[index], data, 1);
-        data = setData(event, files[index], data, 2);
+        data = files[index] + *(int *)(data + 4);
+        setData(event, data, 0);
+        data = files[index] + *(int *)(data + 4);
+        setData(event, data, 1);
+        data = files[index] + *(int *)(data + 4);
+        setData(event, data, 2);
         data = files[index] + *(int *)(data + 4);
         func_0002AA10(event, data);
         data = files[index] + *(int *)(data + 4);
