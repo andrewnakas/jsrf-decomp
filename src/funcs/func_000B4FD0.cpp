@@ -4,6 +4,11 @@
 /* sym: ??0Node@@QAE@PAU0@HI@Z = 0x00012100 */
 /* sym: ??1Node@@UAE@XZ = 0x00011000 */
 /* const: 0x200010 */
+// Sets one option bit of a model to `on` (0 or 1): clears it, then ors the value in, as in func_00030F20.
+#define SET_OPTION(object, bit, on) \
+    (object)->flags &= ~(1 << (bit)); \
+    (object)->flags |= (on) << (bit)
+
 struct Vector3 {
     float x;
     float y;
@@ -186,15 +191,19 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
     }
     memset(entries, 0, count * sizeof(Entry_000B5CC0));
     for (unsigned int i = 0; i < count; i++) {
+        int n;
+        // The bank group of the placement here, later the number of further placements: retail's stack slots
+        // (0x10, 0x14 and 0x50) only come out when both use one variable.
+        unsigned int number;
         entries[i].placement = placements[i];
-        unsigned int group = placements[i].model >> 10;
+        number = placements[i].model >> 10;
         int bank;
-        if (group < 5) {
-            bank = group + 1;
+        if (number < 5) {
+            bank = number + 1;
         } else {
             bank = 0;
         }
-        unsigned int index = placements[i].model - (group << 10);
+        unsigned int index = placements[i].model - (number << 10);
         Data_000B4FD0 *records = (Data_000B4FD0 *)func_00025700(6, bank, 5, 5);
         entries[i].data = records[index];
         if (placements[i].model == 0x1402 && data_001EFFB0.func_00039D10(0x11)) {
@@ -251,15 +260,15 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             case 0x494:
             case 0x4b1:
             case 0x4b2:
-                entries[i].model->flags &= ~1;
+                SET_OPTION(entries[i].model, 0, 0);
                 break;
             case 0x868:
             case 0xc1a:
-                entries[i].model->flags &= ~8;
+                SET_OPTION(entries[i].model, 3, 0);
                 break;
             case 0xc1c:
-                entries[i].model->flags &= ~1;
-                entries[i].model->flags &= ~8;
+                SET_OPTION(entries[i].model, 0, 0);
+                SET_OPTION(entries[i].model, 3, 0);
                 break;
             }
         }
@@ -303,33 +312,33 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
         case 0x868:
             entries[i].keyCount = 1;
             entries[i].keys = new int[entries[i].keyCount];
-            for (unsigned int k = 0; k < entries[i].keyCount; k++) {
-                void *list = func_00025700(6, bank, 6, k + 0x804);
-                entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
+            for (n = 0; n < entries[i].keyCount; n++) {
+                void *list = func_00025700(6, bank, 6, n + 0x804);
+                entries[i].keys[n] = data_0022FCE8.func_0001D810(list, -1);
             }
             break;
         case 0x83c:
             entries[i].keyCount = 4;
             entries[i].keys = new int[entries[i].keyCount];
-            for (unsigned int k = 0; k < entries[i].keyCount; k++) {
-                void *list = func_00025700(6, bank, 6, k + 0x800);
-                entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
+            for (n = 0; n < entries[i].keyCount; n++) {
+                void *list = func_00025700(6, bank, 6, n + 0x800);
+                entries[i].keys[n] = data_0022FCE8.func_0001D810(list, -1);
             }
             break;
         case 0xc43:
             entries[i].keyCount = 2;
             entries[i].keys = new int[entries[i].keyCount];
-            for (unsigned int k = 0; k < entries[i].keyCount; k++) {
-                void *list = func_00025700(6, bank, 6, k + 0xc0f);
-                entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
+            for (n = 0; n < entries[i].keyCount; n++) {
+                void *list = func_00025700(6, bank, 6, n + 0xc0f);
+                entries[i].keys[n] = data_0022FCE8.func_0001D810(list, -1);
             }
             break;
         case 0xc44:
             entries[i].keyCount = 2;
             entries[i].keys = new int[entries[i].keyCount];
-            for (unsigned int k = 0; k < entries[i].keyCount; k++) {
-                void *list = func_00025700(6, bank, 6, k + 0xc11);
-                entries[i].keys[k] = data_0022FCE8.func_0001D810(list, -1);
+            for (n = 0; n < entries[i].keyCount; n++) {
+                void *list = func_00025700(6, bank, 6, n + 0xc11);
+                entries[i].keys[n] = data_0022FCE8.func_0001D810(list, -1);
             }
             break;
         }
@@ -357,53 +366,42 @@ Object_000B5CC0::Object_000B5CC0(Node *owner, int id, unsigned int flags, Params
             func_001BAA50();
         }
         unsigned int kind;
-        unsigned int found = 0;
-        for (int n = 0; n < 16; n++) {
-            if (entries[i].data.keys[n] != -1) {
+        number = 0;
+        for (int key = 0; key < 16; key++) {
+            if (entries[i].data.keys[key] != -1) {
                 switch (entries[i].placement.model) {
                 case 0x40d:
                     kind = 4;
                     entries[i].model = 0;
-                    found++;
+                    number++;
                     break;
                 case 0x820:
                 case 0x821:
                     kind = 6;
-                    found++;
+                    number++;
                     break;
                 default:
                     kind = 5;
-                    found++;
+                    number++;
                     break;
                 }
             }
         }
-        if (found > 0) {
-            // FAKEMATCH: the four self-assignments from here to the start of the loop below leave no code. They set the
-            // order of base and index in the element addresses, which VC7 picks from what it has seen in the whole
-            // function: retail has `[edx+ebx+0x14]` at 0xB50BB, `[edx+ecx-4]` at 0xB5A26 and `[ebx+ecx+0x14]` from
-            // 0xB5A2D to 0xB5B9E, the plain source swaps the two registers in all of them.
-            entries[i].used = entries[i].used;
-            Params_000BAC60 *list = new Params_000BAC60[found];
+        if (number > 0) {
+            Params_000BAC60 *list = new Params_000BAC60[number];
             if (list) {
                 unsigned int made = 0;
-                Params_000BAC60 *next = list;
-                next[0].model = next[0].model;
-                next[1].model = next[1].model;
-                for (int n = 0; n < 16; n++) {
-                    list[0].model = list[0].model;
+                for (n = 0; n < 16; n++) {
                     if (entries[i].data.keys[n] != -1) {
-                        *next = entries[i].placement;
-                        next->model = entries[i].data.keys[n];
+                        list[made] = entries[i].placement;
+                        list[made].model = entries[i].data.keys[n];
                         made++;
-                        next++;
                     }
                 }
                 if (kind != 6) {
-                    void *item = (void *)func_000BA290(this, kind, list, found);
-                    // FAKEMATCH: a volatile read of `i`. Retail loads it again (0xB5BED) and multiplies again (0xB5BF7);
-                    // a plain read reuses the element offset still held in ebx.
-                    entries[*(volatile unsigned int *)&i].item = item;
+                    // `n` is 16 after the loop above, so this lands in `item`, right behind the ids. Retail multiplies `i`
+                    // again for it (0xB5BED to 0xB5BFD); a store to `item` reuses the entry offset in ebx.
+                    entries[i].ids[n] = func_000BA290(this, kind, list, number);
                 } else {
                     for (unsigned int k = 0; k < made; k++) {
                         entries[i].ids[k] = data_0022FCE0->func_000128E0(0xec, 0x10ec);
