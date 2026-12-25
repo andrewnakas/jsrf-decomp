@@ -21,10 +21,21 @@ struct Object_00157F10 : Object_000C1440 {
 
 extern Object_00157F10 *data_00257CE8;
 
-struct Vector3 {
-    float x;
+// The second and third float of a vector, moved as one.
+struct Pair_000C8500 {
     float y;
     float z;
+};
+
+struct Vector3 {
+    float x;
+    union {
+        struct {
+            float y;
+            float z;
+        };
+        Pair_000C8500 yz;
+    };
 };
 
 static inline void Copy(Vector3 *to, const Vector3 *from)
@@ -214,12 +225,9 @@ int Object_000C7910::func_000C8500()
                 data_00251F78.func_0006DEB0(sound, 0);
                 blocks[1].kind |= 0x41b;
                 point.x = position.x;
-                point.y = position.y;
-                point.z = position.z;
-                // FAKEMATCH: the two volatile reads keep retail's order and reload: retail loads height first and
-                // adds point.y back from the copy just stored (fld [esi+0x1f4] at 0xC85B5, fadd [esi+0x1ec] at
-                // 0xC85D2); the plain sum adds the forwarded position.y instead, and either read alone moves the load.
-                point.y = *(volatile float *)&point.y + *(volatile float *)&height;
+                // y and z go as a pair of words, so the sum reads the stored y back (0xC85CC, 0xC85D2).
+                point.yz = position.yz;
+                point.y += height;
                 return 1;
             }
         }

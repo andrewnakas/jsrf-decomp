@@ -1,7 +1,12 @@
-struct Vector3 {
-    float x;
+// The second and third float of a vector, moved as one.
+struct Pair_001BB410 {
     float y;
     float z;
+};
+
+struct Vector3 {
+    float x;
+    Pair_001BB410 yz;
 };
 
 struct Matrix_001BA950 {
@@ -12,17 +17,13 @@ struct Matrix_001BA950 {
 
 extern Matrix_001BA950 **data_00264C04;
 
-// Reads the translation of the matrix on top of the stack.
+// Reads the translation of the matrix on top of the stack. Retail moves x through the FPU (0x1BB417, 0x1BB420) and the
+// other two as a pair of words.
 void __fastcall func_001BB410(Vector3 *translation)
 {
     Matrix_001BA950 *top = *data_00264C04;
     float x = top->translation.x;
-    int y = *(int *)&top->translation.y;
-    int z = *(int *)&top->translation.z;
-    // FAKEMATCH: the one-pass loop keeps the first float's store away from its load. Retail loads all three words
-    // before it stores any and carries the first through the x87 stack (`fld` at 0x001BB417, `fstp` at 0x001BB420).
-    for (int pass = 0; pass < 1; pass++)
-        translation->x = x;
-    *(int *)&translation->y = y;
-    *(int *)&translation->z = z;
+    Pair_001BB410 yz = top->translation.yz;
+    translation->yz = yz;
+    translation->x = x;
 }

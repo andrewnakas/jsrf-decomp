@@ -1,6 +1,17 @@
+// The second and third float of a vector, moved as one.
+struct Pair_001BB410 {
+    float y;
+    float z;
+};
+
+struct Vector3 {
+    float x;
+    Pair_001BB410 yz;
+};
+
 struct Matrix_001BA950 {
     float m[3][4];
-    float translation[3];
+    Vector3 translation;
     float w;
 };
 
@@ -26,18 +37,14 @@ void __fastcall func_001BB430(float *translation)
         more = false;
     }
     if (given) {
-        float x = translation[0];
-        int y = *(int *)&translation[1];
-        int z = *(int *)&translation[2];
-        // FAKEMATCH: the barrier keeps the first float's store away from its load. Retail loads all three words before it
-        // stores any and carries the first through the x87 stack (`fld` at 0x001BB43B, `fstp` at 0x001BB443).
-        _ReadWriteBarrier();
-        top->translation[0] = x;
-        *(int *)&top->translation[1] = y;
-        *(int *)&top->translation[2] = z;
+        const Vector3 *from = (const Vector3 *)translation;
+        float x = from->x;
+        Pair_001BB410 yz = from->yz;
+        top->translation.yz = yz;
+        top->translation.x = x;
     } else {
-        *(float **)&top->translation[0] = translation;
-        *(float **)&top->translation[1] = translation;
-        *(float **)&top->translation[2] = translation;
+        *(float **)&top->translation.x = translation;
+        *(float **)&top->translation.yz.y = translation;
+        *(float **)&top->translation.yz.z = translation;
     }
 }
