@@ -33,9 +33,14 @@ struct Interface_002589F4 {
 
 extern Interface_002589F4 *data_002589F4;
 
+// A bank id as a type of its own (inferred: retail handles the id as a value apart from the round of scratch registers).
+struct BankId_00118780 {
+    unsigned int value;
+};
+
 // A loaded sample bank (0x3c bytes, built by 0x117BA0): its id and sample count.
 struct SampleBank_00117BA0 {
-    unsigned int id;
+    BankId_00118780 id;
     unsigned int count;
 };
 
@@ -54,13 +59,11 @@ int func_00118780(int value)
         return 0;
     }
     for (unsigned int i = 0; i < sound->count; i++) {
-        unsigned int j = 0;
-        while (j < sound->banks[i]->count) {
-            // FAKEMATCH: a volatile read of the bank pointer. Retail loads it again for the id (0x1187C2 `mov ecx, [edi]`)
-            // right after the loop test has read it into eax; with a plain read VC7 reuses eax.
-            unsigned int id = (*(SampleBank_00117BA0 *volatile *)&sound->banks[i])->id;
-            data_002589F4->slot23(id, j, value);
-            j++;
+        // Retail loads the slot again for the id (0x1187C2) after the loop test has read it (0x1187B7, 0x1187D5).
+        SampleBank_00117BA0 *&bank = sound->banks[i];
+        for (unsigned int j = 0; j < sound->banks[i]->count; j++) {
+            BankId_00118780 id = bank->id;
+            data_002589F4->slot23(id.value, j, value);
         }
     }
     return 1;
