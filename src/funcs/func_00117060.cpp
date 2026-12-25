@@ -13,13 +13,9 @@ struct Object_00116A10 {
     float volume;
     char unknown_094[0x38];
     int playing;
-    float step;
-    char unknown_0d4[0xc];
-    int value_e0;
-    char unknown_0e4[0xc];
-    int fading;
-    int value_f4;
-    char unknown_0f8[0x8];
+    float steps[4];
+    float targets[4];
+    int active[4];
     int value_100;
     char unknown_104[0x4];
     int alternate;
@@ -55,7 +51,7 @@ void func_00117060(int id, unsigned int frames)
         object->playing = 1;
         object->value_80 = 1;
         object->volume = 1.0f;
-        object->value_f4 = 0;
+        object->active[1] = 0;
         func_0013AA80(object->handles[channel], 0);
         func_0013AA70(object->handles[channel], 1);
         int index = object->func_001160D0(1, id);
@@ -64,17 +60,15 @@ void func_00117060(int id, unsigned int frames)
             func_0013A6B0(object->handles[channel]);
             func_0013AEB0(object->handles[channel], data_001D3878[index].name);
         }
-        // FAKEMATCH: one-pass flag loop. Retail aligns the join at 0x117100 like a loop head (`jmp 0x117100` at
-        // 0x1170FB, pad `lea ecx, [ecx]` at 0x1170FD) but has no loop there; the honest straight-line tail
-        // leaves no pad. A loop whose exit is known only after copy propagation reproduces it.
-        int done = 0;
-        while (!done) {
+        // Fades channel 0 as func_001169B0 does. Retail has a loop head here that nothing jumps back to (`jmp 0x117100`
+        // at 0x1170FB over the pad at 0x1170FD): a loop that runs once and whose test is only known from the stores in
+        // its body. Which field it tests is not visible; value_110 gives the same code.
+        do {
             object->value_110 = 1;
             object->value_100 = 0;
-            object->value_e0 = 0;
-            object->step = 1.0f / frames;
-            object->fading = 1;
-            done = 1;
-        }
+            object->targets[0] = 0.0f;
+            object->steps[0] = 1.0f / frames;
+            object->active[0] = 1;
+        } while (!object->active[0]);
     }
 }
