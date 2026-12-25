@@ -35,15 +35,6 @@ struct Object_00120420 {
     char unknown_b7c[0x44];
     int brush;
 
-    // The first screen: the colour mask is painted, not a brush shape.
-    bool onMask() const
-    {
-        if (screen == 1) {
-            return true;
-        }
-        return false;
-    }
-
     void func_00130FD0();
 };
 
@@ -56,12 +47,15 @@ void Object_00120420::func_00130FD0()
         alpha = value_b78;
     }
     unsigned int size;
-    // FAKEMATCH: the 24 is stored through a volatile lvalue. Retail stores the size to its slot and loads it back in the
-    // second arm only (0x130FFC `mov [esp + 0x10], 0x18`, 0x131004 `mov ebx, [esp + 0x10]`); plain arms become `sete` / `lea`.
-    if (onMask()) {
+    // The test of `brush` is inferred: both brush sizes are 24, so retail keeps only the arm's own store and reload of the
+    // size (0x130FFC, 0x131004). func_00130BA0 of the same class tests `brush == 0` with equal ways too, and there the
+    // load of `brush` is left (0x130D0E).
+    if (screen == 1) {
         size = 32;
+    } else if (brush == 0) {
+        size = 24;
     } else {
-        *(volatile unsigned int *)&size = 24;
+        size = 24;
     }
     if (alpha > 254) {
         alpha = 254;
