@@ -19,7 +19,7 @@ struct Pair_0003AED0 {
 
 struct Entry_0003A690 {
     union {
-        int value;
+        unsigned int value;
         float scale;
     };
     unsigned char rank;
@@ -46,7 +46,7 @@ struct Save_0003B6F0 {
     int unknown_29f4;
     char unknown_29f8[0x20];
     int unknown_2a18[0x20];
-    Entry_0003A690 entries[0x40][5];
+    Entry_0003A690 entries[0x10][4][5];
     int unknown_3498;
     int unknown_349c;
     char unknown_34a0[0x68];
@@ -61,17 +61,6 @@ struct Object_00039BE0 {
 
     void func_0003AED0();
 };
-
-// FAKEMATCH: a copy made in a one-pass loop keeps its own register. Retail copies the row and the 5 in the `row == 1`
-// arm before it works on them (mov ebx, 5; sub ebx, ecx at 0x3B352, and add edi, ebp on the copy of the row at 0x3B35C,
-// both reloaded at 0x3B365). Plain expressions become counters of their own.
-static inline unsigned int kept(unsigned int value)
-{
-    unsigned int copy;
-    for (int pass = 0; pass < 1; pass++)
-        copy = value;
-    return copy;
-}
 
 // Resets the save state to its defaults: clears it, sets the bits listed in data_001EFD78 (all three bit sets) and
 // data_001EFDC8 (the first), fills the 16 x 80 pair table with -1, sets the options (0.85, 1.0, 1, 30) and the
@@ -140,16 +129,16 @@ void Object_00039BE0::func_0003AED0()
             for (unsigned int k = 0; k < 5; k++) {
                 switch (row) {
                 case 1:
-                    save.entries[kept(group * 4) + 1][k].value = kept(5) - k;
+                    save.entries[group][row][k].value = 5 - k;
                     break;
                 default:
-                    save.entries[group * 4 + row][k].value = 0x30570 + k * 0xe10;
+                    save.entries[group][row][k].value = 0x30570 + k * 0xe10;
                     break;
                 }
-                save.entries[group * 4 + row][k].rank = (unsigned char)k;
-                save.entries[group * 4 + row][k].bytes[0] = 0;
-                save.entries[group * 4 + row][k].bytes[1] = 0;
-                save.entries[group * 4 + row][k].bytes[2] = 0;
+                save.entries[group][row][k].rank = (unsigned char)k;
+                save.entries[group][row][k].bytes[0] = 0;
+                save.entries[group][row][k].bytes[1] = 0;
+                save.entries[group][row][k].bytes[2] = 0;
             }
         }
     }
