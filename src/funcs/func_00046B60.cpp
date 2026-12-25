@@ -25,22 +25,14 @@ struct Object_00047110 {
     int func_00046B60(int index);
 };
 
-struct Words_00046B60 {
-    unsigned long low;
-    unsigned long high;
-};
-
-// True when the 64-bit count a is below b.
-static __forceinline bool less(Words_00046B60 &a, unsigned long b)
+// True when the queried space holds the needed bytes. The 64-bit count is split into its two words first: retail stores
+// the high word back into the slot it was loaded from (0x00046BBE, 0x00046BC4).
+inline bool Fits(Size_00046FD0 &size, unsigned int needed)
 {
-    unsigned long low = a.low;
-    unsigned long high = a.high;
-    // FAKEMATCH: retail stores the high word back where it loaded it from, between the test and its branch
-    // (0x00046BBE, 0x00046BC4); the volatile store keeps that copy.
-    *(volatile unsigned long *)&a.high = high;
-    if (high > 0 || low >= b)
-        return false;
-    return true;
+    unsigned __int64 quad = size.quad;
+    size.low = (unsigned long)quad;
+    size.high = (unsigned long)(quad >> 32);
+    return size.high > 0 || size.low >= needed;
 }
 
 // For slot 8 (the hard disk, drive U) when its free space does not hold the save (func_0003A910 * 3 + 0x8060
@@ -53,12 +45,11 @@ int Object_00047110::func_00046B60(int index)
     if (index == 8) {
         char path[] = "X:\\";
         unsigned int needed = data_001EFFB0.func_0003A910() * 3 + 0x8060;
-        Words_00046B60 available;
+        Size_00046FD0 available;
         Size_00046FD0 total;
         Size_00046FD0 free;
         path[0] = 'U';
-        if (!func_0014646E(path, (unsigned __int64 *)&available, &total.quad, &free.quad) ||
-            (less(available, needed))) {
+        if (!func_0014646E(path, &available.quad, &total.quad, &free.quad) || !Fits(available, needed)) {
             int blocks = available.low >> 14;
             char save[0x130];
             root[0] = 'U';
