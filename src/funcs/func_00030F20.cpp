@@ -71,6 +71,12 @@ struct Object_000265A0 {
 
     void func_00030F20(void *data);
 };
+// Sets one option bit of a model to `on` (0 or 1): clears it, then ors the value in. func_00027CD0 and func_00027F70 do the
+// same with values read from the file, seven options in a row.
+#define SET_OPTION(object, bit, on) \
+    (object)->flags &= ~(1 << (bit)); \
+    (object)->flags |= (on) << (bit)
+
 
 // Called by func_00031160: loads the two packs of the current person's file into its slot: every texture of the
 // first (data_00252790's func_0006E1C0, -1 for an empty entry) into +0x10 / +0x14, and a model (Object_00047470, built
@@ -111,13 +117,9 @@ void Object_000265A0::func_00030F20(void *data)
                 char *chunk = (char *)modelData + item->data;
                 func_0006E970((Header_0006E970 *)chunk, (Entry_0006E970 *)model);
                 slot->parts[i] = new Object_00047470;
-                slot->parts[i]->flags &= ~8;
-                // FAKEMATCH: `|= 0` does nothing. It keeps the load of the flags before the test of `i`, where retail has it
-                // (0x31073); without it the load moves into the branch.
-                slot->parts[i]->flags |= 0;
+                SET_OPTION(slot->parts[i], 3, 0);
                 if (i != 0x27) {
-                    slot->parts[i]->flags &= ~2;
-                    slot->parts[i]->flags |= 2;
+                    SET_OPTION(slot->parts[i], 1, 1);
                     slot->parts[i]->unknown_18 = 2;
                     slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);
                     slot->parts[i]->unknown_44 = func_0004EAA0(0);
@@ -127,7 +129,7 @@ void Object_000265A0::func_00030F20(void *data)
                     slot->parts[i]->unknown_50 = 0;
                 } else {
                     slot->parts[i]->func_00048190(data_00251D6C, data_00251D74, (Frame_000479D0 *)model);
-                    slot->parts[i]->flags &= ~1;
+                    SET_OPTION(slot->parts[i], 0, 0);
                 }
             } else {
                 slot->parts[i] = 0;

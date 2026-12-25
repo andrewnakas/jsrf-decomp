@@ -297,6 +297,12 @@ extern Layout_00130DD0 data_0022C158[];
 extern Pair_0012A640 data_00227870[];
 extern Transform_000704E0 data_00227854;
 
+// Sets one option bit of a model to `on` (0 or 1): clears it, then ors the value in. func_00027CD0 and func_00027F70 do the
+// same with values read from the file, seven options in a row.
+#define SET_OPTION(object, bit, on) \
+    (object)->flags &= ~(1 << (bit)); \
+    (object)->flags |= (on) << (bit)
+
 void __fastcall func_001BA9C0();
 void func_001BAA00();
 void __fastcall func_001BAA50();
@@ -390,7 +396,7 @@ void Object_00127E60::func_0012A640()
                 binding.texture = menu->target;
                 menu->layers[i]->binding = &binding;
                 func_001BB670(menu->value_480);
-                menu->layers[i]->flags &= ~1;
+                SET_OPTION(menu->layers[i], 0, 0);
                 menu->layers[i]->mode = 0;
                 menu->layers[i]->slot5(0, 0);
                 if (data_00251D54 != -1) {
@@ -400,8 +406,7 @@ void Object_00127E60::func_0012A640()
                 data_00251D6C->slot85(0, 1);
             } else {
                 func_001BB670(menu->value_480);
-                menu->layers[i]->flags &= ~1;
-                menu->layers[i]->flags |= 1;
+                SET_OPTION(menu->layers[i], 0, 1);
                 menu->layers[i]->mode = 0;
                 menu->layers[i]->slot5(0, 0);
             }
@@ -416,7 +421,7 @@ void Object_00127E60::func_0012A640()
             menu->models[i]->effect->slot12(0, 0);
             menu->models[i]->mode = 0;
             menu->models[i]->func_00047F40(-1);
-            menu->models[i]->flags &= ~1;
+            SET_OPTION(menu->models[i], 0, 0);
             switch (i) {
             case 19:
             case 20:
@@ -434,10 +439,7 @@ void Object_00127E60::func_0012A640()
                 data_001F93C8.func_000466D0();
                 data_001F93C8.func_00046740(&light);
                 data_001F93C8.func_00046940(0);
-                menu->models[i]->flags &= ~1;
-                // FAKEMATCH: `|= 0` does nothing. It keeps the load of the model before the test of `i`, where retail has it
-                // (0x12AAD4); without it the load moves into the branch and the colour gets other registers.
-                menu->models[i]->flags |= 0;
+                SET_OPTION(menu->models[i], 0, 0);
                 if (i != 19) {
                     menu->models[i]->func_00047F40(0xff000000 | menu->red << 16 | menu->green << 8 | menu->blue);
                 }
@@ -466,7 +468,7 @@ void Object_00127E60::func_0012A640()
                 data_00251D6C->slot33(-9.0f);
                 data_00227854.unknown_08 = data_00227870[menu->value_bc4].first;
                 data_00227854.rate = data_00227870[menu->value_bc4].second;
-                menu->models[i]->flags &= ~1;
+                SET_OPTION(menu->models[i], 0, 0);
                 menu->models[i]->effect->slot12(0, 7);
                 menu->models[i]->effect->slot14(0, &data_00227854);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
@@ -510,7 +512,7 @@ void Object_00127E60::func_0012A640()
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
                 menu->models[i]->mode = 0;
-                menu->models[i]->flags &= ~1;
+                SET_OPTION(menu->models[i], 0, 0);
                 Model_00133370 *model = menu->models[i];
                 if (value_44 == 3) {
                     model->func_00047F40(0xff606060);
@@ -533,7 +535,7 @@ void Object_00127E60::func_0012A640()
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
                 menu->models[i]->mode = 0;
-                menu->models[i]->flags &= ~1;
+                SET_OPTION(menu->models[i], 0, 0);
                 Model_00133370 *model = menu->models[i];
                 if (menu->scene == 3) {
                     if (value_12c == 0 && i != 70) {
@@ -575,8 +577,7 @@ void Object_00127E60::func_0012A640()
                 data_00251D6C->slot33(-9.0f);
                 func_001BAA60(menu->position.x, menu->position.y, menu->position.z);
                 menu->models[i]->mode = 2;
-                menu->models[i]->flags &= ~1;
-                menu->models[i]->flags |= 1;
+                SET_OPTION(menu->models[i], 0, 1);
                 menu->models[i]->slot5(0, 0);
                 data_00251D6C->slot33(0.0f);
                 break;
@@ -612,7 +613,7 @@ void Object_00127E60::func_0012A640()
         func_001BA9C0();
         func_001BB670(menu->value_480);
         menu->models[menu->selected]->mode = 0;
-        menu->models[menu->selected]->flags &= ~1;
+        SET_OPTION(menu->models[menu->selected], 0, 0);
         menu->models[menu->selected]->func_00047F40(0xff000000 | data_00227A70 << 16);
         menu->models[menu->selected]->slot5(0, 0);
         func_001BAA50();

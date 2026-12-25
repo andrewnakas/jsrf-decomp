@@ -111,6 +111,12 @@ struct Object_000265A0 {
 
     void func_00031950(void *data, Player_00032C70 *player);
 };
+// Sets one option bit of a model to `on` (0 or 1): clears it, then ors the value in. func_00027CD0 and func_00027F70 do the
+// same with values read from the file, seven options in a row.
+#define SET_OPTION(object, bit, on) \
+    (object)->flags &= ~(1 << (bit)); \
+    (object)->flags |= (on) << (bit)
+
 
 // Fills a player from its <name>.dat: the table's ten entries are, in order, up to 13 data blocks (copied), up to 13
 // parts (Object_000416C0, the first one without flag 2), the shadow block and its model (Object_0003D790), the line
@@ -148,15 +154,10 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->parts[j] = new Object_000416C0;
-                        player->parts[j]->flags &= ~0x2;
-                        player->parts[j]->flags |= 0x2;
-                        player->parts[j]->flags &= ~0x8;
-                        // FAKEMATCH: `|= 0` does nothing. It keeps the loads of the part and its flags before the test of `j`, where
-                        // retail has them (0x31ABC, 0x31ABE).
-                        player->parts[j]->flags |= 0;
+                        SET_OPTION(player->parts[j], 1, 1);
+                        SET_OPTION(player->parts[j], 3, 0);
                         if (j) {
-                            player->parts[j]->flags &= ~0x4;
-                            player->parts[j]->flags |= 0x4;
+                            SET_OPTION(player->parts[j], 2, 1);
                         }
                         player->parts[j]->func_00047470(data_00251D6C, data_00251D74, frame);
                         player->parts[j]->unknown_60 = player->blocks[j];
@@ -191,8 +192,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->shadow[j] = new Object_0003D790;
-                        player->shadow[j]->flags &= ~0x4;
-                        player->shadow[j]->flags |= 0x4;
+                        SET_OPTION(player->shadow[j], 2, 1);
                         player->shadow[j]->func_00048190(data_00251D6C, data_00251D74, frame);
                         player->shadow[j]->unknown_60 = player->shadowBlock[j];
                         player->shadow[j]->unknown_44 = func_0004EAA0(0);
@@ -224,8 +224,7 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->line[j] = new Object_00069F00;
-                        player->line[j]->flags &= ~0x2;
-                        player->line[j]->flags |= 0x2;
+                        SET_OPTION(player->line[j], 1, 1);
                         player->line[j]->func_00048190(data_00251D6C, data_00251D74, frame);
                         player->line[j]->unknown_60 = player->lineBlock[j];
                     }
@@ -256,17 +255,13 @@ void Object_000265A0::func_00031950(void *data, Player_00032C70 *player)
                         Frame_000479D0 *frame = (Frame_000479D0 *)((char *)header + 0x10);
                         func_0006E970(header, (Entry_0006E970 *)frame);
                         player->extras[j] = new Object_000416C0;
-                        player->extras[j]->flags &= ~0x2;
-                        player->extras[j]->flags |= 0x2;
+                        SET_OPTION(player->extras[j], 1, 1);
                         player->extras[j]->func_00047470(data_00251D6C, data_00251D74, frame);
                         player->extras[j]->unknown_60 = this->player->extraBlocks[j];
                         player->extras[j]->unknown_44 = func_0004EAA0(0);
                         player->extras[j]->unknown_84 = 0x102;
                         player->extras[j]->mode = 5;
-                        player->extras[j]->flags &= ~0x8;
-                        // FAKEMATCH: `|= 0` does nothing. It steers the scratch registers of the stores before it (0x31F45 to 0x31F67);
-                        // without it eax, ecx and edx trade places there.
-                        player->extras[j]->flags |= 0;
+                        SET_OPTION(player->extras[j], 3, 0);
                     }
                     item = (Entry_00031950 *)((char *)sub + item->next);
                 }
