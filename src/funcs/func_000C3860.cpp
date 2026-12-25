@@ -50,11 +50,14 @@ struct Game {
 extern Game *data_0022FCE0;
 
 // A record of the list the node is built from (0x14 bytes): its type (0xff ends the list, 0x31 and above stop it)
-// and its mode (0x28 and above skipped).
+// and its mode (0x28 and above skipped), two of the four bytes of its first word. Retail reads the type twice before the
+// first record (0xC38C2, 0xC38D0): the test compares the field, the body takes it as a byte.
 struct Data_000C2700 {
-    unsigned char type;
-    unsigned char mode;
-    char unknown_02[0x12];
+    unsigned int type : 8;
+    unsigned int mode : 8;
+    unsigned int unknown_02 : 8;
+    unsigned int kind : 8;
+    char unknown_04[0x10];
 };
 
 // What the node keeps in a list: the next one at 0xc8 (0xcc bytes).
@@ -100,12 +103,10 @@ Object_000C39E0::Object_000C39E0(Node *owner, int id, unsigned int flags, Data_0
     data_0022FCE0->func_000128C0(0x2c);
     first = 0;
     Object_000C2420 *last;
-    // FAKEMATCH: the loop test reads the type through a volatile view, so the guard's read is not shared with the read
-    // at the top of the body. Retail reads the byte twice before the first record (0xC38C2 `cmp byte [esi], 0xff`,
-    // 0xC38D0 `mov al, [esi]`); with the plain read VC7 loads it once into al and keeps it for both.
-    for (; *(volatile unsigned char *)&data->type != 0xff; data++)
+    for (; data->type != 0xff; data++)
     {
-        if (data->type >= 0x31)
+        unsigned char type = data->type;
+        if (type >= 0x31)
         {
             break;
         }
@@ -114,7 +115,7 @@ Object_000C39E0::Object_000C39E0(Node *owner, int id, unsigned int flags, Data_0
             continue;
         }
         Object_000C2420 *object;
-        if (data->type == 0x21 || data->type == 0x22)
+        if (type == 0x21 || type == 0x22)
         {
             object = new Object_000C20A0(data);
         }
