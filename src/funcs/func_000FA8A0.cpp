@@ -27,17 +27,31 @@ int func_000FB2E0(unsigned int index);
 static __forceinline float measureString(const char *s)
 {
     float w = 0.0f;
+    const char *next;
     char ch;
-    while ((ch = *s) != 0) {
+    for (; (ch = *s) != 0; s = next) {
         if ((unsigned int)(ch & 0xff) < 0x80) {
             w += 21.0f;
-            s++;
+            next = s + 1;
         } else {
             w += 26.0f;
-            s += 2;
+            next = s + 2;
         }
     }
     return w;
+}
+
+// The length and the pixel width of the player's name in the current language.
+static __forceinline int nameLength(int player)
+{
+    int language = data_001FC724.func_00043700();
+    return strlen(data_0021BC60[language][data_0021C450[player]]);
+}
+
+static __forceinline float nameWidth(int player)
+{
+    int language = data_001FC724.func_00043700();
+    return measureString(data_0021BC60[language][data_0021C450[player]]);
 }
 
 // The child of Object_000FDDC0 whose table is at 0x1D08E0.
@@ -62,11 +76,11 @@ float Object_000FAB60::func_000FA8A0(int player)
         return 0.0f;
     }
     char ch;
-    char buffer[256];
     float width = 0.0f;
+    char buffer[256];
     memset(buffer, 0, sizeof(buffer));
-    const char *p = data_00258898[index].text;
     char *out = buffer;
+    const char *p = data_00258898[index].text;
     while ((ch = *p) != 0)
     {
         unsigned short c = ch & 0xff;
@@ -83,18 +97,9 @@ float Object_000FAB60::func_000FA8A0(int player)
             {
             case 'P':
             case 'p': {
-                int len = strlen(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]]);
-                float subWidth = measureString(data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]]);
-                // FAKEMATCH: both copies are the same (`p` is never 3). With the two extra uses of `p` the compiler
-                // loads the text into edx (0x000FA8B5) and copies it to ebp only at the loop (0x000FA8E0), as retail.
-                if (p == (const char *)3)
-                {
-                    memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
-                }
-                else
-                {
-                    memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
-                }
+                int len = nameLength(player);
+                float subWidth = nameWidth(player);
+                memcpy(out, data_0021BC60[data_001FC724.func_00043700()][data_0021C450[player]], len);
                 width += subWidth;
                 out += len;
                 p += 2;
